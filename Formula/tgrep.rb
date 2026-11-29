@@ -9,10 +9,10 @@ class Tgrep < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/tgrep-1.2.8"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "bd50b937a7a762de1eaf55d3fcebc92d5dba5a55c48b579f608b74387c5245e8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "1a66fd6674c46d95c1e16e7e0b698b34702f71830673adcdb8e3987d21a0acec"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "b2af57b052d0017cc9552f3db5854d9da4026f38cf5ef6b50f8ce605a5f15809"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/tgrep-1.2.9"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "b4177e9b6b04240b23c29d3ba571ee435d037d719855cc24b52cf7ff3bd93a10"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "fcd9586c940df7cb0a869b60f8f2daec1d3c22f0f8edc1d418c760262620ee8d"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "aa3e24c31abc424fb9beee3f51c7dccfe605916785bf9fc86bd861f06cf1d607"
   end
 
   on_macos do
