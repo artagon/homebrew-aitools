@@ -446,6 +446,37 @@ Formulae staging reusable `SKILL.md` bundles, native OpenAPM (`pkgshare/apm/<for
 | `deeptutor` | `skills/deeptutor-cli/SKILL.md`, `apm/deeptutor/{apm.yml,skills/}` | `aitools-skills sync --formula deeptutor`, `apm install -g "$(brew --prefix deeptutor)/share/deeptutor/apm/deeptutor"`, or symlink |
 | `openviking` | `agent-plugins/`, `skills/` (7 skills), `plugins/{claude-code,codex,opencode,agent-hook}`, `examples/`, `.{claude-plugin,agents}/` | Symlink from `share/openviking/skills` or register plugin from `share/openviking/plugins/` |
 
+### Repo-Hosted OpenAPM Tool Plugins (`plugins/`)
+
+This tap also ships **11** standalone, zero-coupling OpenAPM plugins under [`plugins/`](plugins) published through [`apm.yml`](apm.yml), [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json), and [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json) for `claude`, `codex`, `copilot`, `cursor`, `gemini`, and `opencode`:
+
+```sh
+# Register this repository as an OpenAPM marketplace:
+apm marketplace add artagon/homebrew-aitools --name aitools
+
+# Install a full per-tool plugin (skills, plus optional agents or hooks where packaged):
+apm install artagon/homebrew-aitools/plugins/artagon-ck --target claude
+
+# Strict zero-hook single-skill install from any plugin:
+apm install artagon/homebrew-aitools/plugins/artagon-ck/skills/ck-search --target codex
+```
+
+| Plugin | Paired Tap Formula(e) | Contents | Hooks / Agents |
+| :--- | :--- | :--- | :--- |
+| [`artagon-ast-grep`](plugins/artagon-ast-grep/README.md) | `artagon/aitools/ast-grep-valhalla` | 4 skills (`ast-grep`, `ast-grep-outline`, `ast-grep-rules`, `ast-grep-setup`) + read-only `ast-grep-doctor.sh` | Skills only |
+| [`artagon-basic-memory`](plugins/artagon-basic-memory/README.md) | `artagon/aitools/basic-memory` | `basic-memory` skill (local-stdio-only wrapper, `bm` CLI, `bm_*` MCP tools) | Skills only |
+| [`artagon-ck`](plugins/artagon-ck/README.md) | `artagon/aitools/ck` | 3 skills (`ck-search`, `ck-setup`, `ck-troubleshoot`) + `ck-doctor.sh` | Opt-in zero-fork `SessionStart` warm-up (`ARTAGON_CK_WARMUP=1`) |
+| [`artagon-entire-graph`](plugins/artagon-entire-graph/README.md) | `artagon/aitools/entire-graph` | 4 skills (`entire-graph-{search,diff,setup,stats}`) + pinned v0.6.0 references | Skills only |
+| [`artagon-fff`](plugins/artagon-fff/README.md) | `artagon/aitools/fff-mcp` | 2 skills (`fff-search`, `fff-setup`) | Skills only |
+| [`artagon-herdr`](plugins/artagon-herdr/README.md) | `artagon/aitools/herdr` | 8 skills (`herdr-{setup,config,plugins,remote,swarm,message,peer,track}`) + `scripts/herdr-swarm.sh` | Zero-fork `PreToolUse` (`Bash`) destructive-command guard |
+| [`artagon-hindsight`](plugins/artagon-hindsight/README.md) | `artagon/aitools/hindsight` | `hindsight` skill (loopback `127.0.0.1:8888`, `HINDSIGHT_MCP_HARNESS`, `hindsight_*` MCP tools) | Skills only |
+| [`artagon-minijinja`](plugins/artagon-minijinja/README.md) | `artagon/aitools/minijinja-cli`, `artagon/aitools/python-minijinja` | 3 skills (`minijinja-cli`, `minijinja-python`, `minijinja-rust`) | Skills only |
+| [`artagon-qmd`](plugins/artagon-qmd/README.md) | `artagon/aitools/qmd` | 3 skills (`qmd-{search,setup,troubleshoot}`) + `qmd-doctor.sh` | 2 read-only subagents (`qmd-researcher`, `qmd-troubleshooter`) |
+| [`artagon-squeez`](plugins/artagon-squeez/README.md) | `artagon/aitools/squeez` | `squeez` skill (on-demand CLI compression, 18 stdio MCP tools, RTK coexistence) | Skills only |
+| [`artagon-tgrep`](plugins/artagon-tgrep/README.md) | `artagon/aitools/tgrep` | 3 skills (`tgrep-{search,setup,troubleshoot}`) | Zero-fork `SessionStart` + `PostToolUse` (`Edit\|Write\|Bash`) refresh hook |
+
+Hook-bearing plugins (`artagon-ck`, `artagon-herdr`, `artagon-tgrep`) use direct-exec, self-contained `#!/bin/bash` (Bash 3.2+) entrypoints with zero-fork fast paths on non-matching calls and detached fd-closed background workers; none mutate live agent configs during `brew install`.
+
 ---
 
 ## Build Provenance & Verification

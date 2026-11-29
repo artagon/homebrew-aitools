@@ -1,0 +1,140 @@
+{
+  "name": "artagon-aitools",
+  "interface": {
+    "displayName": "artagon-aitools"
+  },
+  "plugins": [
+    {
+      "name": "artagon-ast-grep",
+      "source": {
+        "source": "local",
+        "path": "./plugins/artagon-ast-grep"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "code-intelligence"
+    },
+    {
+      "name": "artagon-basic-memory",
+      "source": {
+        "source": "local",
+        "path": "./plugins/artagon-basic-memory"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "memory"
+    },
+    {
+      "name": "artagon-ck",
+      "source": {
+        "source": "local",
+        "path": "./plugins/artagon-ck"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "code-intelligence"
+    },
+    {
+      "name": "artagon-entire-graph",
+      "source": {
+        "source": "local",
+        "path": "./plugins/artagon-entire-graph"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "code-intelligence"
+    },
+    {
+      "name": "artagon-fff",
+      "source": {
+        "source": "local",
+        "path": "./plugins/artagon-fff"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "code-intelligence"
+    },
+    {
+      "name": "artagon-herdr",
+      "source": {
+        "source": "local",
+        "path": "./plugins/artagon-herdr"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "workspaces"
+    },
+    {
+      "name": "artagon-hindsight",
+      "source": {
+        "source": "local",
+        "path": "./plugins/artagon-hindsight"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "memory"
+    },
+    {
+      "name": "artagon-minijinja",
+      "source": {
+        "source": "local",
+        "path": "./plugins/artagon-minijinja"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "templating"
+    },
+    {
+      "name": "artagon-qmd",
+      "source": {
+        "source": "local",
+        "path": "./plugins/artagon-qmd"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "memory"
+    },
+    {
+      "name": "artagon-squeez",
+      "source": {
+        "source": "local",
+        "path": "./plugins/artagon-squeez"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "productivity"
+    },
+    {
+      "name": "artagon-tgrep",
+      "source": {
+        "source": "local",
+        "path": "./plugins/artagon-tgrep"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "code-intelligence"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+name: artagon-aitools
+version: 0.1.0
+description: Curated OpenAPM tool plugins, agent skills, read-only subagents, and high-performance hooks for artagon/aitools.
+author: Artagon
+license: MIT
+
+marketplace:
+  name: artagon-aitools
+  description: Standalone per-tool OpenAPM plugins for artagon/aitools Homebrew formulae.
+  owner:
+    name: Artagon
+  outputs:
+    claude: {}
+    codex: {}
+  claude:
+    output: .claude-plugin/marketplace.json
+  codex:
+    output: .agents/plugins/marketplace.json
+  packages:
+    - name: artagon-ast-grep
+      source: ./plugins/artagon-ast-grep
+      version: "0.1.0"
+      category: code-intelligence
+      description: Structural AST code search, declaration outlines, repository lint rules, and Valhalla Java setup for ast-grep.
+    - name: artagon-basic-memory
+      source: ./plugins/artagon-basic-memory
+      version: "0.1.0"
+      category: memory
+      description: Local-first Markdown knowledge graph workflows, bm CLI commands, and local-stdio-only MCP setup for basic-memory.
+    - name: artagon-ck
+      source: ./plugins/artagon-ck
+      version: "0.1.0"
+      category: code-intelligence
+      description: "Local semantic, hybrid, lexical, and regex code search with ck: search discipline, setup, optional session warm-up hook, and troubleshooting."
+    - name: artagon-entire-graph
+      source: ./plugins/artagon-entire-graph
+      version: "0.1.0"
+      category: code-intelligence
+      description: "Portable Entire Graph workflows: ranked code search, symbol relations, blast-radius impact, semantic Git diffs, opt-in setup, and session token-savings analytics with pinned v0.6.0 references."
+    - name: artagon-fff
+      source: ./plugins/artagon-fff
+      version: "0.1.0"
+      category: code-intelligence
+      description: "Frecency-ranked, typo-tolerant file finding and warm grep via the fff-mcp stdio server: search and setup skills."
+    - name: artagon-herdr
+      source: ./plugins/artagon-herdr
+      version: "0.1.0"
+      category: workspaces
+      description: Herdr terminal workspace manager skills, PreToolUse destructive-command guard hook, and owned agent swarm front door.
+    - name: artagon-hindsight
+      source: ./plugins/artagon-hindsight
+      version: "0.1.0"
+      category: memory
+      description: Loopback-only semantic agent memory workflows, hindsight CLI commands, and harness-scoped stdio MCP setup for hindsight.
+    - name: artagon-minijinja
+      source: ./plugins/artagon-minijinja
+      version: "0.1.0"
+      category: templating
+      description: "Portable MiniJinja 3.1 and Jinja2 3.1.6 workflows: Rust crates and 3.0 migration, minijinja-cli rendering and CI flags, and Python minijinja/jinja2 template authoring, sandboxing, and LLM chat templates."
+    - name: artagon-qmd
+      source: ./plugins/artagon-qmd
+      version: "0.1.0"
+      category: memory
+      description: Local Markdown knowledge-base hybrid search, Apple Silicon Metal setup, shared HTTP MCP daemon configuration, read-only research/triage agents, and troubleshooting for qmd v2.9.0+.
+    - name: artagon-squeez
+      source: ./plugins/artagon-squeez
+      version: "0.1.0"
+      category: productivity
+      description: On-demand CLI output compression, stash retrieval via stdio MCP, and RTK coexistence rules for squeez.
+    - name: artagon-tgrep
+      source: ./plugins/artagon-tgrep
+      version: "0.1.0"
+      category: code-intelligence
+      description: "Indexed trigram regex search with tgrep: search scoping, setup, zero-fork index refresh hooks, and troubleshooting."
