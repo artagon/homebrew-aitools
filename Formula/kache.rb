@@ -12,11 +12,10 @@ class Kache < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/kache-2.3.0"
-    rebuild 2
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "dd5342b14431befa397d88a3a9e8bbac2f1dca703f548f1c282662104f9bda20"
-    sha256                               arm64_linux:  "eeb744d881dfd4ffc9fdc567cc31a782ae0924e251646987e76dbf62e26ee847"
-    sha256                               x86_64_linux: "21862c50001361c0cb2c93dbe41eb95054057bd570529c39e718e396c822ed38"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/kache-2.4.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "3a2748e1dc881ac3f026a6f9e52c60e0a6f8730cb588ea9084eaa362a23f21e7"
+    sha256                               arm64_linux:  "2e924d5d6ba221c87c743bf1017eddfad0014cbc7b80f8db3534ba5f9fdcc09b"
+    sha256                               x86_64_linux: "400b5abd6e31e3e10d3f717cee44158c4d695ffa379bc83f764772ec09a16831"
   end
 
   depends_on "rust" => :build
