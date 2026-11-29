@@ -1,8 +1,8 @@
 class Ripwire < Formula
   desc "Codebase symbol maps and call graphs for AI agents"
   homepage "https://github.com/redhat-et/ripwire"
-  url "https://github.com/redhat-et/ripwire/archive/refs/tags/v0.6.10.tar.gz"
-  sha256 "a3ce6ce7e8bd0a7b854f0a3a14f8986f39618a1ae8362203e15d17431cd23bb0"
+  url "https://github.com/redhat-et/ripwire/archive/refs/tags/v0.7.0.tar.gz"
+  sha256 "3bfde747a792dc8c811fc45aa06394bfac28b8c5b003e1d037b69b402619606b"
   license "Apache-2.0"
 
   livecheck do
@@ -46,12 +46,20 @@ class Ripwire < Formula
     cp grammar/"parser.c", vendored
     cp Dir[grammar/"tree_sitter/*.h"], vendored/"tree_sitter"
 
+    # Release tarballs have no .git metadata, so upstream's version_stamp.cmake
+    # falls back to "#{version}-dev"; stamp the exact tag version on stable builds.
+    if build.stable?
+      inreplace "cmake/version_stamp.cmake",
+                'set(_label "${RIPWIRE_VERSION}-dev")',
+                'set(_label "${RIPWIRE_VERSION}")'
+    end
+
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args
     system "cmake", "--build", "build", "--target", "ripwire"
     bin.install "build/ripwire"
 
     # Same payload as the upstream release archive.
-    (pkgshare/"skills").install Dir["skills/ripwire-*"], "skills/install.sh"
+    (pkgshare/"skills").install Dir["skills/ripwire-*"], "skills/agents", "skills/install.sh"
     pkgshare.install "hooks"
     doc.install "README.md"
     prefix.install "LICENSE"
@@ -285,9 +293,13 @@ class Ripwire < Formula
       ripwire-claude-route.sh
       ripwire-claude-toolroute.sh
       ripwire-codex-route.sh
+      ripwire-legend-seen.sh
+      ripwire-codex-legend-seen.sh
+      ripwire-subagent-primer.sh
     ].each do |hook|
       assert_predicate opt_pkgshare/"hooks"/hook, :executable?
     end
+    assert_path_exists opt_pkgshare/"skills/agents/ripwire-locator.md"
 
     # Homebrew supplies an isolated HOME; clear agent overrides before activation.
     assert_equal testpath.to_s, Dir.home
