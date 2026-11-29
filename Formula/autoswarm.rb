@@ -13,11 +13,10 @@ class Autoswarm < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/autoswarm-0.1.1"
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "6d6ec4acfab848c46dc6eb84c17c8f5105664d684a195fa05e678b3c4c47d504"
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "854cb553263067458e8bac191af28a2e495082321293a096adcd911a696187e6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "b3b9edf5f9795202cbe956040cbc4932f10544566addc4027288ad287bd76400"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/autoswarm-0.1.2"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "61abd70a4374956178959b3ff629a65a566b1131cb3ef39fbb21507a9c7e70fc"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "11bd69ffd25a7045dbff719e2a0b24f2eb0bb894c87f7f5fad02e020617b1f84"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "21491123156e21adec22e0146d40e824562d38e335882801644f99cd0fbed7f5"
   end
 
   depends_on "uv" => :build
