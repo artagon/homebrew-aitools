@@ -4,6 +4,7 @@ class PythonMinijinja < Formula
   url "https://github.com/mitsuhiko/minijinja/archive/refs/tags/3.1.0.tar.gz"
   sha256 "6eddec4714167d07dd29a68c7d1489777e81f6cbc7f164710607b1e9a87837bc"
   license "Apache-2.0"
+  revision 1
   head "https://github.com/mitsuhiko/minijinja.git", branch: "main"
 
   livecheck do
@@ -24,6 +25,11 @@ class PythonMinijinja < Formula
   depends_on "python@3.15" => [:build, :test]
   depends_on "rust" => :build
 
+  resource "artagon-plugins" do
+    url "https://github.com/artagon/homebrew-aitools/archive/a5991662d1904fae839527a0f184222967280c71.tar.gz"
+    sha256 "295342f5e14cdb13f3d7827f6a819d689622d902fe71213e4370d15d5609b9ca"
+  end
+
   deny_network_access!
 
   def fetch
@@ -41,35 +47,27 @@ class PythonMinijinja < Formula
       system python3, "-m", "pip", "install", *std_pip_args, "./minijinja-py"
     end
 
-    (pkgshare/"skills/minijinja-python/SKILL.md").write <<~EOS
-      ---
-      name: minijinja-python
-      description: Author, render, and sandbox Jinja2 templates in Python 3 using minijinja 3.1.x or Jinja2 3.1.x. Use when embedding MiniJinja in Python, migrating templates between Jinja2 and MiniJinja, or hardening untrusted template rendering. Do not use for Rust crate or standalone CLI workflows.
-      ---
-
-      # Python MiniJinja (3.1.0) & Jinja2 Portability
-
-      ## Core Python API (`minijinja`)
-
-      - Build a reusable `Environment(loader=load_from_path(tpl_dir), fuel=50_000, undefined_behavior="strict")`.
-      - Render named templates via `env.render_template("page.html", **ctx)` or strings via `env.render_str(src, "page.html", **ctx)`.
-      - Evaluate standalone expressions with `env.eval_expr("items | map('upper') | list", items=xs)`.
-      - Decorate custom filters or functions with `@pass_state` to inspect `state.name`, `state.auto_escape`, or `state.lookup(...)`.
-      - Mark trusted HTML fragments with `Markup` (or `safe(...)`); `minijinja` honors `__html__()` without requiring `markupsafe`.
-
-      ## Jinja2 <-> MiniJinja Portability Rules
-
-      - `minijinja.Environment()` enables `pycompat=True` by default (read-only `str`/`dict`/`list.count` methods), never mutating `.append()` or `.update()`; use `namespace()` for loop state.
-      - Pass keyword arguments to `truncate` and `wordwrap`: `{{ s|truncate(length=80) }}` and `{{ s|wordwrap(width=79) }}` (positional args fail in `3.1.0`, `#1033`).
-      - `render_str(src)` defaults template name to `"<string>"` (no autoescape); pass an `.html`/`.xml`/`.json` name (`render_str(src, "x.html", ...)`) or `auto_escape_callback`.
-      - Format strings with `"%s"|format(x)` or `~` concatenation (`%` is modulo only); pass state to macros instead of `{% include ... without context %}`.
-
-      ## Defensive Sandboxing
-
-      - Never compile untrusted user strings as template source (`render_str(user_input)`); pass untrusted values as context variables with HTML/JSON autoescaping, and never rely on `|striptags` for sanitization (`#1035`).
-      - For user-authored templates in `minijinja`, set `Environment(fuel=50_000, loader=load_from_path(jail_dir))` (`load_from_path` rejects `..` and `\\` paths) and pass plain `dict`/`list`/primitive data only (public methods on passed Python instances remain callable).
-      - In Pallets `jinja2`, use `ImmutableSandboxedEnvironment(autoescape=True)` and enforce external wall-clock/memory limits.
-    EOS
+    apm_dir = pkgshare/"apm/#{name}"
+    (apm_dir/"skills").mkpath
+    resource("artagon-plugins").stage do
+      cp_r "plugins/artagon-minijinja/skills/minijinja-python", apm_dir/"skills/minijinja-python"
+      (pkgshare/"plugins").mkpath
+      cp_r "plugins/artagon-minijinja", pkgshare/"plugins/artagon-minijinja"
+    end
+    (apm_dir/"apm.yml").write <<~YAML
+      name: python-minijinja
+      version: "#{version}"
+      description: "Author, render, and sandbox Jinja2 templates in Python 3 using minijinja or Jinja2."
+      author: Artagon
+      license: MIT
+      dependencies:
+        apm: []
+        mcp: []
+        lsp: []
+      includes:
+        - skills
+    YAML
+    pkgshare.install_symlink "apm/python-minijinja/skills" => "skills"
   end
 
   def caveats
@@ -81,13 +79,14 @@ class PythonMinijinja < Formula
       `minijinja` is installed into Homebrew's versioned Python `site-packages`
       directories for direct `import minijinja` usage.
 
-      A companion agent skill is staged passively under:
-        #{opt_pkgshare}/skills
-      Copy or symlink `#{opt_pkgshare}/skills/minijinja-python` into your agent's
-      skill directory to enable it.
+      Companion agent skill, OpenAPM package, and passive multi-agent plugin
+      are staged under:
+        #{opt_pkgshare}/skills/minijinja-python
+        #{opt_pkgshare}/apm/#{name}
+        #{opt_pkgshare}/plugins/artagon-minijinja
 
-      Installing or upgrading this formula never modifies any agent or user
-      configuration file.
+      Installing or upgrading artagon/aitools/python-minijinja never modifies any
+      agent or user configuration file.
     EOS
   end
 
@@ -156,6 +155,16 @@ class PythonMinijinja < Formula
     end
 
     assert_path_exists pkgshare/"skills/minijinja-python/SKILL.md"
+    apm_yml = pkgshare/"apm/#{name}/apm.yml"
+    assert_path_exists apm_yml
+    refute_match(/^targets:/, apm_yml.read)
+    refute_path_exists pkgshare/"apm/#{name}/apm.lock.yaml"
+    assert_path_exists pkgshare/"apm/#{name}/skills/minijinja-python/SKILL.md"
+    refute_predicate pkgshare/"apm/#{name}/skills", :symlink?
+    refute_predicate pkgshare/"apm/#{name}/skills/minijinja-python", :symlink?
+    refute_path_exists pkgshare/"apm/#{name}/skills/minijinja-cli"
+    refute_path_exists pkgshare/"apm/#{name}/skills/minijinja-rust"
+    assert_path_exists pkgshare/"plugins/artagon-minijinja/.claude-plugin/plugin.json"
     refute_path_exists testpath/".claude"
     refute_path_exists testpath/".codex"
     refute_path_exists testpath/".gemini"

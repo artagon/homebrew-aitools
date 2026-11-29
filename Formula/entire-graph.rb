@@ -4,6 +4,7 @@ class EntireGraph < Formula
   url "https://github.com/entireio/entire-graph/archive/refs/tags/v0.6.0.tar.gz"
   sha256 "112137cac1dcb883cc35146500c062a584b315b57d2e4e4394b957f7ee2ae579"
   license "MIT"
+  revision 1
   head "https://github.com/entireio/entire-graph.git", branch: "main"
 
   livecheck do
@@ -20,6 +21,11 @@ class EntireGraph < Formula
   end
 
   depends_on "go" => :build
+
+  resource "artagon-plugins" do
+    url "https://github.com/artagon/homebrew-aitools/archive/a5991662d1904fae839527a0f184222967280c71.tar.gz"
+    sha256 "295342f5e14cdb13f3d7827f6a819d689622d902fe71213e4370d15d5609b9ca"
+  end
 
   def install
     # Allow opt-in Claude prompt-context hook usage with standalone `entire-graph`
@@ -71,7 +77,6 @@ class EntireGraph < Formula
 
     pkgshare.install ".claude-plugin", "hooks"
     pkgshare.install_symlink libexec/"entire-plugin.yml"
-    (pkgshare/"skills").install "skills/stats"
     (pkgshare/"scripts").install "scripts/entire-graph-prompt-context.py",
                                  "scripts/entire-graph-statusline.sh"
     chmod 0755, [
@@ -79,6 +84,28 @@ class EntireGraph < Formula
       pkgshare/"scripts/entire-graph-statusline.sh",
     ]
     pkgshare.install_symlink bin/"entire-graph"
+
+    apm_dir = pkgshare/"apm/#{name}"
+    apm_dir.mkpath
+    resource("artagon-plugins").stage do
+      cp_r "plugins/artagon-entire-graph/skills", apm_dir/"skills"
+      (pkgshare/"plugins").mkpath
+      cp_r "plugins/artagon-entire-graph", pkgshare/"plugins/artagon-entire-graph"
+    end
+    (apm_dir/"apm.yml").write <<~YAML
+      name: entire-graph
+      version: "#{version}"
+      description: "Portable Entire Graph workflows for code search, symbol relations, blast-radius impact, semantic Git diffs, setup, and stats."
+      author: Artagon
+      license: MIT
+      dependencies:
+        apm: []
+        mcp: []
+        lsp: []
+      includes:
+        - skills
+    YAML
+    pkgshare.install_symlink "apm/entire-graph/skills" => "skills"
   end
 
   def caveats
@@ -90,17 +117,21 @@ class EntireGraph < Formula
       If `entire-cli` is installed, register the `entire graph` plugin from:
         #{opt_libexec}/entire-graph
 
-      Bundled agent skills, opt-in Claude Code hooks, and statusline scripts
-      are staged passively under:
+      Bundled agent skills, OpenAPM package, passive multi-agent plugin, opt-in
+      Claude Code hooks, and statusline scripts are staged under:
         #{opt_pkgshare}/skills
+        #{opt_pkgshare}/apm/#{name}
+        #{opt_pkgshare}/plugins/artagon-entire-graph
         #{opt_pkgshare}/hooks
         #{opt_pkgshare}/scripts
 
-      Upgrade with:
+      Install or upgrade with:
+        brew install artagon/aitools/entire-graph
         brew upgrade artagon/aitools/entire-graph
 
-      Installing or upgrading this formula never modifies agent or repository
-      configuration files (`entire-graph setup --repo .` is strictly opt-in).
+      Installing or upgrading artagon/aitools/entire-graph never modifies agent
+      or repository configuration files (`entire-graph setup --repo .` is strictly
+      opt-in).
     EOS
   end
 
@@ -167,11 +198,24 @@ class EntireGraph < Formula
     assert_path_exists prefix/"NOTICES"
     assert_path_exists libexec/"entire-plugin.yml"
     assert_path_exists pkgshare/"entire-plugin.yml"
-    assert_path_exists pkgshare/"skills/stats/SKILL.md"
+    %w[entire-graph-diff entire-graph-search entire-graph-setup entire-graph-stats].each do |skill_name|
+      assert_path_exists pkgshare/"skills"/skill_name/"SKILL.md"
+      assert_path_exists pkgshare/"apm/#{name}/skills"/skill_name/"SKILL.md"
+    end
+    assert_path_exists pkgshare/"skills/entire-graph-stats/references/upstream/UPSTREAM-SKILL.md"
     assert_path_exists pkgshare/"hooks/hooks.json"
     assert_path_exists pkgshare/".claude-plugin/plugin.json"
     assert_predicate pkgshare/"scripts/entire-graph-prompt-context.py", :executable?
     assert_predicate pkgshare/"scripts/entire-graph-statusline.sh", :executable?
+
+    apm_yml = pkgshare/"apm/#{name}/apm.yml"
+    assert_path_exists apm_yml
+    refute_match(/^targets:/, apm_yml.read)
+    refute_path_exists pkgshare/"apm/#{name}/apm.lock.yaml"
+    assert_path_exists pkgshare/"apm/#{name}/skills"
+    refute_predicate pkgshare/"apm/#{name}/skills", :symlink?
+    assert_path_exists pkgshare/"plugins/artagon-entire-graph/.claude-plugin/plugin.json"
+
     refute_path_exists home/".claude"
     refute_path_exists home/".codex"
     refute_path_exists home/".gemini"

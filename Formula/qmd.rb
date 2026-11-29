@@ -4,7 +4,7 @@ class Qmd < Formula
   url "https://github.com/tobi/qmd/archive/refs/tags/v2.9.0.tar.gz"
   sha256 "e4319774537584cf566ea7e4da424716013a8fb136f76a0775fa4830e8337ea1"
   license "MIT"
-  revision 1
+  revision 2
   head "https://github.com/tobi/qmd.git", branch: "main"
 
   livecheck do
@@ -21,6 +21,11 @@ class Qmd < Formula
 
   depends_on "python@3.13" => :build
   depends_on "node"
+
+  resource "artagon-plugins" do
+    url "https://github.com/artagon/homebrew-aitools/archive/a5991662d1904fae839527a0f184222967280c71.tar.gz"
+    sha256 "295342f5e14cdb13f3d7827f6a819d689622d902fe71213e4370d15d5609b9ca"
+  end
 
   def install
     ENV["NODE_LLAMA_CPP_SKIP_DOWNLOAD"] = "true"
@@ -99,7 +104,31 @@ class Qmd < Formula
       rm_r(pkg_dir)
     end
 
-    (pkgshare/"skills").install "skills/qmd"
+    apm_dir = pkgshare/"apm/#{name}"
+    apm_dir.mkpath
+    resource("artagon-plugins").stage do
+      cp_r "plugins/artagon-qmd/skills", apm_dir/"skills"
+      (pkgshare/"plugins").mkpath
+      cp_r "plugins/artagon-qmd", pkgshare/"plugins/artagon-qmd"
+    end
+    chmod 0755, [
+      apm_dir/"skills/qmd-setup/scripts/qmd-doctor.sh",
+      pkgshare/"plugins/artagon-qmd/skills/qmd-setup/scripts/qmd-doctor.sh",
+    ]
+    (apm_dir/"apm.yml").write <<~YAML
+      name: qmd
+      version: "#{version}"
+      description: "Local Markdown knowledge-base hybrid search, Apple Silicon Metal setup, daemon configuration, and troubleshooting for qmd."
+      author: Artagon
+      license: MIT
+      dependencies:
+        apm: []
+        mcp: []
+        lsp: []
+      includes:
+        - skills
+    YAML
+    pkgshare.install_symlink "apm/qmd/skills" => "skills"
 
     node_bin = formula_opt_bin("node")/"node"
     (bin/"qmd").write <<~SH
@@ -1665,10 +1694,14 @@ class Qmd < Formula
       Or start the loopback HTTP MCP server (`127.0.0.1:8181` by default):
         #{opt_bin}/qmd mcp --http
 
-      Bundled agent skill is staged passively at:
-        #{opt_pkgshare}/skills/qmd
-      Install it into coding-agent CLIs via `#{opt_bin}/qmd-setup --install-skills`
-      or the tap installer (`scripts/install-agent-skills.sh --tool qmd --all`).
+      Bundled agent skills, OpenAPM package, and passive multi-agent plugin
+      (including read-only research/troubleshooting agents) are staged at:
+        #{opt_pkgshare}/skills
+        #{opt_pkgshare}/apm/#{name}
+        #{opt_pkgshare}/plugins/artagon-qmd
+      Install skills into coding-agent CLIs via `#{opt_bin}/qmd-setup --install-skills`,
+      `aitools-skills sync --formula artagon/aitools/qmd`, or the tap installer
+      (`scripts/install-agent-skills.sh --tool qmd --all`).
 
       First `qmd pull`, `qmd embed`, or `qmd query` downloads local GGUF models into ~/.cache/qmd.
       Installing or upgrading artagon/aitools/qmd modifies zero user dotfiles, agent configs, or LaunchAgents.
@@ -1708,9 +1741,22 @@ class Qmd < Formula
     mcp_out = pipe_output("#{bin}/qmd mcp", requests, 0)
     assert_match '"query"', mcp_out
 
-    skill = (pkgshare/"skills/qmd/SKILL.md").read
-    assert_match "Choosing an embedding profile on an M2 Pro", skill
-    assert_includes shell_output("#{bin}/qmd skill show"), skill
+    assert_match "Choosing an embedding profile on an M2 Pro", shell_output("#{bin}/qmd skill show")
+    %w[qmd-search qmd-setup qmd-troubleshoot].each do |skill_name|
+      assert_path_exists pkgshare/"skills"/skill_name/"SKILL.md"
+      assert_path_exists pkgshare/"apm/#{name}/skills"/skill_name/"SKILL.md"
+    end
+    assert_predicate pkgshare/"skills/qmd-setup/scripts/qmd-doctor.sh", :executable?
+    apm_yml = pkgshare/"apm/#{name}/apm.yml"
+    assert_path_exists apm_yml
+    refute_match(/^targets:/, apm_yml.read)
+    refute_path_exists pkgshare/"apm/#{name}/apm.lock.yaml"
+    assert_path_exists pkgshare/"apm/#{name}/skills"
+    refute_predicate pkgshare/"apm/#{name}/skills", :symlink?
+    assert_path_exists pkgshare/"plugins/artagon-qmd/.claude-plugin/plugin.json"
+    assert_path_exists pkgshare/"plugins/artagon-qmd/agents/qmd-researcher.md"
+    assert_path_exists pkgshare/"plugins/artagon-qmd/agents/qmd-troubleshooter.md"
+
     assert_predicate bin/"qmd-setup", :executable?
     assert_match "Usage:", shell_output("#{bin}/qmd-setup --help")
     assert_match "http://127.0.0.1:8199/mcp", shell_output("#{bin}/qmd-setup --print-mcp --port 8199")
@@ -1722,11 +1768,13 @@ class Qmd < Formula
     assert_match "notes", index_yml
     assert_match "notes", shell_output("#{bin}/qmd collection list")
 
-    # --install-skills installs manifest-tracked symlink for Claude without touching other configs.
+    # --install-skills installs manifest-tracked symlinks for Claude without touching other configs.
     system bin/"qmd-setup", "--install-skills", "--claude"
-    claude_skill = testpath/".claude/skills/qmd"
-    assert_predicate claude_skill, :symlink?
-    assert_path_exists claude_skill/"SKILL.md"
+    %w[qmd-search qmd-setup qmd-troubleshoot].each do |skill_name|
+      claude_skill = testpath/".claude/skills"/skill_name
+      assert_predicate claude_skill, :symlink?
+      assert_path_exists claude_skill/"SKILL.md"
+    end
     assert_path_exists testpath/".claude/skills/.qmd-manifest-v1"
     refute_path_exists testpath/".claude/settings.json"
 

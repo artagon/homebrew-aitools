@@ -4,6 +4,7 @@ class MinijinjaCli < Formula
   url "https://github.com/mitsuhiko/minijinja/archive/refs/tags/3.1.0.tar.gz"
   sha256 "6eddec4714167d07dd29a68c7d1489777e81f6cbc7f164710607b1e9a87837bc"
   license "Apache-2.0"
+  revision 1
   head "https://github.com/mitsuhiko/minijinja.git", branch: "main"
 
   livecheck do
@@ -19,6 +20,11 @@ class MinijinjaCli < Formula
   end
 
   depends_on "rust" => :build
+
+  resource "artagon-plugins" do
+    url "https://github.com/artagon/homebrew-aitools/archive/a5991662d1904fae839527a0f184222967280c71.tar.gz"
+    sha256 "295342f5e14cdb13f3d7827f6a819d689622d902fe71213e4370d15d5609b9ca"
+  end
 
   deny_network_access!
 
@@ -39,44 +45,27 @@ class MinijinjaCli < Formula
       shells: [:bash, :zsh, :fish, :pwsh],
     )
 
-    (pkgshare/"skills/minijinja-cli/SKILL.md").write <<~EOS
-      ---
+    apm_dir = pkgshare/"apm/#{name}"
+    (apm_dir/"skills").mkpath
+    resource("artagon-plugins").stage do
+      cp_r "plugins/artagon-minijinja/skills/minijinja-cli", apm_dir/"skills/minijinja-cli"
+      (pkgshare/"plugins").mkpath
+      cp_r "plugins/artagon-minijinja", pkgshare/"plugins/artagon-minijinja"
+    end
+    (apm_dir/"apm.yml").write <<~YAML
       name: minijinja-cli
-      description: Render Jinja2 templates and evaluate expressions from the command line with minijinja-cli 3.1.x. Use when rendering templates from JSON, YAML, TOML, INI, CBOR, or query-string data in shell or CI pipelines. Do not use for Rust crate or Python library integration.
-      ---
-
-      # Rendering Templates with minijinja-cli (3.1.0)
-
-      ## Core Invocations
-
-      1. Render a template file with merged data files (top-level keys merged left-to-right):
-         `minijinja-cli template.j2 defaults.yaml overrides.json -o rendered.txt`
-      2. Render an inline `-t` template with data files (pass `""` for `[TEMPLATE_FILE]`):
-         `minijinja-cli -t '{{ app.name }}:{{ port }}' "" config.toml -D port:=8080`
-      3. Read data from stdin by specifying `-f <auto|cbor|ini|json|querystring|toml|yaml>`:
-         `minijinja-cli template.j2 - -f json < payload.json`
-      4. Scope context to a nested map before rendering:
-         `minijinja-cli service.j2 cluster.yaml --select services.api`
-      5. Evaluate expressions without a template (`print`, `json`, `json-pretty`, or `status`; pass `-` before data files):
-         `minijinja-cli --expr 'items | selectattr("enabled") | map(attribute="id")' --expr-out json - data.yaml`
-
-      ## Key Flags & Defines
-
-      - `-D key=value` binds a string; `-D key:=expr` parses JSON/YAML (`42`, `true`, `[1,2]`); `-D flag` binds `true`.
-      - `--strict` errors on undefined variables; `-n` / `--no-newline` strips the trailing newline.
-      - `--trim-blocks` and `--lstrip-blocks` control block whitespace; `--py-compat` enables Python-like methods.
-      - `-a <auto|html|json|none>` sets autoescaping; `--env` exposes process environment variables as `ENV`.
-      - `--dump <tokens|ast|instructions>` inspects compilation; `--repl` starts an interactive session.
-
-      ## Sandboxing & 3.1.0 Gotchas
-
-      - Restrict untrusted templates with `--no-include` (or `--safe-path <DIR>`) and `--fuel <N>` (for example `50000`).
-      - `--fuel 0` is ignored (`fuel > 0` check) and will not clear a non-zero `MINIJINJA_FUEL` or `~/.minijinja.toml` limit.
-      - The safe-path env var is `MINIJINJA_SAFE_PATHS` (plural, `:`-separated), despite `MINIJINJA_SAFE_PATH` in `--long-help`.
-      - `MINIJINJA_SAFE_PATHS` does not canonicalize symlinks (unlike `--safe-path`); on macOS pass `/private/tmp/...` rather than `/tmp/...`.
-      - Custom line comments use `-s line-comment-prefix=##` (and default `comment-end=#}`), despite `line-statement-comment` in `--help`.
-      - `minijinja-contrib` `truncate` and `wordwrap` require keyword arguments: `|truncate(length=80)` and `|wordwrap(width=79)`.
-    EOS
+      version: "#{version}"
+      description: "Render Jinja2 templates and evaluate expressions from the command line with minijinja-cli."
+      author: Artagon
+      license: MIT
+      dependencies:
+        apm: []
+        mcp: []
+        lsp: []
+      includes:
+        - skills
+    YAML
+    pkgshare.install_symlink "apm/minijinja-cli/skills" => "skills"
   end
 
   def caveats
@@ -86,13 +75,14 @@ class MinijinjaCli < Formula
         brew install artagon/aitools/minijinja-cli
         brew upgrade artagon/aitools/minijinja-cli
 
-      A companion agent skill is staged passively under:
-        #{opt_pkgshare}/skills
-      Copy or symlink `#{opt_pkgshare}/skills/minijinja-cli` into your agent's
-      skill directory to enable it.
+      Companion agent skill, OpenAPM package, and passive multi-agent plugin
+      are staged under:
+        #{opt_pkgshare}/skills/minijinja-cli
+        #{opt_pkgshare}/apm/#{name}
+        #{opt_pkgshare}/plugins/artagon-minijinja
 
-      Installing or upgrading this formula never modifies any agent or user
-      configuration file.
+      Installing or upgrading artagon/aitools/minijinja-cli never modifies any
+      agent or user configuration file.
     EOS
   end
 
@@ -129,6 +119,16 @@ class MinijinjaCli < Formula
 
     assert_path_exists man1/"minijinja-cli.1"
     assert_path_exists pkgshare/"skills/minijinja-cli/SKILL.md"
+    apm_yml = pkgshare/"apm/#{name}/apm.yml"
+    assert_path_exists apm_yml
+    refute_match(/^targets:/, apm_yml.read)
+    refute_path_exists pkgshare/"apm/#{name}/apm.lock.yaml"
+    assert_path_exists pkgshare/"apm/#{name}/skills/minijinja-cli/SKILL.md"
+    refute_predicate pkgshare/"apm/#{name}/skills", :symlink?
+    refute_predicate pkgshare/"apm/#{name}/skills/minijinja-cli", :symlink?
+    refute_path_exists pkgshare/"apm/#{name}/skills/minijinja-python"
+    refute_path_exists pkgshare/"apm/#{name}/skills/minijinja-rust"
+    assert_path_exists pkgshare/"plugins/artagon-minijinja/.claude-plugin/plugin.json"
     refute_path_exists testpath/".claude"
     refute_path_exists testpath/".codex"
     refute_path_exists testpath/".gemini"
