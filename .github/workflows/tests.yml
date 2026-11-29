@@ -67,7 +67,9 @@ jobs:
       run_installer_bats_standalone: ${{ steps.plan.outputs.run_installer_bats_standalone }}
       run_lint_job: ${{ steps.plan.outputs.run_lint_job }}
       run_lock_check: ${{ steps.plan.outputs.run_lock_check }}
+      run_plugin_bats: ${{ steps.plan.outputs.run_plugin_bats }}
       run_provenance_bats: ${{ steps.plan.outputs.run_provenance_bats }}
+      run_qmd_bats: ${{ steps.plan.outputs.run_qmd_bats }}
       run_readme_check: ${{ steps.plan.outputs.run_readme_check }}
       run_tap_docs_check: ${{ steps.plan.outputs.run_tap_docs_check }}
       shard_count: ${{ steps.plan.outputs.shard_count }}
@@ -124,7 +126,9 @@ jobs:
           RUN_BATS_LINT: ${{ needs.plan.outputs.run_bats_lint }}
           RUN_CASK_BATS: ${{ needs.plan.outputs.run_cask_bats }}
           RUN_INSTALLER_BATS_STANDALONE: ${{ needs.plan.outputs.run_installer_bats_standalone }}
+          RUN_PLUGIN_BATS: ${{ needs.plan.outputs.run_plugin_bats }}
           RUN_PROVENANCE_BATS: ${{ needs.plan.outputs.run_provenance_bats }}
+          RUN_QMD_BATS: ${{ needs.plan.outputs.run_qmd_bats }}
         run: |
           pkgs=()
           if [[ "${RUN_AST_GREP}" = "true" ]]; then
@@ -133,7 +137,7 @@ jobs:
           if [[ "${RUN_BATS_LINT}" = "true" ]]; then
             pkgs+=(shellcheck shfmt)
           fi
-          if [[ "${RUN_PROVENANCE_BATS}" = "true" || "${RUN_CASK_BATS}" = "true" || "${RUN_INSTALLER_BATS_STANDALONE}" = "true" ]]; then
+          if [[ "${RUN_PROVENANCE_BATS}" = "true" || "${RUN_CASK_BATS}" = "true" || "${RUN_INSTALLER_BATS_STANDALONE}" = "true" || "${RUN_PLUGIN_BATS}" = "true" || "${RUN_QMD_BATS}" = "true" ]]; then
             pkgs+=(bats-core)
             command -v jq >/dev/null 2>&1 || pkgs+=(jq)
             command -v shellcheck >/dev/null 2>&1 || pkgs+=(shellcheck)
@@ -141,6 +145,42 @@ jobs:
           if [[ "${#pkgs[@]}" -gt 0 ]]; then
             brew install "${pkgs[@]}"
           fi
+
+      - name: Install OpenAPM CLI for plugin packaging suite
+        if: needs.plan.outputs.run_plugin_bats == 'true'
+        env:
+          APM_SHA256: e6ee846e6625d2ed6e29a73273550e65b8482e6598d2ab3c24a9a68dc6678c17
+          APM_URL: https://github.com/microsoft/apm/releases/download/v0.39.1/apm-linux-x86_64.tar.gz
+        run: |
+          apm_stage="${RUNNER_TEMP}/apm-stage"
+          apm_dir="${RUNNER_TEMP}/apm"
+          rm -rf -- "${apm_stage}" "${apm_dir}"
+          mkdir -p -- "${apm_stage}" "${apm_dir}"
+          curl -fsSL --retry 3 --retry-delay 2 -o "${RUNNER_TEMP}/apm.tar.gz" "${APM_URL}"
+          printf '%s  %s\n' "${APM_SHA256}" "${RUNNER_TEMP}/apm.tar.gz" | sha256sum -c -
+          tar -xzf "${RUNNER_TEMP}/apm.tar.gz" -C "${apm_stage}"
+          rm -f -- "${RUNNER_TEMP}/apm.tar.gz"
+          if [[ -x "${apm_stage}/apm" && -d "${apm_stage}/_internal" ]]; then
+            mv -- "${apm_stage}/"* "${apm_dir}/"
+          else
+            shopt -s nullglob
+            nested_bins=("${apm_stage}"/*/apm)
+            shopt -u nullglob
+            if [[ "${#nested_bins[@]}" -ne 1 ]]; then
+              echo "::error::Unexpected archive layout in ${APM_URL}"
+              exit 1
+            fi
+            nested_root="$(dirname "${nested_bins[0]}")"
+            if [[ ! -d "${nested_root}/_internal" ]]; then
+              echo "::error::Missing sibling _internal/ directory in ${APM_URL}"
+              exit 1
+            fi
+            mv -- "${nested_root}/"* "${apm_dir}/"
+          fi
+          rm -rf -- "${apm_stage}"
+          chmod 0755 "${apm_dir}/apm"
+          "${apm_dir}/apm" --version
+          printf '%s\n' "${apm_dir}" >>"${GITHUB_PATH}"
 
       - name: Run brew style
         if: needs.plan.outputs.run_brew_style == 'true'
@@ -202,6 +242,18 @@ jobs:
         run: |
           BATS_BASH32=/bin/bash BATS_MODERN_BASH="$(command -v bash)" \
             bats --tap tests/cask_postflight_defaults.bats
+
+      - name: Run QMD setup Bats suite
+        if: needs.plan.outputs.run_qmd_bats == 'true'
+        run: |
+          BATS_BASH32=/bin/bash BATS_MODERN_BASH="$(command -v bash)" \
+            bats --tap tests/qmd_setup.bats
+
+      - name: Run OpenAPM plugin packaging and security Bats suite
+        if: needs.plan.outputs.run_plugin_bats == 'true'
+        run: |
+          BATS_REQUIRE_APM=1 BATS_BASH32=/bin/bash BATS_MODERN_BASH="$(command -v bash)" \
+            bats --tap tests/plugin_apm_packaging.bats
 
       - name: Run standalone Ripwire installer Bats suite
         if: needs.plan.outputs.run_installer_bats_standalone == 'true'

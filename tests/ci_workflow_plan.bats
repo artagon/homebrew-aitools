@@ -211,6 +211,8 @@ case_docs_only_pr() {
   assert_output_eq "$out" run_bats_lint "false"
   assert_output_eq "$out" run_provenance_bats "false"
   assert_output_eq "$out" run_cask_bats "false"
+  assert_output_eq "$out" run_plugin_bats "false"
+  assert_output_eq "$out" run_qmd_bats "false"
   assert_output_eq "$out" run_installer_bats_standalone "false"
 
   # ABOUT.md change runs tap-docs check without Homebrew or bottle provenance checks.
@@ -315,6 +317,8 @@ case_single_formula_pr_and_validation() {
   assert_output_eq "$out" run_bats_lint "false"
   assert_output_eq "$out" run_provenance_bats "true"
   assert_output_eq "$out" run_cask_bats "false"
+  assert_output_eq "$out" run_plugin_bats "true"
+  assert_output_eq "$out" run_qmd_bats "false"
   assert_output_eq "$out" run_installer_bats_standalone "false"
   assert_output_eq "$out" run_readme_check "false"
   assert_output_eq "$out" run_tap_docs_check "false"
@@ -683,6 +687,8 @@ case_push_to_main() {
   assert_output_eq "$out_formula" run_bats_lint "true"
   assert_output_eq "$out_formula" run_provenance_bats "true"
   assert_output_eq "$out_formula" run_cask_bats "true"
+  assert_output_eq "$out_formula" run_plugin_bats "true"
+  assert_output_eq "$out_formula" run_qmd_bats "true"
   assert_output_eq "$out_formula" run_readme_check "true"
   assert_output_eq "$out_formula" run_tap_docs_check "true"
   assert_output_eq "$out_formula" run_lock_check "true"
@@ -702,7 +708,161 @@ case_push_to_main() {
   assert_output_eq "$out_script" include_macos "false"
   assert_output_eq "$out_script" run_brew_audit_tap "true"
   assert_output_eq "$out_script" run_cask_bats "true"
+  assert_output_eq "$out_script" run_plugin_bats "true"
+  assert_output_eq "$out_script" run_qmd_bats "true"
   assert_output_eq "$out_script" run_readme_check "true"
+}
+
+case_plugins_and_marketplace_pr() {
+  local shell_bin="$1"
+  local repo="$BATS_TEST_TMPDIR/repo-plugins"
+  init_test_repo "$repo"
+  local base_sha="" head_sha=""
+  base_sha="$(git -C "$repo" rev-parse HEAD)"
+
+  # 1. Plugin shell hook triggers style, ast-grep, and plugin Bats without bottle builds.
+  git -C "$repo" checkout -q -b plugin-hook-pr "$base_sha"
+  mkdir -p "$repo/plugins/artagon-ck/hooks"
+  printf '#!/bin/bash\nexit 0\n' >"$repo/plugins/artagon-ck/hooks/ck-warmup-hook.sh"
+  chmod 0755 "$repo/plugins/artagon-ck/hooks/ck-warmup-hook.sh"
+  git -C "$repo" add plugins/artagon-ck/hooks/ck-warmup-hook.sh
+  git -C "$repo" commit -q -m "feat(plugins): add ck warmup hook"
+  head_sha="$(git -C "$repo" rev-parse HEAD)"
+
+  local out_hook="$BATS_TEST_TMPDIR/out-plugin-hook.txt"
+  run_plan_in_repo "$shell_bin" "$repo" "$out_hook" \
+    EVENT_NAME=pull_request BASE_SHA="$base_sha" HEAD_SHA="$head_sha"
+  assert_output_eq "$out_hook" has_formulae "false"
+  assert_output_eq "$out_hook" shard_count "0"
+  assert_output_eq "$out_hook" include_macos "false"
+  assert_output_eq "$out_hook" changed_style_files_json '["plugins/artagon-ck/hooks/ck-warmup-hook.sh"]'
+  assert_output_eq "$out_hook" run_brew_style "true"
+  assert_output_eq "$out_hook" run_brew_readall "false"
+  assert_output_eq "$out_hook" run_ast_grep "true"
+  assert_output_eq "$out_hook" run_plugin_bats "true"
+  assert_output_eq "$out_hook" run_qmd_bats "false"
+  assert_output_eq "$out_hook" run_provenance_bats "false"
+  assert_output_eq "$out_hook" needs_homebrew_in_lint "true"
+  assert_output_eq "$out_hook" run_lint_job "true"
+
+  # 2. Markdown-only plugin skill triggers ast-grep + plugin Bats without brew style.
+  git -C "$repo" checkout -q -b plugin-skill-pr "$base_sha"
+  mkdir -p "$repo/plugins/artagon-squeez/skills/squeez"
+  printf -- '---\nname: squeez\n---\n# Squeez\n' >"$repo/plugins/artagon-squeez/skills/squeez/SKILL.md"
+  git -C "$repo" add plugins/artagon-squeez/skills/squeez/SKILL.md
+  git -C "$repo" commit -q -m "feat(plugins): add squeez skill"
+  head_sha="$(git -C "$repo" rev-parse HEAD)"
+
+  local out_skill="$BATS_TEST_TMPDIR/out-plugin-skill.txt"
+  run_plan_in_repo "$shell_bin" "$repo" "$out_skill" \
+    EVENT_NAME=pull_request BASE_SHA="$base_sha" HEAD_SHA="$head_sha"
+  assert_output_eq "$out_skill" has_formulae "false"
+  assert_output_eq "$out_skill" changed_style_files_json "[]"
+  assert_output_eq "$out_skill" run_brew_style "false"
+  assert_output_eq "$out_skill" run_ast_grep "true"
+  assert_output_eq "$out_skill" run_plugin_bats "true"
+  assert_output_eq "$out_skill" run_qmd_bats "false"
+  assert_output_eq "$out_skill" needs_homebrew_in_lint "true"
+  assert_output_eq "$out_skill" run_lint_job "true"
+
+  # 3. Root apm.yml triggers ast-grep + plugin Bats without brew style.
+  git -C "$repo" checkout -q -b apm-yml-pr "$base_sha"
+  printf 'name: artagon-aitools\nversion: 0.1.0\n' >"$repo/apm.yml"
+  git -C "$repo" add apm.yml
+  git -C "$repo" commit -q -m "feat: add root apm.yml"
+  head_sha="$(git -C "$repo" rev-parse HEAD)"
+
+  local out_apm="$BATS_TEST_TMPDIR/out-apm-yml.txt"
+  run_plan_in_repo "$shell_bin" "$repo" "$out_apm" \
+    EVENT_NAME=pull_request BASE_SHA="$base_sha" HEAD_SHA="$head_sha"
+  assert_output_eq "$out_apm" has_formulae "false"
+  assert_output_eq "$out_apm" changed_style_files_json "[]"
+  assert_output_eq "$out_apm" run_brew_style "false"
+  assert_output_eq "$out_apm" run_ast_grep "true"
+  assert_output_eq "$out_apm" run_plugin_bats "true"
+  assert_output_eq "$out_apm" run_qmd_bats "false"
+  assert_output_eq "$out_apm" needs_homebrew_in_lint "true"
+  assert_output_eq "$out_apm" run_lint_job "true"
+
+  # 4. .claude-plugin/marketplace.json triggers ast-grep + plugin Bats without brew style.
+  git -C "$repo" checkout -q -b claude-mp-pr "$base_sha"
+  mkdir -p "$repo/.claude-plugin"
+  printf '{"name":"artagon-aitools","plugins":[]}\n' >"$repo/.claude-plugin/marketplace.json"
+  git -C "$repo" add .claude-plugin/marketplace.json
+  git -C "$repo" commit -q -m "feat: add claude marketplace"
+  head_sha="$(git -C "$repo" rev-parse HEAD)"
+
+  local out_claude_mp="$BATS_TEST_TMPDIR/out-claude-mp.txt"
+  run_plan_in_repo "$shell_bin" "$repo" "$out_claude_mp" \
+    EVENT_NAME=pull_request BASE_SHA="$base_sha" HEAD_SHA="$head_sha"
+  assert_output_eq "$out_claude_mp" has_formulae "false"
+  assert_output_eq "$out_claude_mp" changed_style_files_json "[]"
+  assert_output_eq "$out_claude_mp" run_brew_style "false"
+  assert_output_eq "$out_claude_mp" run_ast_grep "true"
+  assert_output_eq "$out_claude_mp" run_plugin_bats "true"
+  assert_output_eq "$out_claude_mp" run_qmd_bats "false"
+  assert_output_eq "$out_claude_mp" needs_homebrew_in_lint "true"
+  assert_output_eq "$out_claude_mp" run_lint_job "true"
+
+  # 5. .agents/plugins/marketplace.json triggers ast-grep + plugin Bats without brew style.
+  git -C "$repo" checkout -q -b codex-mp-pr "$base_sha"
+  mkdir -p "$repo/.agents/plugins"
+  printf '{"name":"artagon-aitools","plugins":[]}\n' >"$repo/.agents/plugins/marketplace.json"
+  git -C "$repo" add .agents/plugins/marketplace.json
+  git -C "$repo" commit -q -m "feat: add codex marketplace"
+  head_sha="$(git -C "$repo" rev-parse HEAD)"
+
+  local out_codex_mp="$BATS_TEST_TMPDIR/out-codex-mp.txt"
+  run_plan_in_repo "$shell_bin" "$repo" "$out_codex_mp" \
+    EVENT_NAME=pull_request BASE_SHA="$base_sha" HEAD_SHA="$head_sha"
+  assert_output_eq "$out_codex_mp" has_formulae "false"
+  assert_output_eq "$out_codex_mp" changed_style_files_json "[]"
+  assert_output_eq "$out_codex_mp" run_brew_style "false"
+  assert_output_eq "$out_codex_mp" run_ast_grep "true"
+  assert_output_eq "$out_codex_mp" run_plugin_bats "true"
+  assert_output_eq "$out_codex_mp" run_qmd_bats "false"
+  assert_output_eq "$out_codex_mp" needs_homebrew_in_lint "true"
+  assert_output_eq "$out_codex_mp" run_lint_job "true"
+
+  # 6. artagon-qmd plugin and Formula/qmd.rb also enable run_qmd_bats.
+  git -C "$repo" checkout -q -b qmd-plugin-pr "$base_sha"
+  mkdir -p "$repo/plugins/artagon-qmd/skills/qmd-setup"
+  printf -- '---\nname: qmd-setup\n---\n# QMD Setup\n' >"$repo/plugins/artagon-qmd/skills/qmd-setup/SKILL.md"
+  git -C "$repo" add plugins/artagon-qmd/skills/qmd-setup/SKILL.md
+  git -C "$repo" commit -q -m "feat(plugins): add qmd-setup skill"
+  head_sha="$(git -C "$repo" rev-parse HEAD)"
+
+  local out_qmd_plugin="$BATS_TEST_TMPDIR/out-qmd-plugin.txt"
+  run_plan_in_repo "$shell_bin" "$repo" "$out_qmd_plugin" \
+    EVENT_NAME=pull_request BASE_SHA="$base_sha" HEAD_SHA="$head_sha"
+  assert_output_eq "$out_qmd_plugin" has_formulae "false"
+  assert_output_eq "$out_qmd_plugin" run_brew_style "false"
+  assert_output_eq "$out_qmd_plugin" run_ast_grep "true"
+  assert_output_eq "$out_qmd_plugin" run_plugin_bats "true"
+  assert_output_eq "$out_qmd_plugin" run_qmd_bats "true"
+  assert_output_eq "$out_qmd_plugin" needs_homebrew_in_lint "true"
+
+  git -C "$repo" checkout -q -b qmd-formula-pr "$base_sha"
+  cat >"$repo/Formula/qmd.rb" <<'EOF'
+class Qmd < Formula
+  desc "QMD"
+  url "https://example.invalid/qmd-2.9.0.tar.gz"
+  sha256 "9999999999999999999999999999999999999999999999999999999999999999"
+  license "MIT"
+end
+EOF
+  git -C "$repo" add Formula/qmd.rb
+  git -C "$repo" commit -q -m "qmd: add formula"
+  head_sha="$(git -C "$repo" rev-parse HEAD)"
+
+  local out_qmd_formula="$BATS_TEST_TMPDIR/out-qmd-formula.txt"
+  run_plan_in_repo "$shell_bin" "$repo" "$out_qmd_formula" \
+    EVENT_NAME=pull_request BASE_SHA="$base_sha" HEAD_SHA="$head_sha"
+  assert_output_eq "$out_qmd_formula" has_formulae "true"
+  assert_output_eq "$out_qmd_formula" run_brew_style "true"
+  assert_output_eq "$out_qmd_formula" run_ast_grep "true"
+  assert_output_eq "$out_qmd_formula" run_plugin_bats "true"
+  assert_output_eq "$out_qmd_formula" run_qmd_bats "true"
 }
 
 write_fake_shard() {
@@ -972,6 +1132,11 @@ case_merge_provenance_shards() {
   [ "$status" -eq 0 ]
 }
 
+@test "bash 3.2: plugins, apm.yml, and marketplace PRs scope style, ast-grep, plugin, and qmd Bats" {
+  run case_plugins_and_marketplace_pr "$PLAN_BASH32"
+  [ "$status" -eq 0 ]
+}
+
 @test "bash 3.2: merge-provenance-shards merges flat artifacts and rejects duplicates, tampering, and mismatches" {
   run case_merge_provenance_shards "$PLAN_BASH32"
   [ "$status" -eq 0 ]
@@ -1009,6 +1174,11 @@ case_merge_provenance_shards() {
 
 @test "bash 5+: push to main runs full Linux audit and Bats suites with zero macOS runners" {
   run case_push_to_main "$PLAN_MODERN_BASH"
+  [ "$status" -eq 0 ]
+}
+
+@test "bash 5+: plugins, apm.yml, and marketplace PRs scope style, ast-grep, plugin, and qmd Bats" {
+  run case_plugins_and_marketplace_pr "$PLAN_MODERN_BASH"
   [ "$status" -eq 0 ]
 }
 

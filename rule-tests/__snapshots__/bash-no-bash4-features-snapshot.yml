@@ -70,6 +70,16 @@ snapshots:
       style: secondary
       start: 6
       end: 8
+  "plugin_hook_lower() {\n  local -l normalized=\"$1\"\n  printf '%s\\n' \"${normalized}\"\n}\n":
+    labels:
+    - source: local -l normalized="$1"
+      style: primary
+      start: 24
+      end: 48
+    - source: -l
+      style: secondary
+      start: 30
+      end: 32
   "typeset -rA TABLE=([k]=\"v\")\n":
     labels:
     - source: typeset -rA TABLE=([k]="v")
@@ -80,3 +90,13 @@ snapshots:
       style: secondary
       start: 8
       end: 11
+  "typeset -u UPPER_PLUGIN_ID=\"artagon-demo\"\n":
+    labels:
+    - source: typeset -u UPPER_PLUGIN_ID="artagon-demo"
+      style: primary
+      start: 0
+      end: 41
+    - source: -u
+      style: secondary
+      start: 8
+      end: 10

@@ -2,9 +2,11 @@ id: bash-no-mapfile-readarray
 language: Bash
 severity: error
 message: Use a read loop compatible with macOS Bash 3.2 instead of mapfile or readarray.
-note: The tap's scripts must run on /bin/bash 3.2, which does not provide these builtins.
+note: Tap and plugin scripts must run on /bin/bash 3.2, which does not provide these builtins.
 files:
   - scripts/**/*.sh
+  - plugins/**/*.sh
+  - plugins/**/*.bash
   - tests/helpers/**/*.bash
   - tests/**/*.bats
 rule:

@@ -54,6 +54,16 @@ snapshots:
       style: secondary
       start: 0
       end: 7
+  "plugin_hook_collect() {\n  mapfile -d '' -t entries\n}\n":
+    labels:
+    - source: mapfile -d '' -t entries
+      style: primary
+      start: 26
+      end: 50
+    - source: mapfile
+      style: secondary
+      start: 26
+      end: 33
   "readarray -t lines < input.txt\n":
     labels:
     - source: readarray -t lines
