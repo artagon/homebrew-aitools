@@ -4,6 +4,7 @@ class Squeez < Formula
   url "https://github.com/claudioemmanuel/squeez/archive/refs/tags/v1.50.0.tar.gz"
   sha256 "04ab618867d1cc7f8bc12dd00a1d3c2cef90b05efc3a679c72db5d0b4b1c2868"
   license "Apache-2.0"
+  revision 1
   head "https://github.com/claudioemmanuel/squeez.git", branch: "main"
 
   livecheck do
@@ -19,6 +20,11 @@ class Squeez < Formula
   end
 
   depends_on "rust" => :build
+
+  resource "artagon-plugins" do
+    url "https://github.com/artagon/homebrew-aitools/archive/a5991662d1904fae839527a0f184222967280c71.tar.gz"
+    sha256 "295342f5e14cdb13f3d7827f6a819d689622d902fe71213e4370d15d5609b9ca"
+  end
 
   def install
     # Enforce conservative out-of-the-box and `squeez setup` defaults without modifying
@@ -37,6 +43,28 @@ class Squeez < Formula
 
     system "cargo", "install", "--bin", "squeez", *std_cargo_args(root: libexec)
     prefix.install "NOTICE"
+
+    apm_dir = pkgshare/"apm/#{name}"
+    (apm_dir/"skills").mkpath
+    resource("artagon-plugins").stage do
+      cp_r "plugins/artagon-squeez/skills/squeez", apm_dir/"skills/squeez"
+      (pkgshare/"plugins").mkpath
+      cp_r "plugins/artagon-squeez", pkgshare/"plugins/artagon-squeez"
+    end
+    (apm_dir/"apm.yml").write <<~YAML
+      name: squeez
+      version: "#{version}"
+      description: "On-demand CLI output compression, stash retrieval via stdio MCP, and RTK coexistence rules for squeez."
+      author: Artagon
+      license: MIT
+      dependencies:
+        apm: []
+        mcp: []
+        lsp: []
+      includes:
+        - skills
+    YAML
+    pkgshare.install_symlink apm_dir/"skills" => "skills"
 
     (bin/"squeez").write <<~SH
       #!/bin/bash
@@ -63,6 +91,11 @@ class Squeez < Formula
 
       Register the local stdio JSON-RPC MCP server with:
         #{opt_bin}/squeez mcp
+
+      Bundled agent skills, OpenAPM package, and plugin are installed under:
+        #{opt_pkgshare}/skills
+        #{opt_pkgshare}/apm/#{name}
+        #{opt_pkgshare}/plugins/artagon-squeez
 
       This formula does not modify any agent configuration file during install.
     EOS
@@ -101,5 +134,18 @@ class Squeez < Formula
     output = pipe_output("#{bin}/squeez mcp", requests, 0)
     assert_match '"name":"squeez"', output
     assert_match '"squeez_retrieve"', output
+
+    assert_path_exists pkgshare/"skills/squeez/SKILL.md"
+    assert_path_exists pkgshare/"apm/#{name}/apm.yml"
+    refute_path_exists pkgshare/"apm/#{name}/apm.lock.yaml"
+    assert_match "version: \"#{version}\"", (pkgshare/"apm/#{name}/apm.yml").read
+    assert_match "license: MIT", (pkgshare/"apm/#{name}/apm.yml").read
+    refute_match(/^targets:/, (pkgshare/"apm/#{name}/apm.yml").read)
+    assert_path_exists pkgshare/"apm/#{name}/skills"
+    refute_predicate pkgshare/"apm/#{name}/skills", :symlink?
+    assert_empty (pkgshare/"apm/#{name}").glob("**/*", File::FNM_DOTMATCH).select(&:symlink?)
+    assert_path_exists pkgshare/"apm/#{name}/skills/squeez/SKILL.md"
+    assert_path_exists pkgshare/"apm/#{name}/skills/squeez/references/mcp-and-filters.md"
+    assert_path_exists pkgshare/"plugins/artagon-squeez/.claude-plugin/plugin.json"
   end
 end

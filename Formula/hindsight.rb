@@ -4,6 +4,7 @@ class Hindsight < Formula
   url "https://github.com/vectorize-io/hindsight/archive/refs/tags/v1.3.0.tar.gz"
   sha256 "9da37c0180d0ad86bbb457f981ec8a82e7ae535f1affc6068319e63889b145f1"
   license "MIT"
+  revision 1
   head "https://github.com/vectorize-io/hindsight.git", branch: "main"
 
   livecheck do
@@ -24,6 +25,11 @@ class Hindsight < Formula
   on_linux do
     depends_on "pkgconf" => :build
     depends_on "openssl@4"
+  end
+
+  resource "artagon-plugins" do
+    url "https://github.com/artagon/homebrew-aitools/archive/a5991662d1904fae839527a0f184222967280c71.tar.gz"
+    sha256 "295342f5e14cdb13f3d7827f6a819d689622d902fe71213e4370d15d5609b9ca"
   end
 
   def install
@@ -278,9 +284,38 @@ class Hindsight < Formula
                                         "plugin.json", "hooks", "cordis.patch.yml"
     end
 
-    (pkgshare/"skills").install "skills/hindsight-architect", "skills/hindsight-docs",
-                                "skills/hindsight-local", "skills/hindsight-self-hosted"
-    (pkgshare/"skills/hindsight-coding-agent").install Dir[libexec/"coding-agents/skill/*"]
+    apm_dir = pkgshare/"apm/#{name}"
+    (apm_dir/"skills/hindsight-coding-agent").mkpath
+    %w[
+      hindsight-architect
+      hindsight-docs
+      hindsight-local
+      hindsight-self-hosted
+    ].each do |skill_name|
+      cp_r "skills/#{skill_name}", apm_dir/"skills"/skill_name
+    end
+    (libexec/"coding-agents/skill").children.each do |entry|
+      cp_r entry, apm_dir/"skills/hindsight-coding-agent"/entry.basename
+    end
+    resource("artagon-plugins").stage do
+      cp_r "plugins/artagon-hindsight/skills/hindsight", apm_dir/"skills/hindsight"
+      (pkgshare/"plugins").mkpath
+      cp_r "plugins/artagon-hindsight", pkgshare/"plugins/artagon-hindsight"
+    end
+    (apm_dir/"apm.yml").write <<~YAML
+      name: hindsight
+      version: "#{version}"
+      description: "Loopback-only semantic agent memory workflows, hindsight CLI commands, and harness-scoped stdio MCP setup for hindsight."
+      author: Vectorize
+      license: MIT
+      dependencies:
+        apm: []
+        mcp: []
+        lsp: []
+      includes:
+        - skills
+    YAML
+    pkgshare.install_symlink apm_dir/"skills" => "skills"
 
     node_bin = formula_opt_bin("node")/"node"
 
@@ -359,8 +394,10 @@ class Hindsight < Formula
       (defaults to `http://127.0.0.1:8888`):
         HINDSIGHT_MCP_HARNESS=claude-code #{opt_bin}/hindsight-mcp
 
-      Bundled skills are installed under:
+      Bundled skills, OpenAPM package, and plugin are installed under:
         #{opt_pkgshare}/skills
+        #{opt_pkgshare}/apm/#{name}
+        #{opt_pkgshare}/plugins/artagon-hindsight
 
       This formula does not modify any agent configuration file during install.
     EOS
@@ -402,5 +439,26 @@ class Hindsight < Formula
                  shell_output("#{bin}/hindsight-coding-agents install claude-code --server cloud 2>&1", 2)
     assert_path_exists pkgshare/"skills/hindsight-docs/SKILL.md"
     assert_path_exists pkgshare/"skills/hindsight-coding-agent/SKILL.md"
+    assert_path_exists pkgshare/"skills/hindsight/SKILL.md"
+    assert_path_exists pkgshare/"apm/#{name}/apm.yml"
+    refute_path_exists pkgshare/"apm/#{name}/apm.lock.yaml"
+    assert_match "version: \"#{version}\"", (pkgshare/"apm/#{name}/apm.yml").read
+    assert_match "license: MIT", (pkgshare/"apm/#{name}/apm.yml").read
+    refute_match(/^targets:/, (pkgshare/"apm/#{name}/apm.yml").read)
+    assert_path_exists pkgshare/"apm/#{name}/skills"
+    refute_predicate pkgshare/"apm/#{name}/skills", :symlink?
+    assert_empty (pkgshare/"apm/#{name}").glob("**/*", File::FNM_DOTMATCH).select(&:symlink?)
+    %w[
+      hindsight
+      hindsight-architect
+      hindsight-coding-agent
+      hindsight-docs
+      hindsight-local
+      hindsight-self-hosted
+    ].each do |skill_name|
+      assert_path_exists pkgshare/"apm/#{name}/skills/#{skill_name}/SKILL.md"
+    end
+    refute_path_exists pkgshare/"apm/#{name}/skills/hindsight-cloud"
+    assert_path_exists pkgshare/"plugins/artagon-hindsight/.claude-plugin/plugin.json"
   end
 end

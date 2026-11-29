@@ -4,6 +4,7 @@ class BasicMemory < Formula
   url "https://github.com/basicmachines-co/basic-memory/archive/refs/tags/v1.0.0.tar.gz"
   sha256 "712c6e19fe6b05da6db706d22bb92436486a789805d2202dee1c32cfc688391a"
   license "AGPL-3.0-or-later"
+  revision 1
   head "https://github.com/basicmachines-co/basic-memory.git", branch: "main"
 
   livecheck do
@@ -28,6 +29,11 @@ class BasicMemory < Formula
   end
 
   preserve_rpath
+
+  resource "artagon-plugins" do
+    url "https://github.com/artagon/homebrew-aitools/archive/a5991662d1904fae839527a0f184222967280c71.tar.gz"
+    sha256 "295342f5e14cdb13f3d7827f6a819d689622d902fe71213e4370d15d5609b9ca"
+  end
 
   def install
     python_arg = if OS.mac?
@@ -71,7 +77,30 @@ class BasicMemory < Formula
       end
     end
 
-    (pkgshare/"skills").install Dir["skills/memory-*"]
+    apm_dir = pkgshare/"apm/#{name}"
+    (apm_dir/"skills").mkpath
+    Dir["skills/memory-*"].each do |skill_dir|
+      cp_r skill_dir, apm_dir/"skills"/File.basename(skill_dir)
+    end
+    resource("artagon-plugins").stage do
+      cp_r "plugins/artagon-basic-memory/skills/basic-memory", apm_dir/"skills/basic-memory"
+      (pkgshare/"plugins").mkpath
+      cp_r "plugins/artagon-basic-memory", pkgshare/"plugins/artagon-basic-memory"
+    end
+    (apm_dir/"apm.yml").write <<~YAML
+      name: basic-memory
+      version: "#{version}"
+      description: "Local-first Markdown knowledge graph workflows, bm CLI commands, and local-stdio-only MCP setup for basic-memory."
+      author: Basic Machines
+      license: AGPL-3.0-or-later
+      dependencies:
+        apm: []
+        mcp: []
+        lsp: []
+      includes:
+        - skills
+    YAML
+    pkgshare.install_symlink apm_dir/"skills" => "skills"
 
     %w[basic-memory bm].each do |cmd|
       (bin/cmd).write <<~SH
@@ -162,8 +191,10 @@ class BasicMemory < Formula
       Register the stdio MCP server with:
         #{opt_bin}/basic-memory mcp
 
-      Bundled agent skills are installed under:
+      Bundled agent skills, OpenAPM package, and plugin are installed under:
         #{opt_pkgshare}/skills
+        #{opt_pkgshare}/apm/#{name}
+        #{opt_pkgshare}/plugins/artagon-basic-memory
 
       This formula does not modify any agent configuration file.
     EOS
@@ -194,5 +225,17 @@ class BasicMemory < Formula
     assert_match "protocolVersion", pipe_output("#{bin}/basic-memory mcp", requests, 0)
 
     assert_path_exists pkgshare/"skills/memory-notes/SKILL.md"
+    assert_path_exists pkgshare/"skills/basic-memory/SKILL.md"
+    assert_path_exists pkgshare/"apm/#{name}/apm.yml"
+    refute_path_exists pkgshare/"apm/#{name}/apm.lock.yaml"
+    assert_match "version: \"#{version}\"", (pkgshare/"apm/#{name}/apm.yml").read
+    assert_match "license: AGPL-3.0-or-later", (pkgshare/"apm/#{name}/apm.yml").read
+    refute_match(/^targets:/, (pkgshare/"apm/#{name}/apm.yml").read)
+    assert_path_exists pkgshare/"apm/#{name}/skills"
+    refute_predicate pkgshare/"apm/#{name}/skills", :symlink?
+    assert_empty (pkgshare/"apm/#{name}").glob("**/*", File::FNM_DOTMATCH).select(&:symlink?)
+    assert_path_exists pkgshare/"apm/#{name}/skills/memory-notes/SKILL.md"
+    assert_path_exists pkgshare/"apm/#{name}/skills/basic-memory/SKILL.md"
+    assert_path_exists pkgshare/"plugins/artagon-basic-memory/.claude-plugin/plugin.json"
   end
 end

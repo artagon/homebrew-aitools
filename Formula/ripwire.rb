@@ -4,6 +4,7 @@ class Ripwire < Formula
   url "https://github.com/redhat-et/ripwire/archive/refs/tags/v0.7.0.tar.gz"
   sha256 "3bfde747a792dc8c811fc45aa06394bfac28b8c5b003e1d037b69b402619606b"
   license "Apache-2.0"
+  revision 1
 
   livecheck do
     url :stable
@@ -57,8 +58,29 @@ class Ripwire < Formula
     system "cmake", "--build", "build", "--target", "ripwire"
     bin.install "build/ripwire"
 
-    # Same payload as the upstream release archive.
-    (pkgshare/"skills").install Dir["skills/ripwire-*"], "skills/agents", "skills/install.sh"
+    # Same payload as the upstream release archive, staged as a symlink-free OpenAPM package.
+    apm_dir = pkgshare/"apm/#{name}"
+    (apm_dir/"skills").mkpath
+    Dir["skills/ripwire-*"].each do |skill_dir|
+      cp_r skill_dir, apm_dir/"skills"/File.basename(skill_dir)
+    end
+    cp_r "skills/agents", apm_dir/"skills/agents"
+    cp "skills/install.sh", apm_dir/"skills/install.sh"
+    chmod 0755, apm_dir/"skills/install.sh"
+    (apm_dir/"apm.yml").write <<~YAML
+      name: ripwire
+      version: "#{version}"
+      description: "Codebase symbol maps and call graphs for AI agents."
+      author: redhat-et
+      license: Apache-2.0
+      dependencies:
+        apm: []
+        mcp: []
+        lsp: []
+      includes:
+        - skills
+    YAML
+    pkgshare.install_symlink apm_dir/"skills" => "skills"
     pkgshare.install "hooks"
     doc.install "README.md"
     prefix.install "LICENSE"
@@ -237,6 +259,9 @@ class Ripwire < Formula
         ripwire-agent-install --codex --hook
         ripwire-agent-install --agy --kimi --grok --copilot
 
+      OpenAPM package is staged under:
+        #{opt_pkgshare}/apm/#{name}
+
       Hooks require jq:
         brew install jq
 
@@ -281,6 +306,19 @@ class Ripwire < Formula
 
     assert_path_exists doc/"README.md"
     assert_path_exists prefix/"LICENSE"
+    assert_path_exists pkgshare/"apm/#{name}/apm.yml"
+    refute_path_exists pkgshare/"apm/#{name}/apm.lock.yaml"
+    assert_match "name: ripwire", (pkgshare/"apm/#{name}/apm.yml").read
+    assert_match "version: \"#{version}\"", (pkgshare/"apm/#{name}/apm.yml").read
+    assert_match "license: Apache-2.0", (pkgshare/"apm/#{name}/apm.yml").read
+    refute_match(/^targets:/, (pkgshare/"apm/#{name}/apm.yml").read)
+    assert_path_exists pkgshare/"apm/#{name}/skills"
+    refute_predicate pkgshare/"apm/#{name}/skills", :symlink?
+    assert_empty (pkgshare/"apm/#{name}").glob("**/*", File::FNM_DOTMATCH).select(&:symlink?)
+    assert_equal 17, (pkgshare/"apm/#{name}/skills").glob("ripwire-*/SKILL.md").length
+    assert_path_exists pkgshare/"apm/#{name}/skills/ripwire-orient/SKILL.md"
+    assert_path_exists pkgshare/"apm/#{name}/skills/ripwire-opt-remarks/SKILL.md"
+    refute_path_exists pkgshare/"plugins"
     installer = opt_pkgshare/"skills/install.sh"
     assert_predicate installer, :executable?
     assert_predicate bin/"ripwire-agent-install", :executable?
