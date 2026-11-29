@@ -12,7 +12,7 @@
 #   find, grep, jq, mktemp, mv, readlink, rm, ruby, shasum/sha256sum, sort, wc.
 # shellcheck shell=bash disable=SC2310,SC2312
 
-readonly INSTALLER_SHA256="9f509a349565a35d1d1b38740906fad8f225fbba8a5822699df41e5ec75efe85"
+readonly INSTALLER_SHA256="ebcb6f2fa7a2a8c9f6f557a429e278032600cc62db661dafe08596bb3a542509"
 readonly AGENT_TARGET_NAMES=(claude codex agy kimi grok copilot shared)
 readonly AGENT_ISOLATED_COMMANDS=(basename dirname mkdir grep rm ln mktemp mv chmod cat jq cp readlink find diff cmp)
 readonly AGENT_ALL_DEST_RELPATHS=(
@@ -107,14 +107,14 @@ agent_setup_file_shared() {
   }
 
   [[ -d "$AGENT_PKGSHARE_SRC" ]] || {
-    printf 'Requires the unmodified Ripwire 0.6.10 bundled installer at %s\n' "$AGENT_PKGSHARE_SRC" >&2
+    printf 'Requires the unmodified Ripwire 0.7.0 bundled installer at %s\n' "$AGENT_PKGSHARE_SRC" >&2
     return 1
   }
   local orig_pkgshare=""
   orig_pkgshare="$(cd "$AGENT_PKGSHARE_SRC" && pwd -P)"
   local installer_file="$orig_pkgshare/skills/install.sh"
   [[ -f "$installer_file" && "$(agent_sha256_file "$installer_file")" = "$INSTALLER_SHA256" ]] || {
-    printf 'Requires the unmodified Ripwire 0.6.10 bundled installer (%s)\n' "$INSTALLER_SHA256" >&2
+    printf 'Requires the unmodified Ripwire 0.7.0 bundled installer (%s)\n' "$INSTALLER_SHA256" >&2
     return 1
   }
 
@@ -414,16 +414,23 @@ JSON
 
   jq -e \
     --arg hooks_dir "$AGENT_PAYLOAD_DIR/hooks" \
+    --arg target "$target" \
     --argjson root "$(cat "$config_file")" \
     '
+      def count($ev):
+        [ $root.hooks[$ev][]?.hooks[]? | select(.command | contains($hooks_dir)) ] | length;
       .existing_setting == "preserve-me"
       and .hooks.PreToolUse[0].hooks[0].command == "echo preserved"
+      and count("PreToolUse") == 2
+      and count("SessionStart") == 2
+      and count("UserPromptSubmit") == 1
+      and count("PostToolUse") == 1
       and (
-        ["PreToolUse", "SessionStart", "UserPromptSubmit"]
-        | all(
-            . as $ev
-            | ([ $root.hooks[$ev][]?.hooks[]? | select(.command | contains($hooks_dir)) ] | length == 1)
-          )
+        if $target == "claude" then
+          count("SubagentStart") == 1 and count("PreCompact") == 1
+        else
+          true
+        end
       )
     ' "$config_file" >/dev/null
 
