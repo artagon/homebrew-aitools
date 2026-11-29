@@ -1,0 +1,4 @@
+This package contains original Artagon skill entrypoints, reference summaries,
+evaluations, and verification suites licensed under MIT, alongside pinned
+upstream files from Entire Inc. (`entireio/entire-graph` v0.6.0, Copyright 2026
+Entire Inc., MIT License; see `LICENSE` and `UPSTREAM.md`).

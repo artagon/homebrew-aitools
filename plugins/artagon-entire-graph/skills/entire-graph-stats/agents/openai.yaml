@@ -1,0 +1,5 @@
+interface:
+  display_name: "Entire Graph Stats"
+  short_description: "Report local graph usage, follow-up rates, and signed modeled token balance"
+policy:
+  allow_implicit_invocation: true

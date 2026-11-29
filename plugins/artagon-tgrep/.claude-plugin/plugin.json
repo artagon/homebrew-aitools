@@ -1,0 +1,13 @@
+{
+  "name": "artagon-tgrep",
+  "version": "0.1.0",
+  "description": "Indexed trigram regex search with tgrep: search scoping, setup, zero-fork index refresh hooks, and troubleshooting.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json"
+}

@@ -1,0 +1,6 @@
+interface:
+  display_name: "QMD Setup"
+  short_description: "Install, tune, and wire qmd v2.9.0+ on macOS Metal and Linux with loopback HTTP MCP"
+  default_prompt: "Use $qmd-setup only when explicitly asked to install, configure, or tune qmd."
+policy:
+  allow_implicit_invocation: false

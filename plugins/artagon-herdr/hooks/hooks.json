@@ -1,0 +1,17 @@
+{
+  "description": "artagon-herdr: ask the user before a Bash command stops or deletes a Herdr session or server, closes a pane, tab, or workspace, or types into a pane. Fail-open and zero-fork on non-herdr commands.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/herdr-guard.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "artagon-ck: opt-in SessionStart index warm-up when ARTAGON_CK_WARMUP=1 and an existing .ck index is present. Fail-open and zero-fork when disabled.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/ck-warmup-hook.sh --event session-start",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
