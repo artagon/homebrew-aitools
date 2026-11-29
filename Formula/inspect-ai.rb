@@ -12,11 +12,10 @@ class InspectAi < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/inspect-ai-0.3.291"
-    rebuild 2
-    sha256 cellar: :any, arm64_tahoe:  "5f8c944a4b39049da3f56f11eb1b3aeb62e3e917bb08a9f4b56ed004d04c9090"
-    sha256 cellar: :any, arm64_linux:  "27c0565e05653cf0564e3d052929f513aa267ba1052c2ca01b5bd336d61f4b11"
-    sha256 cellar: :any, x86_64_linux: "e8ea49c07f4ef746b00f29682e6106e90b1295e6e540fd5832825ffd3b7d2e73"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/inspect-ai-0.3.292"
+    sha256 cellar: :any, arm64_tahoe:  "b83e180ee2c743ea1532108bfa5de15b7b7f993c74c1721faabb8a5e014e417d"
+    sha256 cellar: :any, arm64_linux:  "dc8745674956495c1585cd5ed6cd5ded664e5beb7e4a53987845dfc5c1fc297c"
+    sha256 cellar: :any, x86_64_linux: "5072928a754c9fdc840f3e26b925d127fd7f0746aa7a968b96e98161b6fe55a9"
   end
 
   depends_on "uv" => :build
