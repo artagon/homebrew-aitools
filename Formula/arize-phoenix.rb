@@ -13,11 +13,10 @@ class ArizePhoenix < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/arize-phoenix-22.0.1"
-    rebuild 2
-    sha256 cellar: :any, arm64_tahoe:  "2fa508cde9581ba383fcc05a965a5721021bbccf64fe98c73f3c0cd4fd077f6b"
-    sha256 cellar: :any, arm64_linux:  "c493e6d00e1d1741f6e0475d9e90d9a5beda6464024fe1163dc79cd1ce9ef0f7"
-    sha256 cellar: :any, x86_64_linux: "414ed2edcd947ab700e5ce9f259251a559f7655fe9f069fdec0ecba1c003140d"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/arize-phoenix-22.1.0"
+    sha256 cellar: :any, arm64_tahoe:  "a294c689e737a330112e8fee5369f13afbf72370f509a65245758b46a0d14c6b"
+    sha256 cellar: :any, arm64_linux:  "6bf2a69028d8c28e4bc2eeda8a8f575c8baeae68dfabda32f6a528ce9f7230ec"
+    sha256 cellar: :any, x86_64_linux: "c5b79d0b5851525d795b6d6d368d9a731f94d17d0156077e69fa3fa9639a4d28"
   end
 
   depends_on "node" => :build
