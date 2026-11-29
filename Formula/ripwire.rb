@@ -11,11 +11,10 @@ class Ripwire < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/ripwire-0.6.10"
-    rebuild 2
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "b59ec2827a981de0bba8c6ad97be7403a28b1608f44033cc9178920880da25eb"
-    sha256 cellar: :any,                 arm64_linux:  "09500512c2789b678ab9ba66752bc8e7893fb951200f62bc809e10a3c4560d35"
-    sha256 cellar: :any,                 x86_64_linux: "411e245ae51018282e2dd60d969c7399cc34f6c25b96e4da3462d5c3f5a73bb8"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/ripwire-0.7.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "4608971bdeb7366cd8e6e79e88086cbae562595e43f7f2ede9184aa17900f7d5"
+    sha256 cellar: :any,                 arm64_linux:  "e8b0411a8c1c73018ef61fa5de88f25b5361c315479f17aec0cf86559d5ea260"
+    sha256 cellar: :any,                 x86_64_linux: "e2228db98b19f902ff9715a1a6a1039db7f5d8c9303120704d5678088bf979c8"
   end
 
   depends_on "artagon/aitools/tree-sitter-java-valhalla" => :build
