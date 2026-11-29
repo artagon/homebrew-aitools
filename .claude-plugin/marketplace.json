@@ -1,0 +1,86 @@
+{
+  "name": "artagon-aitools",
+  "description": "Standalone per-tool OpenAPM plugins for artagon/aitools Homebrew formulae.",
+  "owner": {
+    "name": "Artagon"
+  },
+  "plugins": [
+    {
+      "name": "artagon-ast-grep",
+      "description": "Structural AST code search, declaration outlines, repository lint rules, and Valhalla Java setup for ast-grep.",
+      "version": "0.1.0",
+      "category": "code-intelligence",
+      "source": "./plugins/artagon-ast-grep"
+    },
+    {
+      "name": "artagon-basic-memory",
+      "description": "Local-first Markdown knowledge graph workflows, bm CLI commands, and local-stdio-only MCP setup for basic-memory.",
+      "version": "0.1.0",
+      "category": "memory",
+      "source": "./plugins/artagon-basic-memory"
+    },
+    {
+      "name": "artagon-ck",
+      "description": "Local semantic, hybrid, lexical, and regex code search with ck: search discipline, setup, optional session warm-up hook, and troubleshooting.",
+      "version": "0.1.0",
+      "category": "code-intelligence",
+      "source": "./plugins/artagon-ck"
+    },
+    {
+      "name": "artagon-entire-graph",
+      "description": "Portable Entire Graph workflows: ranked code search, symbol relations, blast-radius impact, semantic Git diffs, opt-in setup, and session token-savings analytics with pinned v0.6.0 references.",
+      "version": "0.1.0",
+      "category": "code-intelligence",
+      "source": "./plugins/artagon-entire-graph"
+    },
+    {
+      "name": "artagon-fff",
+      "description": "Frecency-ranked, typo-tolerant file finding and warm grep via the fff-mcp stdio server: search and setup skills.",
+      "version": "0.1.0",
+      "category": "code-intelligence",
+      "source": "./plugins/artagon-fff"
+    },
+    {
+      "name": "artagon-herdr",
+      "description": "Herdr terminal workspace manager skills, PreToolUse destructive-command guard hook, and owned agent swarm front door.",
+      "version": "0.1.0",
+      "category": "workspaces",
+      "source": "./plugins/artagon-herdr"
+    },
+    {
+      "name": "artagon-hindsight",
+      "description": "Loopback-only semantic agent memory workflows, hindsight CLI commands, and harness-scoped stdio MCP setup for hindsight.",
+      "version": "0.1.0",
+      "category": "memory",
+      "source": "./plugins/artagon-hindsight"
+    },
+    {
+      "name": "artagon-minijinja",
+      "description": "Portable MiniJinja 3.1 and Jinja2 3.1.6 workflows: Rust crates and 3.0 migration, minijinja-cli rendering and CI flags, and Python minijinja/jinja2 template authoring, sandboxing, and LLM chat templates.",
+      "version": "0.1.0",
+      "category": "templating",
+      "source": "./plugins/artagon-minijinja"
+    },
+    {
+      "name": "artagon-qmd",
+      "description": "Local Markdown knowledge-base hybrid search, Apple Silicon Metal setup, shared HTTP MCP daemon configuration, read-only research/triage agents, and troubleshooting for qmd v2.9.0+.",
+      "version": "0.1.0",
+      "category": "memory",
+      "source": "./plugins/artagon-qmd"
+    },
+    {
+      "name": "artagon-squeez",
+      "description": "On-demand CLI output compression, stash retrieval via stdio MCP, and RTK coexistence rules for squeez.",
+      "version": "0.1.0",
+      "category": "productivity",
+      "source": "./plugins/artagon-squeez"
+    },
+    {
+      "name": "artagon-tgrep",
+      "description": "Indexed trigram regex search with tgrep: search scoping, setup, zero-fork index refresh hooks, and troubleshooting.",
+      "version": "0.1.0",
+      "category": "code-intelligence",
+      "source": "./plugins/artagon-tgrep"
+    }
+  ]
+}

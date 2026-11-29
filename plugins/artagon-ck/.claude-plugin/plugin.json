@@ -1,0 +1,12 @@
+{
+  "name": "artagon-ck",
+  "version": "0.1.0",
+  "description": "Local semantic, hybrid, lexical, and regex code search with ck: search discipline, setup, optional session warm-up hook, and troubleshooting.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/"
+}

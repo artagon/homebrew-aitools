@@ -2,9 +2,11 @@ id: bash-no-bash4-features
 language: Bash
 severity: error
 message: Avoid Bash 4+ declaration flags (-A associative arrays, -n namerefs, -g globals) incompatible with macOS /bin/bash 3.2.
-note: All tap scripts and helpers must execute under stock macOS /bin/bash 3.2 with set -euo pipefail.
+note: All tap and plugin scripts, hooks, and helpers must execute under stock macOS /bin/bash 3.2.
 files:
   - scripts/**/*.sh
+  - plugins/**/*.sh
+  - plugins/**/*.bash
   - tests/helpers/**/*.bash
   - tests/**/*.bats
 rule:

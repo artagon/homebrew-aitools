@@ -1,0 +1,12 @@
+{
+  "name": "artagon-herdr",
+  "version": "0.1.0",
+  "description": "Herdr terminal workspace manager skills, PreToolUse destructive-command guard hook, and owned agent swarm front door.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/"
+}

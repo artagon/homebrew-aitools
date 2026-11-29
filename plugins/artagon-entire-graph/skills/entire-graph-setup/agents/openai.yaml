@@ -1,0 +1,6 @@
+interface:
+  display_name: "Entire Graph Setup & Health"
+  short_description: "Run entire-graph doctor, health, cache warmup, and explicit opt-in repository setup"
+  default_prompt: "Use $entire-graph-setup only because I asked for it explicitly."
+policy:
+  allow_implicit_invocation: false

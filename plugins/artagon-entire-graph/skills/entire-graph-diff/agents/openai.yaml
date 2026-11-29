@@ -1,0 +1,5 @@
+interface:
+  display_name: "Entire Graph Diff & Snapshots"
+  short_description: "Analyze semantic Git diffs, commit symbol changes, and NDJSON or SCIP graph streams"
+policy:
+  allow_implicit_invocation: true

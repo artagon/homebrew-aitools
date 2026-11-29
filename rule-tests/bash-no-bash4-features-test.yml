@@ -15,6 +15,12 @@ valid:
     fi
   - |
     export -n UNEXPORTED_VAR
+  - |
+    plugin_hook_pre_filter() {
+      local payload=""
+      IFS= read -r -d '' -t 1 -n 65536 payload || true
+      printf '%s\n' "${payload}"
+    }
 invalid:
   - |
     declare -A seen=()
@@ -37,3 +43,10 @@ invalid:
     builtin declare -A sneaky_map=()
   - |
     command local -n sneaky_cmd_ref="$1"
+  - |
+    plugin_hook_lower() {
+      local -l normalized="$1"
+      printf '%s\n' "${normalized}"
+    }
+  - |
+    typeset -u UPPER_PLUGIN_ID="artagon-demo"

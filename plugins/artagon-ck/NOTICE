@@ -1,0 +1,11 @@
+artagon-ck
+
+The ck-search, ck-setup, and ck-troubleshoot skills and their references
+contain guidance adapted from the ck documentation, in particular
+docs-site/guide/ai-agent-setup.md of https://github.com/BeaconBay/ck
+(commit 6cc5c7b68bf8856cf4f57e7b31579dc60376919f, retrieved 2026-11-03).
+
+ck is Copyright its contributors and licensed under the Apache License,
+Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0) or the MIT license,
+at your option. The adapted text was rewritten for this plugin; no upstream
+file is copied verbatim.

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Entire Graph Search"
+  short_description: "Search code, definitions, callers, and blast-radius impact with entire-graph"
+policy:
+  allow_implicit_invocation: true

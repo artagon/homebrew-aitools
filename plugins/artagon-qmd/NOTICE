@@ -1,0 +1,9 @@
+artagon-qmd
+
+The qmd-search, qmd-setup, and qmd-troubleshoot skills and their references
+contain operational guidance grounded against tobi/qmd (@tobilu/qmd) v2.9.0
+(https://github.com/tobi/qmd, MIT License) and verified on macOS Apple Silicon
+Metal and Linux runtimes.
+
+All prose, examples, references, and evaluation suites in this plugin were
+authored for artagon-qmd; no upstream file is copied verbatim.

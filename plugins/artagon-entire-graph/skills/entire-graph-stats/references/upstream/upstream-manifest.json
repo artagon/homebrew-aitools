@@ -1,0 +1,21 @@
+{
+  "upstream": "https://github.com/entireio/entire-graph",
+  "tag": "v0.6.0",
+  "commit": "dfe93b981a4ef82f6cc16489f5259c3c05652a39",
+  "license": "MIT",
+  "license_sha256": "7e763e0342febb10b46d5ea3d513c7d07a59dc09be3c508d01de899b6086fe25",
+  "files": [
+    {
+      "path": "skills/entire-graph-stats/references/upstream/UPSTREAM-SKILL.md",
+      "source_path": "skills/stats/SKILL.md",
+      "sha256": "400c271114b702c5dc91f09b0cdf576d2a2ce43a47ae016ee8624a1b7806172d",
+      "git_blob": "a253d4ea588a69ee85ec42618573fed36a295b74"
+    },
+    {
+      "path": "skills/entire-graph-stats/references/upstream/LICENSE",
+      "source_path": "LICENSE",
+      "sha256": "7e763e0342febb10b46d5ea3d513c7d07a59dc09be3c508d01de899b6086fe25",
+      "git_blob": "8be2a5cabcfe3661cdf9f84a4d239b865fd776d4"
+    }
+  ]
+}

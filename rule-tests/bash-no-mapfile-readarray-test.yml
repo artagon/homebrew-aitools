@@ -18,6 +18,14 @@ valid:
       run bash -c 'printf "%s\n" example'
       [ "$status" -eq 0 ]
     }
+  - |
+    plugin_read_segments() {
+      local seg=""
+      while IFS= read -r seg || [[ -n "${seg}" ]]
+      do
+        printf '%s\n' "${seg}"
+      done
+    }
 invalid:
   - |
     mapfile -t lines < input.txt
@@ -38,4 +46,8 @@ invalid:
   - |
     @test "reading lines" {
       mapfile -t lines < input.txt
+    }
+  - |
+    plugin_hook_collect() {
+      mapfile -d '' -t entries
     }

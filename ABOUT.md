@@ -97,12 +97,14 @@ This tap currently packages **60** tools: **54** formulae (**54** bottled, **0**
 
 ## Pipeline & Verification
 
-- **Continuous verification**: Pull requests run `lint` (`ubuntu-24.04`), structural `ast-grep` rules ([`sgconfig.yml`](sgconfig.yml)), isolated `bats-core` suites, and Linux `brew test-bot` builds (`ubuntu-24.04`, `ubuntu-24.04-arm`) via [`.github/workflows/tests.yml`](.github/workflows/tests.yml), opting into `macos-26` (`arm64_tahoe`) bottle builds via `include_macos=true` or the `build-macos-bottles` PR label before publishing.
+- **Continuous verification**: Pull requests run `lint` (`ubuntu-24.04`), structural `ast-grep` rules ([`sgconfig.yml`](sgconfig.yml)), isolated `bats-core` suites (including OpenAPM plugin packaging and hook tests in [`tests/plugin_apm_packaging.bats`](tests/plugin_apm_packaging.bats)), and Linux `brew test-bot` builds (`ubuntu-24.04`, `ubuntu-24.04-arm`) via [`.github/workflows/tests.yml`](.github/workflows/tests.yml), opting into `macos-26` (`arm64_tahoe`) bottle builds via `include_macos=true` or the `build-macos-bottles` PR label before publishing.
+- **OpenAPM plugin marketplace**: Eleven standalone per-tool OpenAPM plugins under [`plugins/`](plugins) (with zero-fork Bash 3.2 opt-in hooks on `artagon-{ck,herdr,tgrep}` and read-only subagents on `artagon-qmd`) are cataloged in [`apm.yml`](apm.yml), [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json), and [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json) for `apm marketplace add artagon/homebrew-aitools` and zero-hook single-skill installs.
 - **Automated publishing & daily livecheck**: Bottles are attested via [`.github/workflows/sign-bottles.yml`](.github/workflows/sign-bottles.yml), published atomically through [`.github/workflows/publish.yml`](.github/workflows/publish.yml) (with backfill via [`.github/workflows/attest.yml`](.github/workflows/attest.yml)), and checked daily for upstream releases via [`.github/workflows/autobump.yml`](.github/workflows/autobump.yml).
 
 ## Quick Links
 
-- [`README.md`](README.md) — quickstart, 8-domain taxonomy, categorized formula catalog, MCP server registration, bundled skills, and bottle provenance table
+- [`README.md`](README.md) — quickstart, 8-domain taxonomy, categorized formula catalog, MCP server registration, bundled skills, repo-hosted OpenAPM plugins, and bottle provenance table
+- [`apm.yml`](apm.yml) & [`plugins/`](plugins) — OpenAPM marketplace definition (`artagon-aitools`) and 11 standalone per-tool plugins (`artagon-{ast-grep,basic-memory,ck,entire-graph,fff,herdr,hindsight,minijinja,qmd,squeez,tgrep}`)
 - [`docs/packages/README.md`](docs/packages/README.md) — per-package `AGENTS.md` guides with configuration paths, upstream vs. tap-hardened defaults, and opt-in setup rules
 - [`AGENTS.md`](AGENTS.md) & [`CLAUDE.md`](CLAUDE.md) — tap maintenance contract for contributors and coding agents
 - [`TOOLS.md`](TOOLS.md) & [`docs/ast-grep.md`](docs/ast-grep.md) — code-intelligence tool routing, static-analysis boundaries, and structural rules

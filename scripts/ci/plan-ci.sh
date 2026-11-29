@@ -24,7 +24,7 @@ readonly LINUX_MATRIX_OSES_JSON='["ubuntu-24.04","ubuntu-24.04-arm"]'
 readonly ALL_MATRIX_OSES_JSON='["macos-26","ubuntu-24.04","ubuntu-24.04-arm"]'
 readonly FORMULA_PATH_RE='^Formula/([a-z0-9][a-z0-9@._+-]*)\.rb$'
 readonly FULL_FORMULA_RE='^artagon/aitools/([a-z0-9][a-z0-9@._+-]*)$'
-readonly STYLE_FILE_RE='^(Formula/[^/]+\.rb|Casks/[^/]+\.rb|scripts/(.+/)?[^/]+\.sh|\.github/workflows/[^/]+\.yml)$'
+readonly STYLE_FILE_RE='^(Formula/[^/]+\.rb|Casks/[^/]+\.rb|(scripts|plugins)/(.+/)?[^/]+\.sh|\.github/workflows/[^/]+\.yml)$'
 
 work_dir=""
 # Invoked indirectly via `trap cleanup EXIT`.
@@ -497,6 +497,8 @@ main() {
   local run_bats_lint="false"
   local run_provenance_bats="false"
   local run_cask_bats="false"
+  local run_plugin_bats="false"
+  local run_qmd_bats="false"
   local run_installer_bats_standalone="false"
   local run_readme_check="false"
   local run_tap_docs_check="false"
@@ -508,6 +510,8 @@ main() {
   local touched_tests="false"
   local touched_provenance="false"
   local touched_cask_bats="false"
+  local touched_plugin_bats="false"
+  local touched_qmd_bats="false"
   local touched_installer="false"
   local touched_readme="false"
   local touched_tap_docs="false"
@@ -521,14 +525,20 @@ main() {
         touched_formula_or_cask="true"
         touched_ast_grep="true"
         touched_lock="true"
+        touched_plugin_bats="true"
         ;;
       Casks/*)
         touched_formula_or_cask="true"
         touched_ast_grep="true"
         touched_tap_docs="true"
         ;;
+      plugins/* | apm.yml | .claude-plugin/* | .agents/plugins/*)
+        touched_ast_grep="true"
+        touched_plugin_bats="true"
+        ;;
       rules/* | rule-tests/* | sgconfig.yml)
         touched_ast_grep="true"
+        touched_plugin_bats="true"
         ;;
       scripts/*)
         touched_ast_grep="true"
@@ -540,6 +550,8 @@ main() {
       .github/workflows/*)
         touched_ast_grep="true"
         touched_provenance="true"
+        touched_plugin_bats="true"
+        touched_qmd_bats="true"
         ;;
       versions/*)
         touched_lock="true"
@@ -557,6 +569,20 @@ main() {
     case "${path}" in
       Casks/* | tests/cask_postflight_defaults.bats)
         touched_cask_bats="true"
+        ;;
+      *) ;;
+    esac
+
+    case "${path}" in
+      tests/plugin_apm_packaging.bats)
+        touched_plugin_bats="true"
+        ;;
+      *) ;;
+    esac
+
+    case "${path}" in
+      Formula/qmd.rb | plugins/artagon-qmd/* | scripts/* | tests/*)
+        touched_qmd_bats="true"
         ;;
       *) ;;
     esac
@@ -623,6 +649,14 @@ main() {
   then
     run_cask_bats="true"
   fi
+  if [[ "${is_push}" = "true" || "${touched_plugin_bats}" = "true" ]]
+  then
+    run_plugin_bats="true"
+  fi
+  if [[ "${is_push}" = "true" || "${touched_qmd_bats}" = "true" ]]
+  then
+    run_qmd_bats="true"
+  fi
   if [[ "${is_push}" != "true" && "${touched_installer}" = "true" ]] &&
      ! file_has_line "ripwire" "${changed_formulae_file}"
   then
@@ -653,6 +687,8 @@ main() {
      "${run_bats_lint}" = "true" ||
      "${run_provenance_bats}" = "true" ||
      "${run_cask_bats}" = "true" ||
+     "${run_plugin_bats}" = "true" ||
+     "${run_qmd_bats}" = "true" ||
      "${run_installer_bats_standalone}" = "true" ]]
   then
     needs_homebrew_in_lint="true"
@@ -684,6 +720,8 @@ main() {
     printf 'run_bats_lint=%s\n' "${run_bats_lint}"
     printf 'run_provenance_bats=%s\n' "${run_provenance_bats}"
     printf 'run_cask_bats=%s\n' "${run_cask_bats}"
+    printf 'run_plugin_bats=%s\n' "${run_plugin_bats}"
+    printf 'run_qmd_bats=%s\n' "${run_qmd_bats}"
     printf 'run_installer_bats_standalone=%s\n' "${run_installer_bats_standalone}"
     printf 'run_readme_check=%s\n' "${run_readme_check}"
     printf 'run_tap_docs_check=%s\n' "${run_tap_docs_check}"

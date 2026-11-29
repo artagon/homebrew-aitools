@@ -1,0 +1,12 @@
+interface:
+  display_name: "QMD Search"
+  short_description: "Search local Markdown knowledge bases, wikis, and notes with qmd v2.9.0+ CLI and MCP tools"
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: mcp
+      value: qmd
+      description: "Read-only local Markdown knowledge-base hybrid search, retrieval, status, and metadata discovery via qmd v2.9.0+ Streamable HTTP MCP"
+      transport: streamable_http
+      url: http://127.0.0.1:8181/mcp

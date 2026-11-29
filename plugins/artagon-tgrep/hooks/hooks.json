@@ -1,0 +1,28 @@
+{
+  "description": "artagon-tgrep: refresh an existing .tgrep index on SessionStart and after Edit/Write/Bash tool calls. Fail-open and zero-fork when no .tgrep index exists or tool is read-only.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/tgrep-refresh-hook.sh\" --event session-start --mode async",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/tgrep-refresh-hook.sh\" --event post-tool-use --mode async",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

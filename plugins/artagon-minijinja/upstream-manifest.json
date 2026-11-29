@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "verified_date": "2026-11-22",
+  "primary_engine_reference": {
+    "upstream": "https://github.com/mitsuhiko/minijinja",
+    "tag": "3.1.0",
+    "commit": "92956d06cd6a423a7669e87a2401453d3edeade1",
+    "license": "Apache-2.0",
+    "source_archive_sha256": "6eddec4714167d07dd29a68c7d1489777e81f6cbc7f164710607b1e9a87837bc"
+  },
+  "upstreams": [
+    {
+      "id": "air-gapped-skills",
+      "upstream": "https://github.com/air-gapped/skills",
+      "commit": "53c8d30e0bcf00f637e87ef803805020d1c5ee96",
+      "license": "MIT",
+      "license_sha256": "514c0bf45c357b51c23d31bd0a349c4a49e0c63567ba0c4c6899e1b45bb93c1a"
+    },
+    {
+      "id": "tedivm-robs-awesome-python-template",
+      "upstream": "https://github.com/tedivm/robs_awesome_python_template",
+      "commit": "9676322e66fe2e7ceef4ef9ec379a7994f6f5a79",
+      "license": "MIT",
+      "license_sha256": "40a48703d5f5baa00eee9e531fa07a8ba3b08ad4bfa37941ce9479452e05de60"
+    }
+  ],
+  "files": [
+    {
+      "path": "skills/minijinja-python/references/upstream/UPSTREAM-SKILL-air-gapped-jinja-expert.md",
+      "source_repo": "https://github.com/air-gapped/skills",
+      "commit": "53c8d30e0bcf00f637e87ef803805020d1c5ee96",
+      "source_path": ".claude/skills/jinja-expert/SKILL.md",
+      "sha256": "1eb1335a3b9ef4705ae66e1752b941ca182a4c51e66c6dc25b5ec75f9de3e999",
+      "git_blob": "63a6e18fe6240af0d349f9a613a88f3f1f187f0b"
+    },
+    {
+      "path": "skills/minijinja-python/references/upstream/LICENSE.air-gapped-skills",
+      "source_repo": "https://github.com/air-gapped/skills",
+      "commit": "53c8d30e0bcf00f637e87ef803805020d1c5ee96",
+      "source_path": "LICENSE",
+      "sha256": "514c0bf45c357b51c23d31bd0a349c4a49e0c63567ba0c4c6899e1b45bb93c1a",
+      "git_blob": "ffda28c4a14ad74c3df7d5b9ca6bce9b60f5b931"
+    },
+    {
+      "path": "skills/minijinja-python/references/upstream/UPSTREAM-REF-tedivm-sandboxed-templates.md",
+      "source_repo": "https://github.com/tedivm/robs_awesome_python_template",
+      "commit": "9676322e66fe2e7ceef4ef9ec379a7994f6f5a79",
+      "source_path": "{{cookiecutter.__package_slug}}/.agents/skills/jinja-templates/references/sandboxed-templates.md",
+      "sha256": "7f05665d8679cf6a5c5aa00dbce2a3f7b8f292b31fdea29869093b38dde857aa",
+      "git_blob": "4891a9eac3cc8896e615707e55144298fd073058"
+    },
+    {
+      "path": "skills/minijinja-python/references/upstream/LICENSE.tedivm-robs-awesome-python-template",
+      "source_repo": "https://github.com/tedivm/robs_awesome_python_template",
+      "commit": "9676322e66fe2e7ceef4ef9ec379a7994f6f5a79",
+      "source_path": "LICENSE",
+      "sha256": "40a48703d5f5baa00eee9e531fa07a8ba3b08ad4bfa37941ce9479452e05de60",
+      "git_blob": "938d493f4d8fa940c7bfe7258b1b97d1aede32e8"
+    }
+  ],
+  "excluded": [
+    {
+      "source_repo": "https://github.com/tedivm/robs_awesome_python_template",
+      "commit": "9676322e66fe2e7ceef4ef9ec379a7994f6f5a79",
+      "source_path": "{{cookiecutter.__package_slug}}/.agents/skills/jinja-templates/SKILL.md",
+      "git_blob": "195861dc1575012feead545ca8eba9047a881caa",
+      "sha256": "45fad30d35454fe4a84ac12d3eae3fe97ec1d33ea1f750d241226f8272bab447",
+      "reason": "Contains template-scaffold relative link ../../docs/dev/templates.md outside the standalone skill closure; trust-boundary guidance was distilled into skills/minijinja-python/references/python-apis-and-sandboxing.md while references/sandboxed-templates.md is vendored byte-exact."
+    }
+  ]
+}
