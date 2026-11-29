@@ -1,0 +1,12 @@
+{
+  "name": "artagon-hindsight",
+  "version": "0.1.0",
+  "description": "Loopback-only semantic agent memory workflows, hindsight CLI commands, and harness-scoped stdio MCP setup for hindsight.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/"
+}

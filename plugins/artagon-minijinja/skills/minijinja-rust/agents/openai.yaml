@@ -1,0 +1,5 @@
+interface:
+  display_name: "MiniJinja Rust"
+  short_description: "Author, upgrade, and sandbox Rust minijinja, minijinja-contrib, and minijinja-embed 3.1 crates"
+policy:
+  allow_implicit_invocation: true

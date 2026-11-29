@@ -1,0 +1,5 @@
+interface:
+  display_name: "MiniJinja CLI"
+  short_description: "Render templates, evaluate expressions, and harden CI pipelines with minijinja-cli 3.1"
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,15 @@
+This package contains original Artagon skill entrypoints (`minijinja-rust`,
+`minijinja-cli`, `minijinja-python`) and companion references licensed under
+MIT (see `LICENSE`),
+grounded against upstream `mitsuhiko/minijinja` tag `3.1.0`
+(`92956d06cd6a423a7669e87a2401453d3edeade1`, Apache-2.0) and Pallets `jinja2`
+`3.1.6` (`pallets/jinja` commit `5ef70112a1ff19c05324ff889dd30405b1002044`),
+alongside byte-exact pinned MIT upstream Jinja2 resources:
+
+- `air-gapped/skills` (`53c8d30e0bcf00f637e87ef803805020d1c5ee96`), Copyright
+  (c) 2026 Jörgen, MIT License (`skills/minijinja-python/references/upstream/LICENSE.air-gapped-skills`).
+- `tedivm/robs_awesome_python_template` (`9676322e66fe2e7ceef4ef9ec379a7994f6f5a79`),
+  Copyright (c) 2022 Robert Hafner, MIT License
+  (`skills/minijinja-python/references/upstream/LICENSE.tedivm-robs-awesome-python-template`).
+
+See `UPSTREAM.md` and `upstream-manifest.json` for SHA-256 and Git blob digests.
