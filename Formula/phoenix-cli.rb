@@ -13,11 +13,10 @@ class PhoenixCli < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/phoenix-cli-1.24.0"
-    rebuild 2
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "4665c219f4169b2b6cb47dff793cf2dd023e2554b515ff3b3f6b369647e38b6d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "278d69c0071246a96c0a3e68612b154f27be7434822205be189f014db22230c0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "6643832aca9806065d46420fe10e4109e048c4e19ba198832e8691089229fba4"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/phoenix-cli-1.24.1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "a4f97da40f8d723ee42dc1481dd9bd54a19b31d41ad95e3404e0d52d567ce7ed"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "bb8a46688e850f0b7bcfa7d7f38e074ffe6d2ef328969a522ec37aa5f01f6e07"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "3e76ef462eee7a6bdd74dbb7424a97c8b43cdb3c4a10c02e3fea82d81286a586"
   end
 
   depends_on "pnpm" => :build
