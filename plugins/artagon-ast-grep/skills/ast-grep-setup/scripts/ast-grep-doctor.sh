@@ -282,7 +282,7 @@ ast_grep_doctor_main() {
       config="$(jq -nc \
         --arg path "${root}/${cfg}" \
         --arg s "${summary}" \
-        '{path: $path, accepted: true, rules: ($s | capture("effectiveRuleCount=(?<n>[0-9]+)").n // null | tonumber?)}')"
+        '{path: $path, accepted: true, rules: (try ($s | capture("effectiveRuleCount=(?<n>[0-9]+)").n | tonumber) catch null)}')"
     else
       # shellcheck disable=SC2312
       err_line="$(printf '%s\n' "${summary}" | head -n 1 | cut -c1-200)"
@@ -331,12 +331,12 @@ ast_grep_doctor_main() {
     '{active: {path: $path, version: $version},
       others: $others,
       shadowed_kegs: [$kegs[] | select(.formula != $kf or .version != $kv)],
-      active_keg: ($kf | select(length > 0) | {formula: ., version: $kv}) // null,
+      active_keg: (($kf | select(length > 0) | {formula: ., version: $kv}) // null),
       java_grammar: $grammar,
       sgconfig: $config,
       mcp: {route: $route,
-        managed_server: ($managed | select(length > 0)) // null,
-        proxy: ($proxy | select(length > 0)) // null,
+        managed_server: (($managed | select(length > 0)) // null),
+        proxy: (($proxy | select(length > 0)) // null),
         uvx: $uvx}}'
 }
 

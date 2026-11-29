@@ -26,30 +26,30 @@ The `artagon/aitools/basic-memory` wrapper enforces strict local-only execution 
 
 ## 2. `bm` CLI Workflows (`1.0.x`)
 
-Use `-p <project>` / `--project <project>` to target a specific Basic Memory project explicitly:
+Use `--project <project>` to target a specific Basic Memory project explicitly:
 
 ```bash
 # Health, project registry, and index maintenance:
-bm status -p main
+bm status --project main
 bm doctor
 bm project list
-bm reindex -p main
-bm prune -p main
+bm reindex --project main
+bm prune --project main
 
 # Navigate and search notes from the shell:
-bm ls -p main /
-bm tree -p main
-bm find -p main "*.md"
-bm grep -p main "token rotation"
-bm grep --semantic -p main "authentication architecture"
-bm cat -p main specs/auth-flow
-bm head -p main specs/auth-flow
-bm orphans -p main
+bm ls --project main /
+bm tree --project main
+bm find --project main --name "*.md"
+bm grep --project main "token rotation"
+bm grep --semantic --project main "authentication architecture"
+bm cat --project main specs/auth-flow
+bm head --project main specs/auth-flow
+bm orphans --project main
 
 # Invoke any bm_* MCP tool directly from the CLI:
-bm tool search -p main "rate limiter"
-bm tool context -p main "memory://specs/auth-flow"
-bm schema validate -p main
+bm tool search --project main "rate limiter"
+bm tool context --project main "memory://specs/auth-flow"
+bm schema validate --project main
 ```
 
 ## 3. Stdio MCP Registration & `bm_*` Tool Contract
@@ -69,13 +69,13 @@ Because `BASIC_MEMORY_EXPLICIT_ROUTING=true` is set by the tap wrapper, **always
 | `bm_project` | List configured projects, inspect recent activity, or create a local project (confirm before creating) |
 | `bm_search` | Keyword or semantic search across notes (`project`, `query`) |
 | `bm_find` | Recursively locate files by glob or notes by frontmatter attributes (`project`) |
-| `bm_list` | List immediate contents of a folder (`project`, `folder`) |
+| `bm_list` | List immediate contents of a folder (`project`, `path`) |
 | `bm_read` | Read a note or slice by lines, section, or token budget; returns checksum metadata (`project`, `identifier`) |
 | `bm_context` | Traverse `memory://...` outgoing and incoming `Relations` to assemble connected graph context (`project`) |
 | `bm_write` | Create a new Markdown note (or replace only when overwrite is explicitly intended; `project`, `title`, `folder`, `content`) |
 | `bm_edit` | Apply targeted edits (`append`, `prepend`, `find_replace`, `replace_section`); read first and pass `expected_checksum` when supported to prevent lost updates |
 | `bm_move` | Move or rename a note/folder while updating graph permalinks (`project`) |
-| `bm_delete` | Delete a note or folder (`--recursive`); **destructive — require explicit user approval** |
+| `bm_delete` | Delete a note or folder (`recursive: true` for non-empty folders); **destructive — require explicit user approval** |
 | `bm_schema` | Validate notes against frontmatter schemas, infer schemas, or inspect schema drift (`project`) |
 
 ## 4. Structured Markdown Note Format

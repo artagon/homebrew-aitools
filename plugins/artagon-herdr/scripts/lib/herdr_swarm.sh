@@ -971,7 +971,7 @@ herdr_swarm::_prepare_eval_descriptor() {
   if [[ ! -f "${pane_home}/.zshenv" ]]
   then
     herdr_swarm::_write_new "${pane_home}/.zshenv" \
-      "$(printf 'unsetopt GLOBAL_RCS\nexport ZDOTDIR=%s\n' "${pane_home}")" || return
+      "$(printf 'unsetopt GLOBAL_RCS\nexport ZDOTDIR=%q\n' "${pane_home}")" || return
   fi
   for rc_file in "${pane_home}/.zshrc" "${pane_home}/.bashrc" "${pane_home}/.profile"
   do
@@ -2458,20 +2458,18 @@ herdr_swarm::reply() {
     herdr_swarm::verify_agent "${file}" "${from}" >/dev/null || return
   fi
   herdr_swarm::_real_dir "${dir}/messages" || return
-  # Reserve the answer. noclobber creates the file only when nothing is at
-  # that path, so of two replies that run at the same time exactly one gets
-  # it, and a symlink left at the path is never written through.
+  # Reserve and write the answer atomically inside one noclobber subshell so of
+  # two concurrent replies exactly one wins and a symlink is never written through.
   if ! (
      set -o noclobber
-     : >"${reply_file}"
+     printf '%s\n' "${body}" >"${reply_file}"
      ) 2>/dev/null
   then
-    herdr_swarm::_err "message ${id} already has an answer: ${reply_file}. Send a new message to add to it."
-    return "${HERDR_SWARM_EX_USAGE}"
-  fi
-  if ! printf '%s\n' "${body}" >"${reply_file}"
-  then
-    rm -f -- "${reply_file}"
+    if [[ -e "${reply_file}" || -L "${reply_file}" ]]
+    then
+      herdr_swarm::_err "message ${id} already has an answer: ${reply_file}. Send a new message to add to it."
+      return "${HERDR_SWARM_EX_USAGE}"
+    fi
     herdr_swarm::_err "cannot write the answer file: ${reply_file}"
     return "${HERDR_SWARM_EX_CANTCREAT}"
   fi

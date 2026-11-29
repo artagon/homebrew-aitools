@@ -41,7 +41,7 @@ Use `squeez` selectively for tools not already filtered by `rtk`, or when stashi
 squeez should-wrap "terraform plan -no-color"
 
 # Execute and compress a noisy non-rtk command, storing full output in the local stash:
-squeez wrap -- terraform plan -no-color
+squeez wrap terraform plan -no-color
 
 # Pipe existing command output through a named handler hint without wrapping execution:
 kubectl describe pod api-0 | squeez filter kubectl
@@ -66,7 +66,7 @@ squeez compress-md --dry-run docs/guide.md
 | Manage installed filter packs | `squeez filters list` (`add` / `remove` require approval) | `list`: No |
 | Benchmark handlers / prune stash | `squeez benchmark [--json]` / `squeez prune` | `prune`: local stash |
 | Print agent protocol | `squeez protocol` / `squeez calibrate` | `protocol`: No |
-| Opt-in host hook/MCP setup | `squeez setup --host=<claude-code\|codex\|copilot\|gemini\|opencode\|pi>` | **Yes (get approval)** |
+| Opt-in host hook/MCP setup | `squeez setup --host=<claude-code\|codex\|copilot\|gemini\|hermes\|opencode\|pi>` | **Yes (get approval)** |
 
 Register the standalone read-only stdio MCP server (`$(brew --prefix artagon/aitools/squeez)/bin/squeez mcp`) when stash retrieval tools are needed without enabling shell hooks; exact commands are in [references/mcp-and-filters.md](references/mcp-and-filters.md).
 

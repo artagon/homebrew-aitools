@@ -156,7 +156,7 @@ jobs:
           apm_dir="${RUNNER_TEMP}/apm"
           rm -rf -- "${apm_stage}" "${apm_dir}"
           mkdir -p -- "${apm_stage}" "${apm_dir}"
-          curl -fsSL --retry 3 --retry-delay 2 -o "${RUNNER_TEMP}/apm.tar.gz" "${APM_URL}"
+          curl -fsSL --retry 3 --retry-delay 2 --retry-all-errors --proto '=https' --tlsv1.2 -o "${RUNNER_TEMP}/apm.tar.gz" "${APM_URL}"
           printf '%s  %s\n' "${APM_SHA256}" "${RUNNER_TEMP}/apm.tar.gz" | sha256sum -c -
           tar -xzf "${RUNNER_TEMP}/apm.tar.gz" -C "${apm_stage}"
           rm -f -- "${RUNNER_TEMP}/apm.tar.gz"

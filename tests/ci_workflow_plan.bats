@@ -863,6 +863,20 @@ EOF
   assert_output_eq "$out_qmd_formula" run_ast_grep "true"
   assert_output_eq "$out_qmd_formula" run_plugin_bats "true"
   assert_output_eq "$out_qmd_formula" run_qmd_bats "true"
+
+  # 7. rules/* / sgconfig.yml edits also enable run_plugin_bats (rules/bash/*.yml tests plugins/).
+  git -C "$repo" checkout -q -b rules-pr "$base_sha"
+  mkdir -p "$repo/rules/bash"
+  printf 'id: sample-rule\n' >"$repo/rules/bash/sample.yml"
+  git -C "$repo" add rules/bash/sample.yml
+  git -C "$repo" commit -q -m "ci: add sample bash rule"
+  head_sha="$(git -C "$repo" rev-parse HEAD)"
+
+  local out_rules="$BATS_TEST_TMPDIR/out-rules.txt"
+  run_plan_in_repo "$shell_bin" "$repo" "$out_rules" \
+    EVENT_NAME=pull_request BASE_SHA="$base_sha" HEAD_SHA="$head_sha"
+  assert_output_eq "$out_rules" run_ast_grep "true"
+  assert_output_eq "$out_rules" run_plugin_bats "true"
 }
 
 write_fake_shard() {
@@ -1098,91 +1112,73 @@ case_merge_provenance_shards() {
 }
 
 @test "bash 3.2: docs-only PR skips Homebrew setup and macOS Bats" {
-  run case_docs_only_pr "$PLAN_BASH32"
-  [ "$status" -eq 0 ]
+  case_docs_only_pr "$PLAN_BASH32"
 }
 
 @test "bash 3.2: single-formula PR uses single shard, validates Formula paths, and tracks deletes" {
-  run case_single_formula_pr_and_validation "$PLAN_BASH32"
-  [ "$status" -eq 0 ]
+  case_single_formula_pr_and_validation "$PLAN_BASH32"
 }
 
 @test "bash 3.2: 7 independent formulae cap at 5 balanced shards with full coverage" {
-  run case_multi_formula_capped_5_shards "$PLAN_BASH32"
-  [ "$status" -eq 0 ]
+  case_multi_formula_capped_5_shards "$PLAN_BASH32"
 }
 
 @test "bash 3.2: intra-tap build deps group valhalla stack into one shard and track ripwire" {
-  run case_intra_tap_dep_grouping "$PLAN_BASH32"
-  [ "$status" -eq 0 ]
+  case_intra_tap_dep_grouping "$PLAN_BASH32"
 }
 
 @test "bash 3.2: non-build intra-tap runtime dependency sets has_intra_tap_runtime_deps=true" {
-  run case_runtime_dep_detection "$PLAN_BASH32"
-  [ "$status" -eq 0 ]
+  case_runtime_dep_detection "$PLAN_BASH32"
 }
 
 @test "bash 3.2: workflow_dispatch shards explicit INPUT_FORMULAE, handles empty input, and rejects invalid tokens" {
-  run case_workflow_dispatch "$PLAN_BASH32"
-  [ "$status" -eq 0 ]
+  case_workflow_dispatch "$PLAN_BASH32"
 }
 
 @test "bash 3.2: push to main runs full Linux audit and Bats suites with zero macOS runners" {
-  run case_push_to_main "$PLAN_BASH32"
-  [ "$status" -eq 0 ]
+  case_push_to_main "$PLAN_BASH32"
 }
 
 @test "bash 3.2: plugins, apm.yml, and marketplace PRs scope style, ast-grep, plugin, and qmd Bats" {
-  run case_plugins_and_marketplace_pr "$PLAN_BASH32"
-  [ "$status" -eq 0 ]
+  case_plugins_and_marketplace_pr "$PLAN_BASH32"
 }
 
 @test "bash 3.2: merge-provenance-shards merges flat artifacts and rejects duplicates, tampering, and mismatches" {
-  run case_merge_provenance_shards "$PLAN_BASH32"
-  [ "$status" -eq 0 ]
+  case_merge_provenance_shards "$PLAN_BASH32"
 }
 
 @test "bash 5+: docs-only PR skips Homebrew setup and macOS Bats" {
-  run case_docs_only_pr "$PLAN_MODERN_BASH"
-  [ "$status" -eq 0 ]
+  case_docs_only_pr "$PLAN_MODERN_BASH"
 }
 
 @test "bash 5+: single-formula PR uses single shard, validates Formula paths, and tracks deletes" {
-  run case_single_formula_pr_and_validation "$PLAN_MODERN_BASH"
-  [ "$status" -eq 0 ]
+  case_single_formula_pr_and_validation "$PLAN_MODERN_BASH"
 }
 
 @test "bash 5+: 7 independent formulae cap at 5 balanced shards with full coverage" {
-  run case_multi_formula_capped_5_shards "$PLAN_MODERN_BASH"
-  [ "$status" -eq 0 ]
+  case_multi_formula_capped_5_shards "$PLAN_MODERN_BASH"
 }
 
 @test "bash 5+: intra-tap build deps group valhalla stack into one shard and track ripwire" {
-  run case_intra_tap_dep_grouping "$PLAN_MODERN_BASH"
-  [ "$status" -eq 0 ]
+  case_intra_tap_dep_grouping "$PLAN_MODERN_BASH"
 }
 
 @test "bash 5+: non-build intra-tap runtime dependency sets has_intra_tap_runtime_deps=true" {
-  run case_runtime_dep_detection "$PLAN_MODERN_BASH"
-  [ "$status" -eq 0 ]
+  case_runtime_dep_detection "$PLAN_MODERN_BASH"
 }
 
 @test "bash 5+: workflow_dispatch shards explicit INPUT_FORMULAE, handles empty input, and rejects invalid tokens" {
-  run case_workflow_dispatch "$PLAN_MODERN_BASH"
-  [ "$status" -eq 0 ]
+  case_workflow_dispatch "$PLAN_MODERN_BASH"
 }
 
 @test "bash 5+: push to main runs full Linux audit and Bats suites with zero macOS runners" {
-  run case_push_to_main "$PLAN_MODERN_BASH"
-  [ "$status" -eq 0 ]
+  case_push_to_main "$PLAN_MODERN_BASH"
 }
 
 @test "bash 5+: plugins, apm.yml, and marketplace PRs scope style, ast-grep, plugin, and qmd Bats" {
-  run case_plugins_and_marketplace_pr "$PLAN_MODERN_BASH"
-  [ "$status" -eq 0 ]
+  case_plugins_and_marketplace_pr "$PLAN_MODERN_BASH"
 }
 
 @test "bash 5+: merge-provenance-shards merges flat artifacts and rejects duplicates, tampering, and mismatches" {
-  run case_merge_provenance_shards "$PLAN_MODERN_BASH"
-  [ "$status" -eq 0 ]
+  case_merge_provenance_shards "$PLAN_MODERN_BASH"
 }

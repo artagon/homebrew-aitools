@@ -37,7 +37,10 @@ done
 # Fast path 2 (0 forks): index directory must already exist (never initializes an index).
 if [[ -n "${CK_INDEX_DIR:-}" ]]
 then
-  [[ -d "${CK_INDEX_DIR}" ]] || exit 0
+  case "${CK_INDEX_DIR}" in
+    /*) [[ -d "${CK_INDEX_DIR}" ]] || exit 0 ;;
+    *) [[ -d "${root}/${CK_INDEX_DIR}" || -d "${CK_INDEX_DIR}" ]] || exit 0 ;;
+  esac
 else
   [[ -d "${root}/.ck" ]] || exit 0
 fi
@@ -45,6 +48,7 @@ fi
 command -v ck >/dev/null 2>&1 || exit 0
 
 # Offload all probes, status verification, debounce, locking, and indexing to a detached worker.
+# Close inherited FDs 3..9 so harness pipes never block on background execution.
 (
   trap '' HUP PIPE
   umask 077
@@ -52,6 +56,18 @@ command -v ck >/dev/null 2>&1 || exit 0
   ck_bin="$(command -v ck 2>/dev/null || true)"
   [[ -n "${ck_bin}" ]] || exit 0
   canon_root="$(cd -P -- "${root}" 2>/dev/null && pwd -P)" || exit 0
+
+  # Re-verify relative CK_INDEX_DIR against canonical root.
+  if [[ -n "${CK_INDEX_DIR:-}" ]]
+  then
+    case "${CK_INDEX_DIR}" in
+      /*) [[ -d "${CK_INDEX_DIR}" ]] || exit 0 ;;
+      *) [[ -d "${canon_root}/${CK_INDEX_DIR}" ]] || exit 0 ;;
+    esac
+  else
+    [[ -d "${canon_root}/.ck" ]] || exit 0
+  fi
+
   command -v jq >/dev/null 2>&1 || exit 0
 
   # Embedding capability check (honor CK_EMBEDDINGS=yes|no; Darwin x86_64-only lacks embeddings).
@@ -74,7 +90,7 @@ command -v ck >/dev/null 2>&1 || exit 0
 
   # Nonempty model cache required before warm-up.
   cache_dir="${XDG_CACHE_HOME:-${HOME}/.cache}/ck/models"
-  [[ -d "${cache_dir}" ]] || exit 0
+  [[ -d "${cache_dir}" && ! -L "${cache_dir}" ]] || exit 0
   cache_hit="$(find "${cache_dir}" -type f -print 2>/dev/null | head -n 1 || true)"
   [[ -n "${cache_hit}" ]] || exit 0
 
@@ -95,15 +111,18 @@ command -v ck >/dev/null 2>&1 || exit 0
   [[ "${digest}" =~ ^[0-9a-f]{64}$ ]] || exit 0
 
   state_dir="${XDG_STATE_HOME:-${HOME}/.local/state}/artagon-ck/${digest}"
+  [[ ! -L "${state_dir}" ]] || exit 0
   mkdir -p -- "${state_dir}" 2>/dev/null || exit 0
+  [[ -d "${state_dir}" && ! -L "${state_dir}" ]] || exit 0
 
   # 300-second per-root debounce.
   now="$(date +%s 2>/dev/null || true)"
   [[ "${now}" =~ ^[0-9]+$ ]] || exit 0
-  if [[ -f "${state_dir}/last" ]]
+  last_file="${state_dir}/last"
+  if [[ -f "${last_file}" && ! -L "${last_file}" && ! -p "${last_file}" ]]
   then
     last=""
-    IFS= read -r last <"${state_dir}/last" 2>/dev/null || true
+    IFS= read -r last <"${last_file}" 2>/dev/null || true
     if [[ "${last}" =~ ^[0-9]+$ ]] && (((now - last) < 300))
     then
       exit 0
@@ -111,27 +130,69 @@ command -v ck >/dev/null 2>&1 || exit 0
   fi
 
   # Do not reclaim locks when a crash-left reap guard exists.
-  [[ ! -d "${state_dir}/reap" ]] || exit 0
+  reap_dir="${state_dir}/reap"
+  [[ ! -e "${reap_dir}" && ! -L "${reap_dir}" ]] || exit 0
+
+  # Resolve true worker PID ($$ in a Bash 3.2 subshell is the exiting foreground hook PID).
+  worker_pid="${BASHPID:-}"
+  if [[ -z "${worker_pid}" ]]
+  then
+    worker_pid="$(/bin/bash -c 'printf "%s" "${PPID}"' 2>/dev/null || true)"
+  fi
+  [[ "${worker_pid}" =~ ^[1-9][0-9]*$ ]] || exit 0
 
   lock_dir="${state_dir}/lock"
+  [[ ! -L "${lock_dir}" ]] || exit 0
   if ! mkdir -- "${lock_dir}" 2>/dev/null
   then
-    exit 0
+    # Reclaim lock only when recorded PID is proven dead and reap guard can be acquired.
+    if [[ -f "${lock_dir}/pid" && ! -L "${lock_dir}/pid" ]]
+    then
+      old_pid=""
+      IFS= read -r old_pid <"${lock_dir}/pid" 2>/dev/null || true
+      if [[ "${old_pid}" =~ ^[1-9][0-9]*$ ]] && ! kill -0 "${old_pid}" 2>/dev/null
+      then
+        if mkdir -- "${reap_dir}" 2>/dev/null
+        then
+          rm -f -- "${lock_dir}/pid" "${lock_dir}/owner" "${lock_dir}/ready" 2>/dev/null || true
+          rmdir -- "${lock_dir}" 2>/dev/null || true
+          rmdir -- "${reap_dir}" 2>/dev/null || true
+          mkdir -- "${lock_dir}" 2>/dev/null || exit 0
+        else
+          exit 0
+        fi
+      else
+        exit 0
+      fi
+    else
+      exit 0
+    fi
   fi
 
-  # Invoked indirectly via `trap cleanup_lock EXIT`.
+  ck_lock_held=1
+  # Invoked directly and as EXIT trap defense-in-depth (top-level subshell vars only).
   # shellcheck disable=SC2329
-  cleanup_lock() {
-    rm -f -- "${lock_dir}/pid" "${lock_dir}/owner" "${lock_dir}/ready" 2>/dev/null || true
-    rmdir -- "${lock_dir}" 2>/dev/null || true
+  cleanup_ck_lock() {
+    if [[ "${ck_lock_held:-0}" -eq 1 && -n "${lock_dir:-}" ]]
+    then
+      rm -f -- "${lock_dir}/pid" "${lock_dir}/owner" "${lock_dir}/ready" 2>/dev/null || true
+      rmdir -- "${lock_dir}" 2>/dev/null || true
+      ck_lock_held=0
+    fi
   }
-  trap cleanup_lock EXIT
+  trap cleanup_ck_lock EXIT
 
-  printf '%s\n' "$$" >"${lock_dir}/pid" 2>/dev/null || exit 0
+  [[ ! -L "${lock_dir}/pid" && ! -p "${lock_dir}/pid" ]] || exit 0
+  [[ ! -L "${lock_dir}/ready" && ! -p "${lock_dir}/ready" ]] || exit 0
+  printf '%s\n' "${worker_pid}" >"${lock_dir}/pid" 2>/dev/null || exit 0
   printf '%s\n' "${now}" >"${lock_dir}/ready" 2>/dev/null || exit 0
-  printf '%s\n' "${now}" >"${state_dir}/last" 2>/dev/null || true
+  if [[ ! -L "${last_file}" && ! -p "${last_file}" ]]
+  then
+    printf '%s\n' "${now}" >"${last_file}" 2>/dev/null || true
+  fi
 
   cd -- "${canon_root}" 2>/dev/null && "${ck_bin}" --index "${canon_root}" >/dev/null 2>&1 || true
-) </dev/null >/dev/null 2>&1 &
+  cleanup_ck_lock
+) </dev/null >/dev/null 2>&1 3>&- 4>&- 5>&- 6>&- 7>&- 8>&- 9>&- &
 disown "$!" 2>/dev/null || true
 exit 0

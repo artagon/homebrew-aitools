@@ -538,6 +538,7 @@ main() {
         ;;
       rules/* | rule-tests/* | sgconfig.yml)
         touched_ast_grep="true"
+        touched_plugin_bats="true"
         ;;
       scripts/*)
         touched_ast_grep="true"

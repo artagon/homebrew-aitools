@@ -175,16 +175,10 @@ Dir.glob(File.join(formula_dir, "*.rb")).sort.each do |formula_path|
     next
   end
 
-  unless system("git", "-C", repo_root, "merge-base", "--is-ancestor", pin_sha, "HEAD", out: File::NULL, err: File::NULL)
-    errors << "#{formula_path}: pinned commit #{pin_sha} is not an ancestor of HEAD"
-    next
-  end
-
-  plugin_refs = src.scan(%r{plugins/(artagon-[a-z0-9-]+)}).flatten.uniq
-  if plugin_refs.empty?
-    mapped = FORMULA_TO_PLUGIN.fetch(formula_name, "artagon-#{formula_name}")
-    plugin_refs = [mapped]
-  end
+  mapped = FORMULA_TO_PLUGIN.fetch(formula_name, "artagon-#{formula_name}")
+  plugin_refs = src.scan(%r{plugins/(artagon-[a-z0-9-]+)}).flatten
+  plugin_refs << mapped if File.directory?(File.join(repo_root, "plugins", mapped))
+  plugin_refs = plugin_refs.uniq
 
   plugin_refs.each do |plugin_name|
     plugin_rel = File.join("plugins", plugin_name)
@@ -192,8 +186,10 @@ Dir.glob(File.join(formula_dir, "*.rb")).sort.each do |formula_path|
       errors << "#{formula_path}: referenced plugin directory #{plugin_rel} does not exist"
       next
     end
-    unless system("git", "-C", repo_root, "diff", "--quiet", "#{pin_sha}..HEAD", "--", plugin_rel)
-      errors << "#{formula_path}: #{plugin_rel} drifted since pinned commit #{pin_sha}"
+    pin_tree = IO.popen(["git", "-C", repo_root, "rev-parse", "#{pin_sha}:#{plugin_rel}"], err: File::NULL, &:read).strip
+    head_tree = IO.popen(["git", "-C", repo_root, "rev-parse", "HEAD:#{plugin_rel}"], err: File::NULL, &:read).strip
+    if pin_tree.empty? || head_tree.empty? || pin_tree != head_tree
+      errors << "#{formula_path}: #{plugin_rel} tree drifted since pinned commit #{pin_sha} (pin=#{pin_tree}, head=#{head_tree})"
     end
   end
 end
@@ -212,7 +208,7 @@ setup_hook_sandbox_bin() {
   mkdir -p -- "${bin_dir}"
 
   local cmd="" resolved=""
-  for cmd in basename cat chmod cut date dirname env head mkdir mktemp mv ps rm rmdir sh sleep stat tr uname wc jq; do
+  for cmd in basename cat chmod cut date dirname env find grep head lipo mkdir mktemp mv ps rm rmdir sh sha256sum shasum sleep stat tr uname wc jq; do
     resolved="$(command -v "${cmd}" || true)"
     if [[ -n "${resolved}" ]]; then
       ln -sf "${resolved}" "${bin_dir}/${cmd}"
@@ -220,8 +216,7 @@ setup_hook_sandbox_bin() {
   done
   ln -sf "${shell_bin}" "${bin_dir}/bash"
 
-  # Stub `tgrep` that reports a ready offline index on `status` and fails `index`
-  # so detached background workers never clear foreground `.tgrep/.dirty` markers.
+  # Stub `tgrep` that reports a ready offline index on `status` and logs `index` invocations.
   cat >"${bin_dir}/tgrep" <<'EOF'
 #!/bin/sh
 case "${1:-}" in
@@ -233,6 +228,12 @@ case "${1:-}" in
     printf 'Status: Ready\n'
     exit 0
     ;;
+  index)
+    if [ -n "${TGREP_SPY_LOG:-}" ]; then
+      printf 'tgrep %s\n' "$*" >>"${TGREP_SPY_LOG}"
+    fi
+    exit 0
+    ;;
   *)
     exit 1
     ;;
@@ -240,13 +241,24 @@ esac
 EOF
   chmod 0755 "${bin_dir}/tgrep"
 
-  # Spy `ck` stub recording any unexpected invocation when ARTAGON_CK_WARMUP is unset.
+  # Spy `ck` stub returning ready --status-json and logging invocations to CK_SPY_LOG.
   cat >"${bin_dir}/ck" <<'EOF'
 #!/bin/sh
 if [ -n "${CK_SPY_LOG:-}" ]; then
   printf 'ck %s\n' "$*" >>"${CK_SPY_LOG}"
 fi
-exit 0
+case "${1:-}" in
+  --status-json)
+    jq -c -n --arg path "${2:-}" '{path:$path,index_exists:true}'
+    exit 0
+    ;;
+  --index)
+    exit 0
+    ;;
+  *)
+    exit 0
+    ;;
+esac
 EOF
   chmod 0755 "${bin_dir}/ck"
 }
@@ -262,33 +274,54 @@ run_plugin_hook() {
   local hooks_json="${plugin_dir}/hooks/hooks.json"
   local raw_cmd=""
   raw_cmd="$(jq -r --arg ev "${hook_event}" '.hooks[$ev][0].hooks[0].command' "${hooks_json}")"
-  # Literal ${CLAUDE_PLUGIN_ROOT} token in hooks.json is matched before expansion.
+  # Literal "${CLAUDE_PLUGIN_ROOT}/hooks/..." token in hooks.json is matched before expansion.
   # shellcheck disable=SC2016
-  if [[ "${raw_cmd}" != '${CLAUDE_PLUGIN_ROOT}/hooks/'* ]]; then
+  if [[ "${raw_cmd}" != '"${CLAUDE_PLUGIN_ROOT}/hooks/'*'"'* ]]; then
     # shellcheck disable=SC2016
-    printf 'Hook command for %s/%s must use direct ${CLAUDE_PLUGIN_ROOT}/hooks/ path (got: %s)\n' \
+    printf 'Hook command for %s/%s must quote "${CLAUDE_PLUGIN_ROOT}/hooks/..." path (got: %s)\n' \
       "${plugin_name}" "${hook_event}" "${raw_cmd}" >&2
     return 1
   fi
 
-  local expanded_cmd="${raw_cmd//\$\{CLAUDE_PLUGIN_ROOT\}/${plugin_dir}}"
-  local -a cmd_tokens=()
-  IFS=' ' read -r -a cmd_tokens <<<"${expanded_cmd}"
+  local after_open="${raw_cmd#\"}"
+  local raw_script="${after_open%%\"*}"
+  local raw_args="${after_open#*\"}"
+  local script_path="${raw_script//\$\{CLAUDE_PLUGIN_ROOT\}/${plugin_dir}}"
+  local -a cmd_tokens=("${script_path}")
+  if [[ -n "${raw_args// /}" ]]; then
+    local -a extra_args=()
+    IFS=' ' read -r -a extra_args <<<"${raw_args}"
+    cmd_tokens+=("${extra_args[@]}")
+  fi
+
   if [[ "${#cmd_tokens[@]}" -eq 0 ]] || [[ ! -x "${cmd_tokens[0]}" ]]; then
-    printf 'Missing or non-executable hook entrypoint: %s\n' "${expanded_cmd}" >&2
+    printf 'Missing or non-executable hook entrypoint: %s\n' "${raw_cmd}" >&2
     return 1
+  fi
+
+  local -a env_args=(
+    "HOME=${HOME}"
+    "TMPDIR=${TEST_TMP}"
+    "XDG_CACHE_HOME=${XDG_CACHE_HOME}"
+    "XDG_STATE_HOME=${XDG_STATE_HOME}"
+    "PATH=${bin_dir}"
+    "LC_ALL=C"
+    "CLAUDE_PLUGIN_ROOT=${plugin_dir}"
+    "CK_EMBEDDINGS=yes"
+  )
+  if [[ -n "${ARTAGON_CK_WARMUP:-}" ]]; then
+    env_args+=("ARTAGON_CK_WARMUP=${ARTAGON_CK_WARMUP}")
+  fi
+  if [[ -n "${CK_SPY_LOG:-}" ]]; then
+    env_args+=("CK_SPY_LOG=${CK_SPY_LOG}")
+  fi
+  if [[ -n "${TGREP_SPY_LOG:-}" ]]; then
+    env_args+=("TGREP_SPY_LOG=${TGREP_SPY_LOG}")
   fi
 
   (
     cd "${work_cwd}" || exit 1
-    env -i \
-      HOME="${HOME}" \
-      TMPDIR="${TEST_TMP}" \
-      PATH="${bin_dir}" \
-      LC_ALL=C \
-      CLAUDE_PLUGIN_ROOT="${plugin_dir}" \
-      CK_SPY_LOG="${CK_SPY_LOG:-}" \
-      "${shell_bin}" "${cmd_tokens[@]}"
+    env -i "${env_args[@]}" "${shell_bin}" "${cmd_tokens[@]}"
   )
 }
 
@@ -335,7 +368,7 @@ case_herdr_guard_functional() {
   [ "${status}" -eq 0 ]
   jq -e '.decision == "ask"' <<<"${output}" >/dev/null
 
-  # 7. Oversized >64 KiB stdin payload triggers bounded-read truncation -> `ask`.
+  # 7. Oversized >64 KiB ASCII AND multi-byte UTF-8 stdin payloads trigger truncation -> `ask`.
   local oversized_json="${TEST_ROOT}/oversized.json"
   "${PLUGIN_RUBY_BIN}" -rjson -e '
     File.write(ARGV[0], JSON.generate({
@@ -348,6 +381,41 @@ case_herdr_guard_functional() {
   run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-herdr" "PreToolUse" "${work_cwd}" <"${oversized_json}"
   [ "${status}" -eq 0 ]
   jq -e '(.hookSpecificOutput.permissionDecision // .decision) == "ask"' <<<"${output}" >/dev/null
+
+  local utf8_oversized_json="${TEST_ROOT}/utf8-oversized.json"
+  "${PLUGIN_RUBY_BIN}" -rjson -e '
+    File.write(ARGV[0], JSON.generate({
+      "hook_event_name" => "PreToolUse",
+      "tool_name" => "Bash",
+      "padding" => ("é" * 34_000),
+      "tool_input" => { "command" => "herdr session stop" }
+    }))
+  ' "${utf8_oversized_json}"
+  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-herdr" "PreToolUse" "${work_cwd}" <"${utf8_oversized_json}"
+  [ "${status}" -eq 0 ]
+  jq -e '(.hookSpecificOutput.permissionDecision // .decision) == "ask"' <<<"${output}" >/dev/null
+
+  # 8. Wrapper flag, backslash/quote, and shell -c bypass hardening.
+  local bypass_cmd=""
+  for bypass_cmd in \
+    'env -u FOO herdr session stop' \
+    'sudo -u root herdr session stop' \
+    'timeout 5 herdr pane close' \
+    '\herdr "session" "stop"' \
+    'bash -c "herdr session stop"'; do
+    local bypass_payload=""
+    bypass_payload="$(jq -c -n --arg cmd "${bypass_cmd}" \
+      '{hook_event_name:"PreToolUse",tool_name:"Bash",tool_input:{command:$cmd}}')"
+    run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-herdr" "PreToolUse" "${work_cwd}" <<<"${bypass_payload}"
+    [ "${status}" -eq 0 ]
+    jq -e '.hookSpecificOutput.permissionDecision == "ask"' <<<"${output}" >/dev/null
+  done
+
+  # 9. Cursor preToolUse envelope emits Cursor permission: "ask" JSON.
+  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-herdr" "PreToolUse" "${work_cwd}" \
+    <<<'{"cursor_version":"1.0","hook_event_name":"preToolUse","tool_name":"Shell","tool_input":{"command":"herdr session stop"}}'
+  [ "${status}" -eq 0 ]
+  jq -e '.permission == "ask"' <<<"${output}" >/dev/null
 }
 
 case_tgrep_and_ck_hooks_functional() {
@@ -355,9 +423,12 @@ case_tgrep_and_ck_hooks_functional() {
   local bin_dir="${TEST_ROOT}/hook-bin"
   setup_hook_sandbox_bin "${shell_bin}" "${bin_dir}"
 
-  # 1. tgrep-refresh-hook.sh: Read leaves `.tgrep/.dirty` absent; Edit creates `.tgrep/.dirty`.
+  # 1. tgrep-refresh-hook.sh: Read leaves `.tgrep/.dirty` absent; Edit creates `.tgrep/.dirty`,
+  # runs async refresh, and releases `.tgrep/.refresh.lock` cleanly (no lock leak).
   local tgrep_proj="${TEST_ROOT}/tgrep-proj"
   mkdir -p "${tgrep_proj}/.tgrep"
+  export TGREP_SPY_LOG="${TEST_ROOT}/tgrep-spy.log"
+  : >"${TGREP_SPY_LOG}"
 
   local read_payload=""
   read_payload="$(jq -c -n --arg cwd "${tgrep_proj}" --arg fp "${tgrep_proj}/README.md" \
@@ -368,23 +439,65 @@ case_tgrep_and_ck_hooks_functional() {
 
   local edit_payload=""
   edit_payload="$(jq -c -n --arg cwd "${tgrep_proj}" --arg fp "${tgrep_proj}/README.md" \
-    '{hook_event_name:"PostToolUse",cwd:$cwd,tool_name:"Edit",tool_input:{file_path:$fp}}')"
+    '{hook_event_name:"PostToolUse",cwd:$cwd,tool_name:"Edit",tool_input:{file_path:$fp,content:"\"cwd\":\"/nonexistent\""}}')"
   run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-tgrep" "PostToolUse" "${tgrep_proj}" <<<"${edit_payload}"
   [ "${status}" -eq 0 ]
   [ -f "${tgrep_proj}/.tgrep/.dirty" ]
 
-  # 2. ck-warmup-hook.sh: ARTAGON_CK_WARMUP unset exits 0 silently without invoking ck.
+  # Wait briefly for detached refresh worker to finish and verify lock cleanup.
+  local waited=0
+  while ((waited < 40)) && { [[ ! -s "${TGREP_SPY_LOG}" ]] || [[ -d "${tgrep_proj}/.tgrep/.refresh.lock" ]]; }; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  grep -q '^tgrep index ' "${TGREP_SPY_LOG}"
+  [ ! -d "${tgrep_proj}/.tgrep/.refresh.lock" ]
+
+  # Gemini CLI tool name (`run_shell_command`) is recognized on PostToolUse.
+  rm -f "${tgrep_proj}/.tgrep/.dirty"
+  local gemini_payload=""
+  gemini_payload="$(jq -c -n --arg cwd "${tgrep_proj}" \
+    '{hook_event_name:"AfterTool",cwd:$cwd,tool_name:"run_shell_command",tool_input:{command:"touch a"}}')"
+  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-tgrep" "PostToolUse" "${tgrep_proj}" <<<"${gemini_payload}"
+  [ "${status}" -eq 0 ]
+  [ -f "${tgrep_proj}/.tgrep/.dirty" ]
+
+  # 2. ck-warmup-hook.sh: unset exits 0 silently without invoking ck; ARTAGON_CK_WARMUP=1
+  # invokes ck --index in detached worker and cleans up its lock.
   local ck_proj="${TEST_ROOT}/ck-proj"
   export CK_SPY_LOG="${TEST_ROOT}/ck-spy.log"
-  mkdir -p "${ck_proj}/.ck"
+  mkdir -p "${ck_proj}/.ck" "${XDG_CACHE_HOME}/ck/models"
+  printf 'stub-model\n' >"${XDG_CACHE_HOME}/ck/models/stub.gguf"
   : >"${CK_SPY_LOG}"
 
   local ck_payload=""
   ck_payload="$(jq -c -n --arg cwd "${ck_proj}" '{hook_event_name:"SessionStart",cwd:$cwd}')"
+  unset ARTAGON_CK_WARMUP
   run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-ck" "SessionStart" "${ck_proj}" <<<"${ck_payload}"
   [ "${status}" -eq 0 ]
   [ -z "${output}" ]
   [ ! -s "${CK_SPY_LOG}" ]
+
+  export ARTAGON_CK_WARMUP=1
+  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-ck" "SessionStart" "${ck_proj}" <<<"${ck_payload}"
+  unset ARTAGON_CK_WARMUP
+  [ "${status}" -eq 0 ]
+  [ -z "${output}" ]
+
+  waited=0
+  while ((waited < 40)) && ! grep -q '^ck --index ' "${CK_SPY_LOG}"; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  grep -q '^ck --index ' "${CK_SPY_LOG}"
+
+  # Wait briefly for lock directory cleanup after worker exits.
+  waited=0
+  while ((waited < 30)) && [[ -n "$(find "${XDG_STATE_HOME}/artagon-ck" -name lock -type d 2>/dev/null || true)" ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  [ -z "$(find "${XDG_STATE_HOME}/artagon-ck" -name lock -type d 2>/dev/null || true)" ]
 }
 
 @test "plugins inventory matches expected 11 standalone tool plugins with zero symlinks or legacy bloat" {
@@ -421,6 +534,8 @@ case_tgrep_and_ck_hooks_functional() {
       and (.license | type == "string" and length > 0 and . != "Proprietary" and test("^[A-Za-z0-9.+-]+([[:space:]]+(AND|OR|WITH)[[:space:]]+[A-Za-z0-9.+-]+)*$"))
       and .repository == "https://github.com/artagon/homebrew-aitools"
       and (.skills == "./skills/" or .skills == "./skills")
+      and (has("hooks") | not)
+      and ((has("agents") | not) or (.agents | if type == "string" then endswith(".md") elif type == "array" then all(endswith(".md")) else false end))
     ' "${manifest}" >/dev/null
 
     [ -d "${pdir}/skills" ]
@@ -486,7 +601,7 @@ case_tgrep_and_ck_hooks_functional() {
       [ -f "${pdir}/hooks/hooks.json" ]
       jq -e '
           (.hooks | type == "object" and length > 0)
-          and ([.hooks[][].hooks[].command] | all(startswith("${CLAUDE_PLUGIN_ROOT}/hooks/")))
+          and ([.hooks[][].hooks[].command] | all(startswith("\"${CLAUDE_PLUGIN_ROOT}/hooks/")))
         ' "${pdir}/hooks/hooks.json" >/dev/null
       ;;
     *)
@@ -500,6 +615,16 @@ case_tgrep_and_ck_hooks_functional() {
     "${plugins_root}/artagon-herdr/hooks/hooks.json" >/dev/null
   jq -e '.hooks.PostToolUse[0].matcher == "Edit|Write|Bash"' \
     "${plugins_root}/artagon-tgrep/hooks/hooks.json" >/dev/null
+
+  # Run live `claude plugin validate` when Claude CLI is available (assert 0 errors & 0 warnings).
+  if command -v claude >/dev/null 2>&1; then
+    run env -u CI claude plugin validate "${PLUGIN_REPO_ROOT}"
+    [ "${status}" -eq 0 ]
+    if printf '%s\n' "${output}" | grep -Eq 'Found [1-9][0-9]* (error|warning)'; then
+      printf 'claude plugin validate reported errors or warnings:\n%s\n' "${output}" >&2
+      return 1
+    fi
+  fi
 }
 
 @test "catalog parity holds 1:1 across apm.yml, Claude/Codex marketplaces, and plugin.json manifests" {
@@ -758,6 +883,12 @@ RUBY
   git -C "${repo}" config user.name "Test Bot"
   git -C "${repo}" config user.email "test-bot@example.invalid"
 
+  printf 'base\n' >"${repo}/README.md"
+  git -C "${repo}" add README.md
+  git -C "${repo}" commit -q -m "initial base commit"
+  local base_sha=""
+  base_sha="$(git -C "${repo}" rev-parse HEAD)"
+
   printf '# Squeez skill v1\n' >"${repo}/plugins/artagon-squeez/skills/squeez/SKILL.md"
   git -C "${repo}" add -A
   git -C "${repo}" commit -q -m "add squeez plugin"
@@ -781,13 +912,37 @@ EOF
   git -C "${repo}" commit -q -m "pin squeez plugin resource"
   verify_pattern3_formula_pins "${repo}"
 
+  # Simulate `brew pr-pull` / `git am` SHA rewrite: a strictly non-ancestor sibling branch
+  # with identical plugin tree hash must pass (avoiding false failures after publish.yml).
+  git -C "${repo}" checkout -q -b rewritten-main "${base_sha}"
+  mkdir -p "${repo}/Formula" "${repo}/plugins/artagon-squeez/skills/squeez"
+  printf '# Squeez skill v1\n' >"${repo}/plugins/artagon-squeez/skills/squeez/SKILL.md"
+  cat >"${repo}/Formula/squeez.rb" <<EOF
+class Squeez < Formula
+  desc "Squeez"
+  url "https://example.invalid/squeez-1.50.0.tar.gz"
+  sha256 "1111111111111111111111111111111111111111111111111111111111111111"
+  license "Apache-2.0"
+
+  resource "artagon-plugins" do
+    url "https://github.com/artagon/homebrew-aitools/archive/${pin_sha}.tar.gz"
+    sha256 "2222222222222222222222222222222222222222222222222222222222222222"
+  end
+end
+EOF
+  git -C "${repo}" add -A
+  git -C "${repo}" commit -q -m "rewritten commit with identical plugin tree"
+  run git -C "${repo}" merge-base --is-ancestor "${pin_sha}" HEAD
+  [ "${status}" -ne 0 ]
+  verify_pattern3_formula_pins "${repo}"
+
   # Drift under plugins/artagon-squeez without updating Formula/squeez.rb fails closed.
   printf '# Squeez skill v2 drifted\n' >"${repo}/plugins/artagon-squeez/skills/squeez/SKILL.md"
   git -C "${repo}" add plugins/artagon-squeez/skills/squeez/SKILL.md
   git -C "${repo}" commit -q -m "drift squeez skill"
   run verify_pattern3_formula_pins "${repo}"
   [ "${status}" -ne 0 ]
-  [[ "${output}" == *"drifted since pinned commit"* ]]
+  [[ "${output}" == *"tree drifted since pinned commit"* ]]
 
   # Unreachable 40-hex SHA fails closed.
   cat >"${repo}/Formula/squeez.rb" <<'EOF'
@@ -919,4 +1074,48 @@ EOF
   [ ! -e "${skill_proj}/.cursor/hooks.json" ]
   [ ! -e "${skill_proj}/.claude/settings.json" ]
   [ ! -d "${skill_proj}/.agents/plugins" ]
+}
+
+@test "bundled doctor scripts pass --help and ast-grep-doctor.sh works with stock jq" {
+  run "${PLUGIN_REPO_ROOT}/plugins/artagon-ck/skills/ck-setup/scripts/ck-doctor.sh" --help
+  [ "${status}" -eq 0 ]
+  run "${PLUGIN_REPO_ROOT}/plugins/artagon-qmd/skills/qmd-setup/scripts/qmd-doctor.sh" --help
+  [ "${status}" -eq 0 ]
+  run "${PLUGIN_REPO_ROOT}/plugins/artagon-ast-grep/skills/ast-grep-setup/scripts/ast-grep-doctor.sh" --help
+  [ "${status}" -eq 0 ]
+
+  # Exercise ast-grep-doctor.sh JSON output with a stubbed ast-grep and stock /usr/bin/jq when present.
+  local doc_bin="${TEST_ROOT}/doctor-bin"
+  mkdir -p "${doc_bin}"
+  cat >"${doc_bin}/ast-grep" <<'EOF'
+#!/bin/sh
+case "${1:-}" in
+  --version)
+    printf 'ast-grep 0.51.3\n'
+    exit 0
+    ;;
+  scan)
+    printf 'effectiveRuleCount=13\n' >&2
+    exit 0
+    ;;
+  run)
+    exit 0
+    ;;
+  *)
+    exit 0
+    ;;
+esac
+EOF
+  chmod 0755 "${doc_bin}/ast-grep"
+
+  local jq_bin=""
+  for jq_bin in /usr/bin/jq "$(command -v jq)"; do
+    [[ -x "${jq_bin}" ]] || continue
+    ln -sf "${jq_bin}" "${doc_bin}/jq"
+    run env PATH="${doc_bin}:${PATH}" \
+      "${PLUGIN_REPO_ROOT}/plugins/artagon-ast-grep/skills/ast-grep-setup/scripts/ast-grep-doctor.sh" \
+      "${PLUGIN_REPO_ROOT}"
+    [ "${status}" -eq 0 ]
+    "${jq_bin}" -e '.active.version == "0.51.3" and .sgconfig.accepted == true and .sgconfig.rules == 13' <<<"${output}" >/dev/null
+  done
 }

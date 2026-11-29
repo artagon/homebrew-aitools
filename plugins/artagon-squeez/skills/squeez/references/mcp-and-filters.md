@@ -24,20 +24,20 @@ Remove with `claude mcp remove squeez -s user` or `codex mcp remove squeez`.
 | `squeez_stash_search` | `query` (required string), `n` (optional max hits) | Search across locally stashed command outputs by substring/keyword |
 | `squeez_protocol` | *(none)* | Return compact `squeez` usage rules and retrieval conventions |
 | `squeez_recent_calls` | `n` (optional int) | List recent compressed tool/command invocations in the active session |
-| `squeez_seen_files` | *(none)* | List files already read or inspected during the session to avoid redundant re-reads |
-| `squeez_seen_errors` | *(none)* | Summarize distinct compiler, test, or CLI errors encountered in the session |
-| `squeez_seen_error_details` | `error_id` / filter args | Retrieve full diagnostic context for a recorded session error |
+| `squeez_seen_files` | `limit` (optional int) | List files already read or inspected during the session to avoid redundant re-reads |
+| `squeez_seen_errors` | `limit` (optional int) | Summarize distinct compiler, test, or CLI errors encountered in the session |
+| `squeez_seen_error_details` | `limit` (optional int) | Retrieve full diagnostic context for recorded session errors |
 | `squeez_session_summary` | *(none)* | Compact summary of commands, files touched, and token savings in the current session |
 | `squeez_prior_summaries` | `n` (optional int) | Summaries of recent prior sessions recorded in the local store |
-| `squeez_search_history` | `query` (required string), `n` (optional int) | Search prior session command and output history |
-| `squeez_file_history` | `path` (required string) | Show recent session reads/touches recorded for a specific file path |
-| `squeez_session_detail` | `session_id` (required string) | Inspect detailed records for a specific local session ID |
+| `squeez_search_history` | `query` (required string), `limit` (optional int) | Search prior session command and output history |
+| `squeez_file_history` | `path` (required string), `limit` (optional int) | Show recent session reads/touches recorded for a specific file path |
+| `squeez_session_detail` | `date` (optional `YYYY-MM-DD` string) | Inspect detailed records for a specific local session date |
 | `squeez_session_stats` | *(none)* | Input/output token counts and compression ratio for the current session |
 | `squeez_context_pressure` | *(none)* | Estimate cumulative context growth and high-volume sources |
 | `squeez_session_efficiency` | *(none)* | Report duplicate reads, repeated commands, and wrapper hit rate |
-| `squeez_agent_costs` | `days` (optional int) | Local cost/token savings breakdown across agent hosts |
+| `squeez_agent_costs` | *(none)* | Local cost/token savings breakdown across agent hosts |
 | `squeez_handler_stats` | *(none)* | Per-handler compression ratios across built-in and custom filters |
-| `squeez_enterprise_savings` | `days` (optional int) | Aggregate local token-reduction metrics over a multi-day window |
+| `squeez_enterprise_savings` | *(none)* | Aggregate local token-reduction metrics |
 
 ## 3. Authoring & Testing `.squeez/filters.ini` Rules
 

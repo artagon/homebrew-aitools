@@ -10,9 +10,10 @@
 #   6. Local loopback http://127.0.0.1:${port}/health liveness check
 #   7. macOS launchctl print for com.artagon.qmd-mcp & com.artagon.qmd-refresh (not_applicable on Linux)
 #
-# Strictly read-only: writes zero files, makes zero network calls except
-# http://127.0.0.1:${port}/health. Exit codes: 0 qmd found; 69 qmd or jq (--json)
-# unavailable; 64 bad usage. Bash 3.2+ compatible.
+# Read-only health check: writes no plugin files and makes zero network calls
+# except http://127.0.0.1:${port}/health (note: `qmd status` and `qmd doctor`
+# open QMD's local SQLite database). Exit codes: 0 qmd found; 69 qmd or jq
+# (--json) unavailable; 64 bad usage. Bash 3.2+ compatible.
 # shellcheck disable=SC2016,SC2310,SC2312
 set -euo pipefail
 
@@ -667,7 +668,7 @@ qmd_doctor::probe_health() {
   fi
 
   local raw="" curl_rc=0 code="" body=""
-  if raw="$(curl -sS --noproxy '*' --connect-timeout 2 --max-time 3 -w $'\n%{http_code}' "${QMD_HEALTH_URL}" 2>/dev/null)"
+  if raw="$(curl -q -sS --noproxy '*' --connect-timeout 2 --max-time 3 -w $'\n%{http_code}' "${QMD_HEALTH_URL}" 2>/dev/null)"
   then
     curl_rc=0
   else

@@ -31,7 +31,7 @@ Never run `npx @vectorize-io/hindsight-coding-agents update` or `hindsight-codin
 
 ## 2. Harness-Scoped `hindsight-mcp` Registration
 
-Always set `HINDSIGHT_MCP_HARNESS` to the exact invoking client identifier (`claude-code`, `codex`, `cursor-cli`, `antigravity-cli`, `gemini-cli`, `opencode`) so bank resolution and `harness:<id>` stamps stay isolated. Show the command and obtain user approval before modifying client config:
+Always set `HINDSIGHT_MCP_HARNESS` to the exact invoking client identifier (`claude-code`, `codex`, `cursor-cli`, `antigravity-cli`, `opencode`) so bank resolution and `harness:<id>` stamps stay isolated. Show the command and obtain user approval before modifying client config:
 
 ```bash
 HINDSIGHT_MCP_BIN="$(brew --prefix artagon/aitools/hindsight)/bin/hindsight-mcp"
@@ -76,7 +76,7 @@ hindsight health
 hindsight -o json bank list
 
 # Inspect and query a repository memory bank from the shell:
-hindsight -o json pages list <bank_id>
+hindsight -o json pages tree <bank_id>
 hindsight memory recall <bank_id> "why did we pin tree-sitter-java?"
 hindsight memory reflect <bank_id> "what invariants govern bottle signing?"
 hindsight document list <bank_id>

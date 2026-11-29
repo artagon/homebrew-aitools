@@ -35,7 +35,7 @@ qmd-setup --model-profile qwen3 --pull --install-launchagents --install-skills -
 ## Read-Only Agents (`agents/`)
 
 Two strictly read-only (`mutations=none`) custom agents live in `agents/` and
-are declared via `.claude-plugin/plugin.json` (`"agents": "./agents/"`):
+are auto-discovered by Claude Code and OpenAPM across targets:
 
 | Agent | Role & Backing Skill |
 | --- | --- |
