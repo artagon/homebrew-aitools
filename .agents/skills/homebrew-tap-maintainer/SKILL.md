@@ -51,6 +51,14 @@ Maintain formulae, macOS casks, Bash wrappers, provenance scripts, and release w
 5. **Delivery & Bats coverage**:
    - Casks are not bottled and are excluded from `scripts/autobump.sh` (`--formula` only) and `publish.yml`; keep `tests/cask_postflight_defaults.bats` updated and passing across `/bin/bash` 3.2 and Bash 5+ for every cask with `postflight_steps`.
 
+## QMD embedding profiles
+
+For an M2 Pro with 32 GiB of memory, recommend `qwen3` for interactive code search
+and `default` (EmbeddingGemma) for frequent bulk re-indexing. The packaged QMD
+skill records the local timings, retrieval results, and profile-switch commands.
+Edit the skill text before the npm build so the CLI and both tap installers
+deliver the same guidance. [QMD formula](../../../Formula/qmd.rb)
+
 ## Shell & Static Analysis Rules
 
 - Target macOS `/bin/bash` `3.2` with `set -euo pipefail`. Keep arrays non-empty before `"${arr[@]}"` expansion (or use `${arr[@]+"${arr[@]}"}`), and never use `mapfile`, `readarray`, `declare -A`, or `local -n`.

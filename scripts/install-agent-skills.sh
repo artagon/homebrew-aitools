@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # install-agent-skills.sh — Multi-tool, multi-agent skill and hook installer
-# Tools: ripwire, agent-mail, acli, all
+# Tools: ripwire, agent-mail, acli, qmd, all
 # Supports: Claude Code, OpenAI Codex, Google Antigravity (Agy), Moonshot Kimi,
 #           Grok, GitHub Copilot, OpenCode, Gemini CLI, Qwen Code
 
@@ -24,6 +24,7 @@ find_tool_pkgshare() {
     ripwire) env_override="${RIPWIRE_PKGSHARE:-}" ;;
     agent-mail) env_override="${AGENT_MAIL_PKGSHARE:-}" ;;
     acli) env_override="${ACLI_PKGSHARE:-}" ;;
+    qmd) env_override="${QMD_PKGSHARE:-}" ;;
     *) return 1 ;;
   esac
 
@@ -247,8 +248,8 @@ Usage: $(basename "$0") [OPTIONS]
 Install bundled artagon/aitools agent skills (and Ripwire hooks) across AI agent CLIs.
 
 Tool Selection:
-  --tool TOOL    Tool bundle to install: ripwire (default), agent-mail, acli, or all
-                 (may be repeated; agent-mail and acli do not require ripwire)
+  --tool TOOL    Tool bundle to install: ripwire (default), agent-mail, acli, qmd, or all
+                 (may be repeated; agent-mail, acli, and qmd do not require ripwire)
 
 Supported Agent CLIs:
   --claude       Claude Code                  (~/.claude/skills)
@@ -273,6 +274,7 @@ Examples:
   $(basename "$0")                          # Auto-detect installed CLIs and install Ripwire skills
   $(basename "$0") --tool agent-mail --all  # Install Agent Mail skills without requiring Ripwire
   $(basename "$0") --tool acli --claude     # Install acli skills for Claude Code
+  $(basename "$0") --tool qmd --all         # Install QMD skills without requiring Ripwire
   $(basename "$0") --tool all --all         # Install skills for all installed tools and CLIs
   $(basename "$0") --claude --hook          # Install Ripwire skills + hooks for Claude Code
 EOF
@@ -282,6 +284,7 @@ EOF
 want_tool_ripwire=0
 want_tool_agent_mail=0
 want_tool_acli=0
+want_tool_qmd=0
 want_tool_all=0
 explicit_tool=0
 
@@ -308,9 +311,10 @@ select_tool() {
     ripwire) want_tool_ripwire=1 ;;
     agent-mail) want_tool_agent_mail=1 ;;
     acli) want_tool_acli=1 ;;
+    qmd) want_tool_qmd=1 ;;
     all) want_tool_all=1 ;;
     *)
-      echo "Unknown tool: ${tool} (expected ripwire, agent-mail, acli, or all)" >&2
+      echo "Unknown tool: ${tool} (expected ripwire, agent-mail, acli, qmd, or all)" >&2
       usage >&2
       exit 2
       ;;
@@ -450,6 +454,7 @@ fi
 INSTALLER=""
 AGENT_MAIL_SHARE=""
 ACLI_SHARE=""
+QMD_SHARE=""
 resolved_tools=0
 
 if [[ "${want_tool_all}" -eq 1 ]]
@@ -469,9 +474,14 @@ then
     want_tool_acli=1
     resolved_tools=$((resolved_tools + 1))
   fi
+  if QMD_SHARE="$(find_tool_pkgshare qmd || true)" && [[ -n "${QMD_SHARE}" ]] && [[ -d "${QMD_SHARE}/skills" ]]
+  then
+    want_tool_qmd=1
+    resolved_tools=$((resolved_tools + 1))
+  fi
   if [[ "${resolved_tools}" -eq 0 ]]
   then
-    echo "Error: No supported tool skill bundles (ripwire, agent-mail, acli) found on host." >&2
+    echo "Error: No supported tool skill bundles (ripwire, agent-mail, acli, qmd) found on host." >&2
     exit 1
   fi
 else
@@ -502,6 +512,17 @@ else
     fi
     resolved_tools=$((resolved_tools + 1))
   fi
+  if [[ "${want_tool_qmd}" -eq 1 ]]
+  then
+    QMD_SHARE="$(find_tool_pkgshare qmd || true)"
+    if [[ -z "${QMD_SHARE}" ]] || [[ ! -d "${QMD_SHARE}/skills" ]]
+    then
+      echo "Error: Could not locate QMD's bundled skills directory." >&2
+      echo "Ensure 'qmd' is installed (brew install artagon/aitools/qmd) or set QMD_PKGSHARE." >&2
+      exit 1
+    fi
+    resolved_tools=$((resolved_tools + 1))
+  fi
 fi
 
 # ── Helper to Install Non-Ripwire Bundles to a Target Path ───────────────────
@@ -517,6 +538,11 @@ install_extra_tools_for_target() {
   then
     echo "==> Installing acli skills for ${label} (${dest})..."
     install_pkgshare_skills acli "${ACLI_SHARE}" "${dest}"
+  fi
+  if [[ "${want_tool_qmd}" -eq 1 ]]
+  then
+    echo "==> Installing QMD skills for ${label} (${dest})..."
+    install_pkgshare_skills qmd "${QMD_SHARE}" "${dest}"
   fi
 }
 
