@@ -12,11 +12,10 @@ class AgentTincan < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/agent-tincan-0.32.0"
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "65067393df662dce4897b4ceb372b284564466a2a4869d3738bd441cd294245c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "fe86c54b8eae0044a45abfe4914100672cfae0e52d21b4809dcf28eec1c2fa3d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "19c9545a307ce0abb2353327c54198e4807e4b8681c1e7ba99df9e705b62cbcc"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/agent-tincan-0.35.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "7bb26d0d06a787e3ceb5eae3207705a1084fe5fe7808713aa8dc67152db9b4d8"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "4678d84776442e2a8b0fa2be29ee0de22a8d20fddadf8b2052f69fa8833c5718"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "3d317d42178f46bc242a455bae8e0117d55a12331c880b5702054ccd2602ad98"
   end
 
   depends_on "go" => :build
