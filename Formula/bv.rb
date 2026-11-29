@@ -10,10 +10,10 @@ class Bv < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/bv-0.27.0"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "196bcbe461fe47862144f65bcdb930e03413e8ec62cb39ca8f11a9d8ab76294e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "6822e2627419957d1344a4786404f9ed3e0470000afbe8b11bc9ab5e65c7e5ec"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "bd3f2bc52adc67f97a2e891985299bea502a9a92eb31bb4e436d94f0c554cd01"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/bv-0.29.1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "206eeaf9224b96a11039d1be3b93a688a67cd253b76ce949cc40f7f094fbfe07"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "4539ce0802d12830bbab5110aaf7dd887cd81a33c90e336b5997033428a60a60"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "82633b795423229f31bb5f56784c9b4471c83bb60fe0d7a0d8c0fef0c5472c77"
   end
 
   on_macos do
