@@ -365,3 +365,17 @@ index 9157b3e..49c5455 100644
  (method_declaration
    name: (identifier) @name) @definition.method
  
+@@ -129,5 +142,12 @@
+ (enum_declaration
+   name: (identifier)
+   (super_interfaces
+     (type_list
+       [ (type_identifier) (scoped_type_identifier) (generic_type) ] @name)) @reference.base)
++
++; JEP 395 records and JEP 401 value records implementing interfaces (`value record P(...) implements I`).
++(record_declaration
++  name: (identifier)
++  (super_interfaces
++    (type_list
++      [ (type_identifier) (scoped_type_identifier) (generic_type) ] @name)) @reference.base)
+
