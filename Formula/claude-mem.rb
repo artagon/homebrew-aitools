@@ -1,8 +1,8 @@
 class ClaudeMem < Formula
   desc "Persistent cross-session memory CLI and local MCP server for coding agents"
   homepage "https://github.com/thedotmack/claude-mem"
-  url "https://github.com/thedotmack/claude-mem/archive/refs/tags/v16.1.0.tar.gz"
-  sha256 "23f88d24a4d527a29cd9ec3952bfdba8f0735bf6342bad20c4148d0b86b948c9"
+  url "https://github.com/thedotmack/claude-mem/archive/refs/tags/v17.0.2.tar.gz"
+  sha256 "006837bf227ffdab38029d5d52b70a262bc9eee31fdbe2c4a69b43ec32a7e7e6"
   license "Apache-2.0"
   head "https://github.com/thedotmack/claude-mem.git", branch: "main"
 
@@ -104,73 +104,37 @@ class ClaudeMem < Formula
             ? 'install'
             : firstArg;
       TS_OLD
-      s.gsub! <<~TS_OLD.chomp, <<~TS_NEW.chomp
-        async function main(): Promise<void> {
-          // `uninstall --help` must show help, not run the uninstall.
-          if (HELP_AWARE_COMMANDS.has(command) && args.slice(1).some((arg) => arg === '--help' || arg === '-h')) {
-            printHelp();
-            return;
-          }
-
-          switch (command) {
-            case 'import': {
-              const { runImportCommand } = await import('./commands/import-memory.js');
-              await runImportCommand(args.slice(1));
-              break;
-            }
-            case '':
-            case 'install': {
-              const { runInstallCommand } = await import('./commands/install.js');
-              await runInstallCommand(parseInstallOptions(args));
-              break;
-            }
-
-            case 'repair': {
-              const { runRepairCommand } = await import('./commands/install.js');
-              await runRepairCommand();
-              break;
-            }
-
-            case 'update':
-            case 'upgrade': {
-              const { runInstallCommand } = await import('./commands/install.js');
-              await runInstallCommand({ update: true });
-              break;
-            }
+      s.gsub! <<~TS_OLD.chomp.gsub(/^(?=.)/, "    "), <<~TS_NEW.chomp.gsub(/^(?=.)/, "    ")
+        case '':
+        case 'install': {
+          const { runInstallCommand } = await import('./commands/install.js');
+          await runInstallCommand(parseInstallOptions(args));
+          break;
+        }
       TS_OLD
-        async function main(): Promise<void> {
-          if (HELP_AWARE_COMMANDS.has(command) && args.slice(1).some((arg) => arg === '--help' || arg === '-h')) {
-            printHelp();
-            return;
-          }
-
-          switch (command) {
-            case 'import': {
-              const { runImportCommand } = await import('./commands/import-memory.js');
-              await runImportCommand(args.slice(1));
-              break;
-            }
-            case '': {
-              printHelp();
-              break;
-            }
-            case 'install': {
-              const { runInstallCommand } = await import('./commands/install.js');
-              await runInstallCommand(parseInstallOptions(args));
-              break;
-            }
-
-            case 'repair': {
-              const { runRepairCommand } = await import('./commands/install.js');
-              await runRepairCommand();
-              break;
-            }
-
-            case 'update':
-            case 'upgrade': {
-              console.error('Error: Homebrew manages claude-mem upgrades. Run: brew upgrade artagon/aitools/claude-mem');
-              process.exit(2);
-            }
+        case '': {
+          printHelp();
+          break;
+        }
+        case 'install': {
+          const { runInstallCommand } = await import('./commands/install.js');
+          await runInstallCommand(parseInstallOptions(args));
+          break;
+        }
+      TS_NEW
+      s.gsub! <<~TS_OLD.chomp.gsub(/^(?=.)/, "    "), <<~TS_NEW.chomp.gsub(/^(?=.)/, "    ")
+        case 'update':
+        case 'upgrade': {
+          const { runInstallCommand } = await import('./commands/install.js');
+          await runInstallCommand({ update: true });
+          break;
+        }
+      TS_OLD
+        case 'update':
+        case 'upgrade': {
+          console.error('Error: Homebrew manages claude-mem upgrades. Run: brew upgrade artagon/aitools/claude-mem');
+          process.exit(2);
+        }
       TS_NEW
     end
 
