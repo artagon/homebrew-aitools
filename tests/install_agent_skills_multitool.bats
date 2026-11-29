@@ -61,12 +61,16 @@ case_multitool_no_ripwire_all_9_clis() {
   local bin_dir="$root/bin"
   local am_share="$root/share/agent-mail"
   local acli_share="$root/share/acli"
-  mkdir -p "$home" "$am_share/skills/agent-mail" "$acli_share/skills/acli-messaging" "$acli_share/skills/acli-sandbox"
+  local qmd_share="$root/share/qmd"
+  mkdir -p "$home" "$am_share/skills/agent-mail" "$acli_share/skills/acli-messaging" \
+    "$acli_share/skills/acli-sandbox" "$qmd_share/skills/qmd" "$qmd_share/skills/qmd-extra"
   setup_isolated_bin "$bin_dir" "$shell_bin"
 
   printf -- '---\nname: agent-mail\n---\n# Agent Mail\n' >"$am_share/skills/agent-mail/SKILL.md"
   printf -- '---\nname: acli-messaging\n---\n# acli messaging\n' >"$acli_share/skills/acli-messaging/SKILL.md"
   printf -- '---\nname: acli-sandbox\n---\n# acli sandbox\n' >"$acli_share/skills/acli-sandbox/SKILL.md"
+  printf -- '---\nname: qmd\n---\n# QMD\n' >"$qmd_share/skills/qmd/SKILL.md"
+  printf -- '---\nname: qmd-extra\n---\n# QMD extra\n' >"$qmd_share/skills/qmd-extra/SKILL.md"
 
   # 1. --list works without ripwire installed and lists all 9 CLIs.
   local listing=""
@@ -120,16 +124,40 @@ case_multitool_no_ripwire_all_9_clis() {
     [[ -f "$home/$rel/.acli-manifest-v1" ]]
   done
 
-  # 4. --tool all installs available bundles (agent-mail + acli) when ripwire is explicitly absent (no host fallback), and prunes removed skills.
-  rm -rf "$acli_share/skills/acli-sandbox"
+  # 3b. Install --tool qmd across all 9 detected CLIs without ripwire.
+  env -i HOME="$home" PATH="$bin_dir" LC_ALL=C TMPDIR="$TMPDIR" \
+    QMD_PKGSHARE="$qmd_share" \
+    "$shell_bin" "$MULTI_SCRIPT" --tool qmd --all >/dev/null
+
+  for rel in \
+    ".claude/skills" \
+    ".agents/skills" \
+    ".gemini/antigravity-cli/skills" \
+    ".kimi-code/skills" \
+    ".grok/skills" \
+    ".copilot/skills" \
+    ".config/opencode/skills" \
+    ".gemini/skills" \
+    ".qwen/skills"; do
+    [[ -L "$home/$rel/qmd" ]]
+    [[ -f "$home/$rel/qmd/SKILL.md" ]]
+    [[ -L "$home/$rel/qmd-extra" ]]
+    [[ -f "$home/$rel/.qmd-manifest-v1" ]]
+  done
+
+  # 4. --tool all installs available bundles (agent-mail + acli + qmd) when ripwire is explicitly absent (no host fallback), and prunes removed skills.
+  rm -rf "$acli_share/skills/acli-sandbox" "$qmd_share/skills/qmd-extra"
   env -i HOME="$home" PATH="$bin_dir" LC_ALL=C TMPDIR="$TMPDIR" \
     RIPWIRE_PKGSHARE="$root/no-ripwire" \
     AGENT_MAIL_PKGSHARE="$am_share" \
     ACLI_PKGSHARE="$acli_share" \
+    QMD_PKGSHARE="$qmd_share" \
     "$shell_bin" "$MULTI_SCRIPT" --tool all --claude >/dev/null
   [[ -L "$home/.claude/skills/agent-mail" ]]
   [[ -L "$home/.claude/skills/acli-messaging" ]]
+  [[ -L "$home/.claude/skills/qmd" ]]
   [[ ! -e "$home/.claude/skills/acli-sandbox" && ! -L "$home/.claude/skills/acli-sandbox" ]]
+  [[ ! -e "$home/.claude/skills/qmd-extra" && ! -L "$home/.claude/skills/qmd-extra" ]]
   [[ ! -e "$home/.claude/skills/.ripwire-manifest-v1" ]]
 
   # 5. Relative *_PKGSHARE resolves to canonical absolute symlinks.
@@ -177,12 +205,12 @@ case_multitool_no_ripwire_all_9_clis() {
   [[ ! -e "$home/.qwen/skills/.acli-manifest-v1" ]]
 }
 
-@test "bash 3.2: multi-tool --tool agent-mail|acli|all across 9 CLIs with zero ripwire dependency" {
+@test "bash 3.2: multi-tool --tool agent-mail|acli|qmd|all across 9 CLIs with zero ripwire dependency" {
   run case_multitool_no_ripwire_all_9_clis "$MULTI_BASH32"
   [ "$status" -eq 0 ]
 }
 
-@test "bash 5+: multi-tool --tool agent-mail|acli|all across 9 CLIs with zero ripwire dependency" {
+@test "bash 5+: multi-tool --tool agent-mail|acli|qmd|all across 9 CLIs with zero ripwire dependency" {
   run case_multitool_no_ripwire_all_9_clis "$MULTI_MODERN_BASH"
   [ "$status" -eq 0 ]
 }
