@@ -13,10 +13,10 @@ class Qmd < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/qmd-2.9.0_1"
-    sha256 cellar: :any, arm64_tahoe:  "ad7e86c14c385bbd36cef9cd9d0142ea247d8a5c5da11a024ec4481ca4bcb38a"
-    sha256 cellar: :any, arm64_linux:  "c6705b79e7ce5841850506a591710cd44440609309e0d754d26d35d03b3cca63"
-    sha256 cellar: :any, x86_64_linux: "14b8bf6a2a839cdd536707c36e6afa11aa7829b966f035982e90003d1a012491"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/qmd-2.9.0_2"
+    sha256 cellar: :any, arm64_tahoe:  "3ccef1e3a7a3a454227ff0e2b51ab71dacd86e77bc270fb5b1e570300fe8be21"
+    sha256 cellar: :any, arm64_linux:  "534cb3b5359858684ff18a181986031141ada295bb87deebaab252d26071d2b2"
+    sha256 cellar: :any, x86_64_linux: "a33a1fa2db2d470d8e42993e414e830f8328b192ddd8755103cb4caa699ddb0e"
   end
 
   depends_on "python@3.13" => :build
