@@ -12,10 +12,10 @@ class Magpie < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/magpie-0.1.5079"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "8d610671aefb213077b242c1e074d8ad112a200017d86261ffd6b83ec4efc9b2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "5926fefd2deb41af3c74987ecbfe8844f5c13ce5e524dfdfd8f6340edd669fc4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "50d393ef8c7714d68470292963f4709b6d7685a48293ed187e693088091352f0"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/magpie-0.1.5167"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "4b1b422ef367d68c5b863955e7e8621dd0b5dfaf00966f85a677671e7f85d9e5"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "55319d9cd38d8e8809d4023dee85fb9ed78db2e821bbb2a9f9ffef355070e061"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "4324e105b095fc98812cbfb56571a0c758187ef2a30adf51839a12a0428279d6"
   end
 
   depends_on "go" => :build
