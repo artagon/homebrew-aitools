@@ -13,10 +13,10 @@ class Squeez < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/squeez-1.50.0"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "28cd64f6cc7919fec7a66228ab1a5759bf63a3abc991abcff944a319438dad89"
-    sha256 cellar: :any,                 arm64_linux:  "c41e7fc6dedebefa7d5e342e3da9e2710507d42d8687cee0c1ce79dc34c5b7cb"
-    sha256 cellar: :any,                 x86_64_linux: "47375b6e3f237f35c205b68b02ee796cca794c1e046b7b8c8c3f684c636993a8"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/squeez-1.50.0_1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "f507a554e0b4a34daff153fa0d5d93036e09e7b3b2ac20e10f232a2adca83d44"
+    sha256 cellar: :any,                 arm64_linux:  "ddd5ccbeee904e58b83dff7791b3e17959ec182471b0c53d5f315b856da14938"
+    sha256 cellar: :any,                 x86_64_linux: "4dbcc1267e1dcecfd8a2d96359479f0c1cf50ed6d0ed804488f479e78917d830"
   end
 
   depends_on "rust" => :build
