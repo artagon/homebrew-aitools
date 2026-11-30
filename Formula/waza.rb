@@ -13,10 +13,10 @@ class Waza < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/waza-0.42.0"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "4ff246966d5fc4b3aaa1460c1d3a578749236ed213d5df28578900b881e457c7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "bf30a062b240a48e424044329bba68f9049e94d13f036cb10f3236c347aa1f97"
-    sha256 cellar: :any,                 x86_64_linux: "1e09e9a8c28e01dc3e348f7acefe4322f192b00bf3a5b394670c481284f0573e"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/waza-0.42.1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "6c65c76a757fcf15e74577066c7d05934ce7bab709f93a83e11f64b334e9dee7"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "c3edc603e7f9f6521dcad734ea62fce804b19c2b2e3d08a6d683c9465254e19c"
+    sha256 cellar: :any,                 x86_64_linux: "283a1d9760f2a18181d043ff3413e52e9418a3599a47e460f8db3890b9f2f4cd"
   end
 
   depends_on "go" => :build
