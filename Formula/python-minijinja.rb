@@ -67,7 +67,7 @@ class PythonMinijinja < Formula
       includes:
         - skills
     YAML
-    pkgshare.install_symlink "apm/python-minijinja/skills" => "skills"
+    pkgshare.install_symlink apm_dir/"skills" => "skills"
   end
 
   def caveats

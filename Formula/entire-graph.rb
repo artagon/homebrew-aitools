@@ -105,7 +105,7 @@ class EntireGraph < Formula
       includes:
         - skills
     YAML
-    pkgshare.install_symlink "apm/entire-graph/skills" => "skills"
+    pkgshare.install_symlink apm_dir/"skills" => "skills"
   end
 
   def caveats

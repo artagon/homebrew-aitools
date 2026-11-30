@@ -128,7 +128,7 @@ class Qmd < Formula
       includes:
         - skills
     YAML
-    pkgshare.install_symlink "apm/qmd/skills" => "skills"
+    pkgshare.install_symlink apm_dir/"skills" => "skills"
 
     node_bin = formula_opt_bin("node")/"node"
     (bin/"qmd").write <<~SH
