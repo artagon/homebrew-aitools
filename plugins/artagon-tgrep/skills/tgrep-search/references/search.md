@@ -47,7 +47,7 @@ Call graphs can miss dynamic dispatch, sourced shell libraries, and cross-langua
 
 ## Command shape
 
-```
+```text
 tgrep [FLAGS] -- 'PATTERN' [PATH ...]
 ```
 

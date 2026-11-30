@@ -199,12 +199,12 @@ case_docs_only_pr() {
   assert_output_eq "$out" include_macos "false"
   assert_output_eq "$out" matrix_oses_json '["ubuntu-24.04","ubuntu-24.04-arm"]'
   assert_output_eq "$out" shards_json "[]"
-  assert_output_eq "$out" changed_style_files_json "[]"
-  assert_output_eq "$out" needs_homebrew_in_lint "false"
+  assert_output_eq "$out" changed_style_files_json '["README.md"]'
+  assert_output_eq "$out" needs_homebrew_in_lint "true"
   assert_output_eq "$out" run_readme_check "true"
   assert_output_eq "$out" run_tap_docs_check "true"
   assert_output_eq "$out" run_lint_job "true"
-  assert_output_eq "$out" run_brew_style "false"
+  assert_output_eq "$out" run_brew_style "true"
   assert_output_eq "$out" run_brew_readall "false"
   assert_output_eq "$out" run_brew_audit_tap "false"
   assert_output_eq "$out" run_ast_grep "false"
@@ -215,7 +215,7 @@ case_docs_only_pr() {
   assert_output_eq "$out" run_qmd_bats "false"
   assert_output_eq "$out" run_installer_bats_standalone "false"
 
-  # ABOUT.md change runs tap-docs check without Homebrew or bottle provenance checks.
+  # ABOUT.md change runs tap-docs check and rubocop-md brew style without bottle provenance checks.
   local out_about="$BATS_TEST_TMPDIR/out-about.txt"
   git -C "$repo" checkout -q -b about-pr "$base_sha"
   printf '\nUpdated ABOUT.\n' >>"$repo/ABOUT.md"
@@ -228,11 +228,13 @@ case_docs_only_pr() {
 
   assert_output_eq "$out_about" has_formulae "false"
   assert_output_eq "$out_about" run_lint_job "true"
-  assert_output_eq "$out_about" needs_homebrew_in_lint "false"
+  assert_output_eq "$out_about" changed_style_files_json '["ABOUT.md"]'
+  assert_output_eq "$out_about" run_brew_style "true"
+  assert_output_eq "$out_about" needs_homebrew_in_lint "true"
   assert_output_eq "$out_about" run_readme_check "false"
   assert_output_eq "$out_about" run_tap_docs_check "true"
 
-  # Non-inventory doc change skips the entire lint job as well.
+  # Nested Markdown doc change triggers scoped brew style (rubocop-md) without bottle builds.
   local out_other_doc="$BATS_TEST_TMPDIR/out-other-doc.txt"
   git -C "$repo" checkout -q -b other-doc-pr "$base_sha"
   mkdir -p "$repo/docs"
@@ -245,11 +247,34 @@ case_docs_only_pr() {
     EVENT_NAME=pull_request BASE_SHA="$base_sha" HEAD_SHA="$head_sha"
 
   assert_output_eq "$out_other_doc" has_formulae "false"
-  assert_output_eq "$out_other_doc" run_lint_job "false"
-  assert_output_eq "$out_other_doc" needs_homebrew_in_lint "false"
+  assert_output_eq "$out_other_doc" changed_style_files_json '["docs/notes.md"]'
+  assert_output_eq "$out_other_doc" run_brew_style "true"
+  assert_output_eq "$out_other_doc" run_lint_job "true"
+  assert_output_eq "$out_other_doc" needs_homebrew_in_lint "true"
   assert_output_eq "$out_other_doc" run_readme_check "false"
   assert_output_eq "$out_other_doc" run_tap_docs_check "false"
   assert_output_eq "$out_other_doc" run_lock_check "false"
+
+  # Non-Markdown non-code file change skips the entire lint job and Homebrew setup.
+  local out_plain_txt="$BATS_TEST_TMPDIR/out-plain-txt.txt"
+  git -C "$repo" checkout -q -b plain-txt-pr "$base_sha"
+  mkdir -p "$repo/docs"
+  printf 'plain notes\n' >"$repo/docs/notes.txt"
+  git -C "$repo" add docs/notes.txt
+  git -C "$repo" commit -q -m "docs: add plain text note"
+  head_sha="$(git -C "$repo" rev-parse HEAD)"
+
+  run_plan_in_repo "$shell_bin" "$repo" "$out_plain_txt" \
+    EVENT_NAME=pull_request BASE_SHA="$base_sha" HEAD_SHA="$head_sha"
+
+  assert_output_eq "$out_plain_txt" has_formulae "false"
+  assert_output_eq "$out_plain_txt" changed_style_files_json "[]"
+  assert_output_eq "$out_plain_txt" run_brew_style "false"
+  assert_output_eq "$out_plain_txt" run_lint_job "false"
+  assert_output_eq "$out_plain_txt" needs_homebrew_in_lint "false"
+  assert_output_eq "$out_plain_txt" run_readme_check "false"
+  assert_output_eq "$out_plain_txt" run_tap_docs_check "false"
+  assert_output_eq "$out_plain_txt" run_lock_check "false"
 
   # versions/* change triggers lint + run_lock_check without Homebrew setup or bottle builds.
   local out_versions="$BATS_TEST_TMPDIR/out-versions.txt"
@@ -745,7 +770,7 @@ case_plugins_and_marketplace_pr() {
   assert_output_eq "$out_hook" needs_homebrew_in_lint "true"
   assert_output_eq "$out_hook" run_lint_job "true"
 
-  # 2. Markdown-only plugin skill triggers ast-grep + plugin Bats without brew style.
+  # 2. Markdown-only plugin skill triggers rubocop-md brew style, ast-grep, and plugin Bats.
   git -C "$repo" checkout -q -b plugin-skill-pr "$base_sha"
   mkdir -p "$repo/plugins/artagon-squeez/skills/squeez"
   printf -- '---\nname: squeez\n---\n# Squeez\n' >"$repo/plugins/artagon-squeez/skills/squeez/SKILL.md"
@@ -757,8 +782,8 @@ case_plugins_and_marketplace_pr() {
   run_plan_in_repo "$shell_bin" "$repo" "$out_skill" \
     EVENT_NAME=pull_request BASE_SHA="$base_sha" HEAD_SHA="$head_sha"
   assert_output_eq "$out_skill" has_formulae "false"
-  assert_output_eq "$out_skill" changed_style_files_json "[]"
-  assert_output_eq "$out_skill" run_brew_style "false"
+  assert_output_eq "$out_skill" changed_style_files_json '["plugins/artagon-squeez/skills/squeez/SKILL.md"]'
+  assert_output_eq "$out_skill" run_brew_style "true"
   assert_output_eq "$out_skill" run_ast_grep "true"
   assert_output_eq "$out_skill" run_plugin_bats "true"
   assert_output_eq "$out_skill" run_qmd_bats "false"
@@ -836,7 +861,8 @@ case_plugins_and_marketplace_pr() {
   run_plan_in_repo "$shell_bin" "$repo" "$out_qmd_plugin" \
     EVENT_NAME=pull_request BASE_SHA="$base_sha" HEAD_SHA="$head_sha"
   assert_output_eq "$out_qmd_plugin" has_formulae "false"
-  assert_output_eq "$out_qmd_plugin" run_brew_style "false"
+  assert_output_eq "$out_qmd_plugin" changed_style_files_json '["plugins/artagon-qmd/skills/qmd-setup/SKILL.md"]'
+  assert_output_eq "$out_qmd_plugin" run_brew_style "true"
   assert_output_eq "$out_qmd_plugin" run_ast_grep "true"
   assert_output_eq "$out_qmd_plugin" run_plugin_bats "true"
   assert_output_eq "$out_qmd_plugin" run_qmd_bats "true"
@@ -1111,7 +1137,7 @@ case_merge_provenance_shards() {
   fi
 }
 
-@test "bash 3.2: docs-only PR skips Homebrew setup and macOS Bats" {
+@test "bash 3.2: docs-only and non-code PRs scope Markdown brew style and skip bottles" {
   case_docs_only_pr "$PLAN_BASH32"
 }
 
@@ -1147,7 +1173,7 @@ case_merge_provenance_shards() {
   case_merge_provenance_shards "$PLAN_BASH32"
 }
 
-@test "bash 5+: docs-only PR skips Homebrew setup and macOS Bats" {
+@test "bash 5+: docs-only and non-code PRs scope Markdown brew style and skip bottles" {
   case_docs_only_pr "$PLAN_MODERN_BASH"
 }
 

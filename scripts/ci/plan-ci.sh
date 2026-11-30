@@ -24,7 +24,7 @@ readonly LINUX_MATRIX_OSES_JSON='["ubuntu-24.04","ubuntu-24.04-arm"]'
 readonly ALL_MATRIX_OSES_JSON='["macos-26","ubuntu-24.04","ubuntu-24.04-arm"]'
 readonly FORMULA_PATH_RE='^Formula/([a-z0-9][a-z0-9@._+-]*)\.rb$'
 readonly FULL_FORMULA_RE='^artagon/aitools/([a-z0-9][a-z0-9@._+-]*)$'
-readonly STYLE_FILE_RE='^(Formula/[^/]+\.rb|Casks/[^/]+\.rb|(scripts|plugins)/(.+/)?[^/]+\.sh|\.github/workflows/[^/]+\.yml)$'
+readonly STYLE_FILE_RE='^(Formula/[^/]+\.rb|Casks/[^/]+\.rb|(scripts|plugins)/(.+/)?[^/]+\.sh|\.github/workflows/[^/]+\.yml|(.+/)?[^/]+\.md)$'
 
 work_dir=""
 # Invoked indirectly via `trap cleanup EXIT`.
