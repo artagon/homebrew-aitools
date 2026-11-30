@@ -67,7 +67,7 @@ class Ripwire < Formula
     # Stage strictly skills-only OpenAPM package (17 ripwire-* skills; no agents/ or install.sh).
     apm_dir = pkgshare/"apm/#{name}"
     (apm_dir/"skills").mkpath
-    Dir[pkgshare/"skills/ripwire-*"].sort.each do |skill_dir|
+    Dir[pkgshare/"skills/ripwire-*"].each do |skill_dir|
       cp_r skill_dir, apm_dir/"skills"/File.basename(skill_dir)
     end
     (apm_dir/"apm.yml").write <<~YAML
