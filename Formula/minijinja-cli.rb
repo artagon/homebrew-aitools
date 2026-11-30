@@ -13,10 +13,10 @@ class MinijinjaCli < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/minijinja-cli-3.1.0"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "25d5ca681609bebe0b8679a47ecb8343933a79abcb17586019a96fb8a54374c2"
-    sha256 cellar: :any,                 arm64_linux:  "9ee251d40835eae9621139f733fda9110fb9733d06401083a4a9b92333616a59"
-    sha256 cellar: :any,                 x86_64_linux: "edffdeeae1dd241847b889c56e5d29bab973fda97d5ad86fd1694d6b737ebe0d"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/minijinja-cli-3.1.0_1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "99e15f3d529e58ae9e71b11967fe8b6031e7c6ed0e2b66745dd39853c2c732af"
+    sha256 cellar: :any,                 arm64_linux:  "eba21799727fcade55eea4816813ad0210e91e1c21a28232fcbcd44e0d254800"
+    sha256 cellar: :any,                 x86_64_linux: "31408f4d58cd687235a81ba17d54d678e7ac294145d1a7a2b782e96ab0bde8cc"
   end
 
   depends_on "rust" => :build
