@@ -13,11 +13,10 @@ class EntireGraph < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/entire-graph-0.6.0"
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "9272de427ca19fa81eaff0021e45c4b40bc52d3791b83e7478e4527669ab271e"
-    sha256 cellar: :any,                 arm64_linux:  "daf039e6afc675f00c83f35cf88f96ebe603ccfe121678517089d519863e7e24"
-    sha256 cellar: :any,                 x86_64_linux: "fea6759084cfe1d319842b134470f75691da95905310696b0bf269c8831c796c"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/entire-graph-0.6.0_1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "39f7e03d764f308c34954003bafec6b8bb19e938451552d46ad6c35a21197828"
+    sha256 cellar: :any,                 arm64_linux:  "6f24e6503a265351e62b1c96f92be52e89bdaa9c4adb9e00b8e49617759ef440"
+    sha256 cellar: :any,                 x86_64_linux: "ff154f773685bfd20def4015f4a415814daa6099c17d16be4a29fcb8af74f4b9"
   end
 
   depends_on "go" => :build
