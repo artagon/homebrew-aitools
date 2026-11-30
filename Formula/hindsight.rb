@@ -13,10 +13,10 @@ class Hindsight < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/hindsight-1.3.0"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "a44d88cc06c2391cf6581772bfc6462b218768c11dba8639ad9a3b0ef6103c31"
-    sha256 cellar: :any,                 arm64_linux:  "75e43a67ec2c0475166d69d9bd1ff6e40047b0f20b87dea0e8738ba8e0432482"
-    sha256 cellar: :any,                 x86_64_linux: "d5072391a4102af53984709d93298784ebc6ff8a9e9796ae56b75439ba7267da"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/hindsight-1.3.0_1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "81994305abcdee3d7a4280d816b03b0964c5192bbac9542b176ddcd2c73f5649"
+    sha256 cellar: :any,                 arm64_linux:  "e67174e3d09f91ce0570438c359b74fd96dc5a2b303d9173d3845ffb1ee051fb"
+    sha256 cellar: :any,                 x86_64_linux: "cf1ff2b01e875661699dccc4b96c828f86d18d32afdc68b43c8a77e2062dd0a2"
   end
 
   depends_on "rust" => :build
