@@ -210,10 +210,12 @@ class EntireGraph < Formula
 
     apm_yml = pkgshare/"apm/#{name}/apm.yml"
     assert_path_exists apm_yml
+    assert_match "license: MIT", apm_yml.read
     refute_match(/^targets:/, apm_yml.read)
     refute_path_exists pkgshare/"apm/#{name}/apm.lock.yaml"
     assert_path_exists pkgshare/"apm/#{name}/skills"
     refute_predicate pkgshare/"apm/#{name}/skills", :symlink?
+    assert_empty (pkgshare/"apm/#{name}").glob("**/*", File::FNM_DOTMATCH).select(&:symlink?)
     assert_path_exists pkgshare/"plugins/artagon-entire-graph/.claude-plugin/plugin.json"
 
     refute_path_exists home/".claude"

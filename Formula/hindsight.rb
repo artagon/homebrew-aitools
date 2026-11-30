@@ -458,6 +458,7 @@ class Hindsight < Formula
     ].each do |skill_name|
       assert_path_exists pkgshare/"apm/#{name}/skills/#{skill_name}/SKILL.md"
     end
+    refute_path_exists pkgshare/"skills/hindsight-cloud"
     refute_path_exists pkgshare/"apm/#{name}/skills/hindsight-cloud"
     assert_path_exists pkgshare/"plugins/artagon-hindsight/.claude-plugin/plugin.json"
   end

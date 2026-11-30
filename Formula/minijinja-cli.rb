@@ -80,6 +80,9 @@ class MinijinjaCli < Formula
         #{opt_pkgshare}/skills/minijinja-cli
         #{opt_pkgshare}/apm/#{name}
         #{opt_pkgshare}/plugins/artagon-minijinja
+      Note: `plugins/artagon-minijinja` is the shared combined MiniJinja plugin
+      staged by both `minijinja-cli` and `python-minijinja`; pass only one
+      formula's path when running `apm install` directly on it.
 
       Installing or upgrading artagon/aitools/minijinja-cli never modifies any
       agent or user configuration file.
@@ -121,11 +124,13 @@ class MinijinjaCli < Formula
     assert_path_exists pkgshare/"skills/minijinja-cli/SKILL.md"
     apm_yml = pkgshare/"apm/#{name}/apm.yml"
     assert_path_exists apm_yml
+    assert_match "license: MIT", apm_yml.read
     refute_match(/^targets:/, apm_yml.read)
     refute_path_exists pkgshare/"apm/#{name}/apm.lock.yaml"
     assert_path_exists pkgshare/"apm/#{name}/skills/minijinja-cli/SKILL.md"
     refute_predicate pkgshare/"apm/#{name}/skills", :symlink?
     refute_predicate pkgshare/"apm/#{name}/skills/minijinja-cli", :symlink?
+    assert_empty (pkgshare/"apm/#{name}").glob("**/*", File::FNM_DOTMATCH).select(&:symlink?)
     refute_path_exists pkgshare/"apm/#{name}/skills/minijinja-python"
     refute_path_exists pkgshare/"apm/#{name}/skills/minijinja-rust"
     assert_path_exists pkgshare/"plugins/artagon-minijinja/.claude-plugin/plugin.json"

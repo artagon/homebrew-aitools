@@ -33,7 +33,7 @@ class Qmd < Formula
     # Remove bun/pnpm lockfiles so bin/qmd selects Homebrew's Node runtime deterministically.
     rm ["bun.lock", "pnpm-lock.yaml"]
 
-    # Both the npm package and the tap's skill installers consume this source.
+    # Upstream npm package bundles skills/qmd/SKILL.md for `qmd skill show`.
     File.open("skills/qmd/SKILL.md", "a") do |skill|
       skill.write <<~MARKDOWN
 
@@ -115,6 +115,12 @@ class Qmd < Formula
       apm_dir/"skills/qmd-setup/scripts/qmd-doctor.sh",
       pkgshare/"plugins/artagon-qmd/skills/qmd-setup/scripts/qmd-doctor.sh",
     ]
+    inreplace [
+      apm_dir/"skills/qmd-setup/references/install-harnesses.md",
+      pkgshare/"plugins/artagon-qmd/skills/qmd-setup/references/install-harnesses.md",
+    ],
+              "installs\n> the upstream `qmd` skill (`pkgshare/skills/qmd`) bundled by",
+              "symlinks\n> `qmd-search`, `qmd-setup`, and `qmd-troubleshoot` (`pkgshare/skills`) bundled by"
     (apm_dir/"apm.yml").write <<~YAML
       name: qmd
       version: "#{version}"
@@ -445,7 +451,7 @@ class Qmd < Formula
 
         if [[ -f "${manifest}" ]] && [[ ! -L "${manifest}" ]]
         then
-          local line="" old_skill="" still_present=0 cur_dir=""
+          local line="" old_skill="" still_present=0 cur_dir="" old_target=""
           while IFS= read -r line || [[ -n "${line}" ]]
           do
             [[ "${line}" == skill=* ]] || continue
@@ -465,7 +471,13 @@ class Qmd < Formula
             done
             if [[ "${still_present}" -eq 0 ]] && [[ -L "${dest}/${old_skill}" ]]
             then
-              rm -f -- "${dest}/${old_skill}"
+              old_target="$(readlink "${dest}/${old_skill}" 2>/dev/null || true)"
+              if [[ ! -e "${dest}/${old_skill}" ]] ||
+                 [[ "${old_target}" == "${canonical_pkgshare}/"* ]] ||
+                 [[ "${old_target}" == */share/qmd/* ]]
+              then
+                rm -f -- "${dest}/${old_skill}"
+              fi
             fi
           done <"${manifest}"
         fi
@@ -1700,8 +1712,10 @@ class Qmd < Formula
         #{opt_pkgshare}/apm/#{name}
         #{opt_pkgshare}/plugins/artagon-qmd
       Install skills into coding-agent CLIs via `#{opt_bin}/qmd-setup --install-skills`,
-      `aitools-skills sync --formula artagon/aitools/qmd`, or the tap installer
+      `aitools-skills sync --tap artagon/aitools --formula qmd`, or the tap installer
       (`scripts/install-agent-skills.sh --tool qmd --all`).
+      If upgrading from an older revision, re-run `#{opt_bin}/qmd-setup --install-skills`
+      to replace legacy `qmd` skill symlinks with `qmd-{search,setup,troubleshoot}`.
 
       First `qmd pull`, `qmd embed`, or `qmd query` downloads local GGUF models into ~/.cache/qmd.
       Installing or upgrading artagon/aitools/qmd modifies zero user dotfiles, agent configs, or LaunchAgents.
@@ -1747,12 +1761,16 @@ class Qmd < Formula
       assert_path_exists pkgshare/"apm/#{name}/skills"/skill_name/"SKILL.md"
     end
     assert_predicate pkgshare/"skills/qmd-setup/scripts/qmd-doctor.sh", :executable?
+    assert_match "`qmd-search`, `qmd-setup`, and `qmd-troubleshoot`",
+                 (pkgshare/"skills/qmd-setup/references/install-harnesses.md").read
     apm_yml = pkgshare/"apm/#{name}/apm.yml"
     assert_path_exists apm_yml
+    assert_match "license: MIT", apm_yml.read
     refute_match(/^targets:/, apm_yml.read)
     refute_path_exists pkgshare/"apm/#{name}/apm.lock.yaml"
     assert_path_exists pkgshare/"apm/#{name}/skills"
     refute_predicate pkgshare/"apm/#{name}/skills", :symlink?
+    assert_empty (pkgshare/"apm/#{name}").glob("**/*", File::FNM_DOTMATCH).select(&:symlink?)
     assert_path_exists pkgshare/"plugins/artagon-qmd/.claude-plugin/plugin.json"
     assert_path_exists pkgshare/"plugins/artagon-qmd/agents/qmd-researcher.md"
     assert_path_exists pkgshare/"plugins/artagon-qmd/agents/qmd-troubleshooter.md"
