@@ -58,15 +58,18 @@ class Ripwire < Formula
     system "cmake", "--build", "build", "--target", "ripwire"
     bin.install "build/ripwire"
 
-    # Same payload as the upstream release archive, staged as a symlink-free OpenAPM package.
+    # Same payload as the upstream release archive as a real directory so install.sh's
+    # sibling ../hooks resolution works under both logical and physical/canonical paths.
+    (pkgshare/"skills").install Dir["skills/ripwire-*"], "skills/agents", "skills/install.sh"
+    chmod 0755, pkgshare/"skills/install.sh"
+    pkgshare.install "hooks"
+
+    # Stage strictly skills-only OpenAPM package (17 ripwire-* skills; no agents/ or install.sh).
     apm_dir = pkgshare/"apm/#{name}"
     (apm_dir/"skills").mkpath
-    Dir["skills/ripwire-*"].each do |skill_dir|
+    Dir[pkgshare/"skills/ripwire-*"].sort.each do |skill_dir|
       cp_r skill_dir, apm_dir/"skills"/File.basename(skill_dir)
     end
-    cp_r "skills/agents", apm_dir/"skills/agents"
-    cp "skills/install.sh", apm_dir/"skills/install.sh"
-    chmod 0755, apm_dir/"skills/install.sh"
     (apm_dir/"apm.yml").write <<~YAML
       name: ripwire
       version: "#{version}"
@@ -80,15 +83,13 @@ class Ripwire < Formula
       includes:
         - skills
     YAML
-    pkgshare.install_symlink apm_dir/"skills" => "skills"
-    pkgshare.install "hooks"
     doc.install "README.md"
     prefix.install "LICENSE"
 
     (bin/"ripwire-agent-install").write <<~SHELL
       #!/usr/bin/env bash
       # Multi-agent skill and hook installer for Ripwire
-      # Supports: Claude Code, OpenAI Codex, Google Antigravity, Moonshot Kimi, Grok, GitHub Copilot
+      # Supports: Claude Code, OpenAI Codex, Google Antigravity, Moonshot Kimi, Grok, GitHub Copilot, OpenCode, Gemini CLI, Qwen Code
       set -euo pipefail
 
       PKGSHARE="#{opt_pkgshare}"
@@ -104,6 +105,12 @@ class Ripwire < Formula
       detect_kimi() { command -v kimi >/dev/null 2>&1 || [ -d "${KIMI_CODE_HOME:-$HOME/.kimi-code}" ]; }
       detect_grok() { command -v grok >/dev/null 2>&1 || [ -d "${GROK_HOME:-$HOME/.grok}" ]; }
       detect_copilot() { command -v copilot >/dev/null 2>&1 || [ -d "${COPILOT_HOME:-$HOME/.copilot}" ]; }
+      detect_opencode() { command -v opencode >/dev/null 2>&1 || [ -d "${XDG_CONFIG_HOME:-$HOME/.config}/opencode" ] || { [ -n "${OPENCODE_SKILLS_DIR:-}" ] && [ -d "$OPENCODE_SKILLS_DIR" ]; }; }
+      detect_gemini() {
+        local gemini_home="${GEMINI_HOME:-$HOME/.gemini}"
+        command -v gemini >/dev/null 2>&1 || [ -d "$gemini_home/extensions" ] || [ -f "$gemini_home/settings.json" ] || [ -d "$gemini_home/skills" ] || { [ -n "${GEMINI_SKILLS_DIR:-}" ] && [ -d "$GEMINI_SKILLS_DIR" ]; }
+      }
+      detect_qwen() { command -v qwen >/dev/null 2>&1 || [ -d "${QWEN_HOME:-$HOME/.qwen}" ]; }
 
       usage() {
         cat <<EOF
@@ -118,6 +125,9 @@ class Ripwire < Formula
         --kimi         Moonshot Kimi Code           (~/.kimi-code/skills)
         --grok         Grok CLI                     (~/.grok/skills)
         --copilot      GitHub Copilot CLI           (~/.copilot/skills)
+        --opencode     OpenCode                     (~/.config/opencode/skills)
+        --gemini       Gemini CLI                   (~/.gemini/skills)
+        --qwen         Qwen Code                    (~/.qwen/skills)
         --shared       Cross-Agent shared root      (~/.agents/skills)
 
       General Options:
@@ -130,6 +140,7 @@ class Ripwire < Formula
       }
 
       want_claude=0; want_codex=0; want_agy=0; want_kimi=0; want_grok=0; want_copilot=0
+      want_opencode=0; want_gemini=0; want_qwen=0
       want_shared=0; want_all=0; want_hook=0; want_contributor=0; action_list=0; explicit_selection=0
 
       while [ $# -gt 0 ]; do
@@ -140,6 +151,9 @@ class Ripwire < Formula
           --kimi)        want_kimi=1; explicit_selection=1 ;;
           --grok)        want_grok=1; explicit_selection=1 ;;
           --copilot)     want_copilot=1; explicit_selection=1 ;;
+          --opencode)    want_opencode=1; explicit_selection=1 ;;
+          --gemini)      want_gemini=1; explicit_selection=1 ;;
+          --qwen)        want_qwen=1; explicit_selection=1 ;;
           --shared)      want_shared=1; explicit_selection=1 ;;
           --all)         want_all=1 ;;
           --hook)        want_hook=1 ;;
@@ -155,24 +169,31 @@ class Ripwire < Formula
         echo "Detected Agent CLIs:"
         printf "  %-12s %-12s %s\\n" "CLI" "Status" "Skills Target Path"
         printf "  %-12s %-12s %s\\n" "---" "------" "------------------"
-        printf "  %-12s %-12s %s\\n" "claude"  "$(detect_claude  && echo 'installed' || echo 'not found')" "$HOME/.claude/skills"
-        printf "  %-12s %-12s %s\\n" "codex"   "$(detect_codex   && echo 'installed' || echo 'not found')" "${AGENTS_HOME:-$HOME/.agents}/skills"
-        printf "  %-12s %-12s %s\\n" "agy"     "$(detect_agy     && echo 'installed' || echo 'not found')" "${AGY_SKILLS_DIR:-$HOME/.gemini/antigravity-cli/skills}"
-        printf "  %-12s %-12s %s\\n" "kimi"    "$(detect_kimi    && echo 'installed' || echo 'not found')" "${KIMI_CODE_HOME:-$HOME/.kimi-code}/skills"
-        printf "  %-12s %-12s %s\\n" "grok"    "$(detect_grok    && echo 'installed' || echo 'not found')" "${GROK_HOME:-$HOME/.grok}/skills"
-        printf "  %-12s %-12s %s\\n" "copilot" "$(detect_copilot && echo 'installed' || echo 'not found')" "${COPILOT_HOME:-$HOME/.copilot}/skills"
+        printf "  %-12s %-12s %s\\n" "claude"   "$(detect_claude   && echo 'installed' || echo 'not found')" "$HOME/.claude/skills"
+        printf "  %-12s %-12s %s\\n" "codex"    "$(detect_codex    && echo 'installed' || echo 'not found')" "${AGENTS_HOME:-$HOME/.agents}/skills"
+        printf "  %-12s %-12s %s\\n" "agy"      "$(detect_agy      && echo 'installed' || echo 'not found')" "${AGY_SKILLS_DIR:-$HOME/.gemini/antigravity-cli/skills}"
+        printf "  %-12s %-12s %s\\n" "kimi"     "$(detect_kimi     && echo 'installed' || echo 'not found')" "${KIMI_CODE_HOME:-$HOME/.kimi-code}/skills"
+        printf "  %-12s %-12s %s\\n" "grok"     "$(detect_grok     && echo 'installed' || echo 'not found')" "${GROK_HOME:-$HOME/.grok}/skills"
+        printf "  %-12s %-12s %s\\n" "copilot"  "$(detect_copilot  && echo 'installed' || echo 'not found')" "${COPILOT_HOME:-$HOME/.copilot}/skills"
+        printf "  %-12s %-12s %s\\n" "opencode" "$(detect_opencode && echo 'installed' || echo 'not found')" "${OPENCODE_SKILLS_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode/skills}"
+        printf "  %-12s %-12s %s\\n" "gemini"   "$(detect_gemini   && echo 'installed' || echo 'not found')" "${GEMINI_SKILLS_DIR:-${GEMINI_HOME:-$HOME/.gemini}/skills}"
+        printf "  %-12s %-12s %s\\n" "qwen"     "$(detect_qwen     && echo 'installed' || echo 'not found')" "${QWEN_HOME:-$HOME/.qwen}/skills"
         exit 0
       fi
 
       if [ "$explicit_selection" -eq 0 ] || [ "$want_all" -eq 1 ]; then
-        detect_claude  && want_claude=1
-        detect_codex   && want_codex=1
-        detect_agy     && want_agy=1
-        detect_kimi    && want_kimi=1
-        detect_grok    && want_grok=1
-        detect_copilot && want_copilot=1
+        detect_claude   && want_claude=1
+        detect_codex    && want_codex=1
+        detect_agy      && want_agy=1
+        detect_kimi     && want_kimi=1
+        detect_grok     && want_grok=1
+        detect_copilot  && want_copilot=1
+        detect_opencode && want_opencode=1
+        detect_gemini   && want_gemini=1
+        detect_qwen     && want_qwen=1
         if [ "$want_claude" -eq 0 ] && [ "$want_codex" -eq 0 ] && [ "$want_agy" -eq 0 ] && \
-           [ "$want_kimi" -eq 0 ] && [ "$want_grok" -eq 0 ] && [ "$want_copilot" -eq 0 ]; then
+           [ "$want_kimi" -eq 0 ] && [ "$want_grok" -eq 0 ] && [ "$want_copilot" -eq 0 ] && \
+           [ "$want_opencode" -eq 0 ] && [ "$want_gemini" -eq 0 ] && [ "$want_qwen" -eq 0 ]; then
           want_shared=1
         fi
       fi
@@ -230,6 +251,30 @@ class Ripwire < Formula
         installed_count=$((installed_count + 1))
       fi
 
+      if [ "$want_opencode" -eq 1 ]; then
+        opencode_dst="${OPENCODE_SKILLS_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode/skills}"
+        echo "==> Installing Ripwire skills for OpenCode ($opencode_dst)..."
+        mkdir -p "$opencode_dst"
+        bash "${installer_args[@]}" "$opencode_dst"
+        installed_count=$((installed_count + 1))
+      fi
+
+      if [ "$want_gemini" -eq 1 ]; then
+        gemini_dst="${GEMINI_SKILLS_DIR:-${GEMINI_HOME:-$HOME/.gemini}/skills}"
+        echo "==> Installing Ripwire skills for Gemini CLI ($gemini_dst)..."
+        mkdir -p "$gemini_dst"
+        bash "${installer_args[@]}" "$gemini_dst"
+        installed_count=$((installed_count + 1))
+      fi
+
+      if [ "$want_qwen" -eq 1 ]; then
+        qwen_dst="${QWEN_HOME:-$HOME/.qwen}/skills"
+        echo "==> Installing Ripwire skills for Qwen Code ($qwen_dst)..."
+        mkdir -p "$qwen_dst"
+        bash "${installer_args[@]}" "$qwen_dst"
+        installed_count=$((installed_count + 1))
+      fi
+
       if [ "$want_shared" -eq 1 ]; then
         shared_dst="${AGENTS_HOME:-$HOME/.agents}/skills"
         echo "==> Installing Ripwire skills for Cross-Agent shared root ($shared_dst)..."
@@ -238,10 +283,10 @@ class Ripwire < Formula
         installed_count=$((installed_count + 1))
       fi
 
-      if [ "$want_hook" -eq 1 ] && { [ "$want_agy" -eq 1 ] || [ "$want_kimi" -eq 1 ] || [ "$want_grok" -eq 1 ] || [ "$want_copilot" -eq 1 ]; }; then
+      if [ "$want_hook" -eq 1 ] && { [ "$want_agy" -eq 1 ] || [ "$want_kimi" -eq 1 ] || [ "$want_grok" -eq 1 ] || [ "$want_copilot" -eq 1 ] || [ "$want_opencode" -eq 1 ] || [ "$want_gemini" -eq 1 ] || [ "$want_qwen" -eq 1 ]; }; then
         echo ""
         echo "Note: Ripwire advisory hooks are natively supported for Claude Code and Codex."
-        echo "For Antigravity, Kimi, Grok, and Copilot, Ripwire operates via skills and its MCP server ('ripwire --mcp')."
+        echo "For Antigravity, Kimi, Grok, Copilot, OpenCode, Gemini, and Qwen, Ripwire operates via skills and its MCP server ('ripwire --mcp')."
       fi
 
       echo "Installation complete for $installed_count agent target(s)."
@@ -251,13 +296,13 @@ class Ripwire < Formula
   def caveats
     <<~EOS
       Skills and hooks are bundled but are not activated automatically.
-      Install skills for detected AI agent CLIs (Claude, Codex, Agy, Kimi, Grok, Copilot):
+      Install skills for detected AI agent CLIs (Claude, Codex, Agy, Kimi, Grok, Copilot, OpenCode, Gemini, Qwen):
         ripwire-agent-install
 
       Or install for specific agents and optionally add advisory hooks:
         ripwire-agent-install --claude --hook
         ripwire-agent-install --codex --hook
-        ripwire-agent-install --agy --kimi --grok --copilot
+        ripwire-agent-install --agy --kimi --grok --copilot --opencode --gemini --qwen
 
       OpenAPM package is staged under:
         #{opt_pkgshare}/apm/#{name}
@@ -312,12 +357,16 @@ class Ripwire < Formula
     assert_match "version: \"#{version}\"", (pkgshare/"apm/#{name}/apm.yml").read
     assert_match "license: Apache-2.0", (pkgshare/"apm/#{name}/apm.yml").read
     refute_match(/^targets:/, (pkgshare/"apm/#{name}/apm.yml").read)
+    assert_path_exists pkgshare/"skills"
+    refute_predicate pkgshare/"skills", :symlink?
     assert_path_exists pkgshare/"apm/#{name}/skills"
     refute_predicate pkgshare/"apm/#{name}/skills", :symlink?
     assert_empty (pkgshare/"apm/#{name}").glob("**/*", File::FNM_DOTMATCH).select(&:symlink?)
     assert_equal 17, (pkgshare/"apm/#{name}/skills").glob("ripwire-*/SKILL.md").length
     assert_path_exists pkgshare/"apm/#{name}/skills/ripwire-orient/SKILL.md"
     assert_path_exists pkgshare/"apm/#{name}/skills/ripwire-opt-remarks/SKILL.md"
+    refute_path_exists pkgshare/"apm/#{name}/skills/agents"
+    refute_path_exists pkgshare/"apm/#{name}/skills/install.sh"
     refute_path_exists pkgshare/"plugins"
     installer = opt_pkgshare/"skills/install.sh"
     assert_predicate installer, :executable?
