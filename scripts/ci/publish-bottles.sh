@@ -37,6 +37,15 @@ check_protected_paths() {
   fi
 }
 
+is_open_target_pr() {
+  local pr_json="$1"
+  local expected_head="$2"
+  [[ "$(printf '%s\n' "${pr_json}" | jq -r .state)" = "OPEN" ]] &&
+    [[ "$(printf '%s\n' "${pr_json}" | jq -r .isCrossRepository)" = "false" ]] &&
+    [[ "$(printf '%s\n' "${pr_json}" | jq -r .baseRefName)" = "main" ]] &&
+    [[ "$(printf '%s\n' "${pr_json}" | jq -r .headRefOid)" = "${expected_head}" ]]
+}
+
 subcmd="${1:-}"
 [[ -n "${subcmd}" ]] || ci::fail "Usage: publish-bottles.sh <subcommand>"
 
@@ -573,8 +582,10 @@ case "${subcmd}" in
       git show "${HEAD_SHA}:${changed_path}" >"${before_repo}/${changed_path}"
       if grep -Eq '^[[:space:]]*bottle do$' "${before_repo}/${changed_path}"
       then
-        if ! PROVENANCE_REPO_ROOT="${before_repo}" \
-           bash "${SCRIPTS_DIR}/verify-provenance.sh" --parse-only --all-tags --json "${formula_name}" >"${before_parsed}" 2>/dev/null
+        parse_rc=0
+        PROVENANCE_REPO_ROOT="${before_repo}" \
+          bash "${SCRIPTS_DIR}/verify-provenance.sh" --parse-only --all-tags --json "${formula_name}" >"${before_parsed}" 2>/dev/null || parse_rc=$?
+        if [[ "${parse_rc}" -ne 0 ]]
         then
           # Version/revision bumps retain the previous release's bottle block in HEAD_SHA;
           # treat stale pre-merge blocks as having zero reusable tags for the new version.
@@ -659,8 +670,7 @@ case "${subcmd}" in
         rel_info="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${draft_id}")"
         is_draft="$(printf '%s\n' "${rel_info}" | jq -r '.draft // false')"
         rel_tag="$(printf '%s\n' "${rel_info}" | jq -r '.tag_name // empty')"
-        if [[ "${is_draft}" = "true" && -n "${rel_tag}" ]] &&
-           jq -e --arg tag "${rel_tag}" 'any(.bottles[]; .release_tag == $tag)' "${stage_dir}/release-map.json" >/dev/null
+        if [[ "${is_draft}" = "true" && -n "${rel_tag}" ]] && jq -e --arg tag "${rel_tag}" 'any(.bottles[]; .release_tag == $tag)' "${stage_dir}/release-map.json" >/dev/null
         then
           gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${draft_id}" -F draft=false >/dev/null
           printf '%s\n' "${rel_tag}" >>"${published_tags_file}"
@@ -706,8 +716,7 @@ case "${subcmd}" in
       [[ -n "${rel_info}" ]] || continue
       is_draft="$(printf '%s\n' "${rel_info}" | jq -r '.draft // false')"
       rel_tag="$(printf '%s\n' "${rel_info}" | jq -r '.tag_name // empty')"
-      if [[ "${is_draft}" = "true" ]] &&
-         jq -e --arg tag "${rel_tag}" 'any(.bottles[]; .release_tag == $tag)' "${stage_dir}/release-map.json" >/dev/null
+      if [[ "${is_draft}" = "true" ]] && jq -e --arg tag "${rel_tag}" 'any(.bottles[]; .release_tag == $tag)' "${stage_dir}/release-map.json" >/dev/null
       then
         gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/${draft_id}"
       fi
@@ -748,10 +757,7 @@ case "${subcmd}" in
     ci::require_sha40 "${published_sha}" "published_sha"
     pr="$(gh pr view "${PULL_REQUEST}" --repo "${GITHUB_REPOSITORY}" \
       --json state,isCrossRepository,baseRefName,headRefOid)"
-    if [[ "$(printf '%s\n' "${pr}" | jq -r .state)" = "OPEN" &&
-       "$(printf '%s\n' "${pr}" | jq -r .isCrossRepository)" = "false" &&
-       "$(printf '%s\n' "${pr}" | jq -r .baseRefName)" = "main" &&
-       "$(printf '%s\n' "${pr}" | jq -r .headRefOid)" = "${HEAD_SHA}" ]]
+    if is_open_target_pr "${pr}" "${HEAD_SHA}"
     then
       gh pr close "${PULL_REQUEST}" \
         --repo "${GITHUB_REPOSITORY}" \

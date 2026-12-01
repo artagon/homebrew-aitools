@@ -22,8 +22,7 @@ fi
 
 # Idempotent source. An inherited environment variable alone is not proof that
 # this shell loaded the functions.
-if [[ "${HERDR_SWARM_LIB_LOADED:-}" == "1" ]] &&
-   declare -F herdr_swarm::spawn >/dev/null 2>&1
+if [[ "${HERDR_SWARM_LIB_LOADED:-}" == "1" ]] && declare -F herdr_swarm::spawn >/dev/null 2>&1
 then
   # shellcheck disable=SC2317  # This file is sourced; re-source reaches return.
   return 0 2>/dev/null || true
@@ -280,8 +279,7 @@ herdr_swarm::_target_from_record() {
   local mode name
   mode="$(jq -r '.target.mode // empty' "${file}")" || return "${HERDR_SWARM_EX_DATAERR}"
   name="$(jq -r '.target.name // empty' "${file}")" || return "${HERDR_SWARM_EX_DATAERR}"
-  if [[ -n "${HERDR_SWARM_SESSION:-}" ]] &&
-     [[ "${mode}" != "session" || "${name}" != "${HERDR_SWARM_SESSION}" ]]
+  if [[ -n "${HERDR_SWARM_SESSION:-}" ]] && [[ "${mode}" != "session" || "${name}" != "${HERDR_SWARM_SESSION}" ]]
   then
     herdr_swarm::_err "this swarm lives on ${mode} ${name}; --herdr-session ${HERDR_SWARM_SESSION} does not match"
     return "${HERDR_SWARM_EX_USAGE}"
@@ -364,10 +362,12 @@ herdr_swarm::swarm_dir() {
 herdr_swarm::_write_new() {
   local path="$1"
   local text="$2"
-  if ! (
-     set -o noclobber
-     printf '%s\n' "${text}" >"${path}"
-     ) 2>/dev/null
+  local write_status=0
+  (
+    set -o noclobber
+    printf '%s\n' "${text}" >"${path}"
+  ) 2>/dev/null || write_status=$?
+  if ((write_status != 0))
   then
     herdr_swarm::_err "cannot create a new file: ${path}"
     return "${HERDR_SWARM_EX_CANTCREAT}"
@@ -403,8 +403,7 @@ herdr_swarm::_require_record() {
     herdr_swarm::_err "no run record for swarm $1 (expected ${file})"
     return "${HERDR_SWARM_EX_NOINPUT}"
   fi
-  if ! jq -e --arg schema "${HERDR_SWARM_RECORD_SCHEMA}" \
-        '.schema_version == $schema and (.agents | type == "array")' "${file}" >/dev/null 2>&1
+  if ! jq -e --arg schema "${HERDR_SWARM_RECORD_SCHEMA}" '.schema_version == $schema and (.agents | type == "array")' "${file}" >/dev/null 2>&1
   then
     herdr_swarm::_err "run record is not valid: ${file}"
     return "${HERDR_SWARM_EX_DATAERR}"
@@ -733,8 +732,7 @@ herdr_swarm::permission_rule() {
     then
       project="$(cd -P -- "${value}" 2>/dev/null && pwd -P)" || project="${value}"
     fi
-    if [[ "${front_dir}/" == "${project%/}/"* ]] ||
-       { [[ -n "${tree}" ]] && [[ "${project}/" == "${tree%/}/"* ]]; }
+    if [[ "${front_dir}/" == "${project%/}/"* ]] || [[ -n "${tree}" && "${project}/" == "${tree%/}/"* ]]
     then
       herdr_swarm::_err "no rule is printed: the front door ${front} and the project ${project} share a tree. An agent that works there can edit the front door with no prompt, and the rule would then run the edited file. Use a copy of the front door outside every tree that the agent can edit, and run permission-rule from that copy."
       return "${HERDR_SWARM_EX_DATAERR}"
@@ -828,8 +826,7 @@ herdr_swarm::doctor() {
   then
     version_text="$(herdr_swarm::_herdr_local --version 2>/dev/null || true)"
     version="${version_text##* }"
-    if [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] &&
-       herdr_swarm::_version_at_least "${version}" "${HERDR_SWARM_MIN_VERSION}"
+    if [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] && herdr_swarm::_version_at_least "${version}" "${HERDR_SWARM_MIN_VERSION}"
     then
       printf 'ok    herdr: %s\n' "${version}"
     else
@@ -937,8 +934,7 @@ herdr_swarm::_prepare_eval_descriptor() {
     return "${HERDR_SWARM_EX_NOINPUT}"
   }
   desc_abs="${desc_dir}/${raw_path##*/}"
-  if ! jq -e 'type == "object" and (.trial_root | type == "string" and length > 0)' \
-     "${desc_abs}" >/dev/null 2>&1
+  if ! jq -e 'type == "object" and (.trial_root | type == "string" and length > 0)' "${desc_abs}" >/dev/null 2>&1
   then
     herdr_swarm::_err "eval descriptor is not a valid trial object: ${desc_abs}"
     return "${HERDR_SWARM_EX_DATAERR}"
@@ -1130,6 +1126,7 @@ herdr_swarm::_spawn_locked() {
   local arg pane_env env_kv briefing_file briefing_mode sender_identity peers peer
   local planned_names=""
   local attempt=0
+  local write_status=0
 
   dir="$(herdr_swarm::swarm_dir "${swarm}")" || return
   file="${dir}/record.json"
@@ -1257,8 +1254,7 @@ herdr_swarm::_spawn_locked() {
       fi
     done <<<"${eval_env_lines}"
   fi
-  if ! out="$(herdr_swarm::_herdr workspace create --cwd "${cwd}" --label "${label}" \
-     "${pane_env_args[@]}" --no-focus)"
+  if ! out="$(herdr_swarm::_herdr workspace create --cwd "${cwd}" --label "${label}" "${pane_env_args[@]}" --no-focus)"
   then
     herdr_swarm::_err "workspace create failed: $(herdr_swarm::_last_error_message)"
     herdr_swarm::_record_update "${file}" '.status = "stopped"' || true
@@ -1278,8 +1274,7 @@ herdr_swarm::_spawn_locked() {
     return "${HERDR_SWARM_EX_DATAERR}"
   fi
   # Persist the workspace before anything else can fail, so cleanup can find it.
-  if ! herdr_swarm::_record_update "${file}" --arg workspace "${workspace_id}" \
-     '.workspace_id = $workspace'
+  if ! herdr_swarm::_record_update "${file}" --arg workspace "${workspace_id}" '.workspace_id = $workspace'
   then
     # The record cannot name the new workspace. Close its one pane now; Herdr
     # removes a workspace with its last pane.
@@ -1308,8 +1303,7 @@ herdr_swarm::_spawn_locked() {
       then
         if [[ "${layout}" == "tabs" ]]
         then
-          if ! out="$(herdr_swarm::_herdr tab create --workspace "${workspace_id}" \
-             --cwd "${cwd}" --label "${name}" "${pane_env_args[@]}" --no-focus)"
+          if ! out="$(herdr_swarm::_herdr tab create --workspace "${workspace_id}" --cwd "${cwd}" --label "${name}" "${pane_env_args[@]}" --no-focus)"
           then
             herdr_swarm::_err "tab create failed for ${name}: $(herdr_swarm::_last_error_message)"
             herdr_swarm::_record_update "${file}" '.status = "partial"' || true
@@ -1321,8 +1315,7 @@ herdr_swarm::_spawn_locked() {
         else
           direction="right"
           if ((total % 2 == 0)); then direction="down"; fi
-          if ! out="$(herdr_swarm::_herdr pane split "${previous_pane}" \
-             --direction "${direction}" --cwd "${cwd}" "${pane_env_args[@]}" --no-focus)"
+          if ! out="$(herdr_swarm::_herdr pane split "${previous_pane}" --direction "${direction}" --cwd "${cwd}" "${pane_env_args[@]}" --no-focus)"
           then
             herdr_swarm::_err "pane split failed for ${name}: $(herdr_swarm::_last_error_message)"
             herdr_swarm::_record_update "${file}" '.status = "partial"' || true
@@ -1395,10 +1388,12 @@ herdr_swarm::_spawn_locked() {
           # fresh, as a regular file, and never through a symlink.
           herdr_swarm::_real_dir "${dir}/briefings" || return
           rm -f -- "${briefing_file}" || return "${HERDR_SWARM_EX_CANTCREAT}"
-          if ! (
-             set -o noclobber
-             herdr_swarm::_briefing_text "${swarm}" "${name}" "${peers}" >"${briefing_file}"
-             )
+          write_status=0
+          (
+            set -o noclobber
+            herdr_swarm::_briefing_text "${swarm}" "${name}" "${peers}" >"${briefing_file}"
+          ) || write_status=$?
+          if ((write_status != 0))
           then
             herdr_swarm::_err "cannot write the briefing file: ${briefing_file}"
             return "${HERDR_SWARM_EX_CANTCREAT}"
@@ -1416,8 +1411,7 @@ herdr_swarm::_spawn_locked() {
       attempt=0
       while :
       do
-        if out="$(herdr_swarm::_herdr agent start "${name}" --kind "${kind}" --pane "${pane_id}" \
-           --timeout "${start_timeout}" ${native[@]+-- "${native[@]}"})"
+        if out="$(herdr_swarm::_herdr agent start "${name}" --kind "${kind}" --pane "${pane_id}" --timeout "${start_timeout}" ${native[@]+-- "${native[@]}"})"
         then
           agent_json="$(jq -c '.result.agent.agent_session // null' <<<"${out}")" || agent_json="null"
           ready=$((ready + 1))
@@ -1944,6 +1938,7 @@ herdr_swarm::send() {
   local kind="${12:-message}"
   local file dir body from to id nonce body_file prompt live state out code event
   local seq_before seq_after answer answer_file
+  local write_status=0
   local -a prompt_args=()
 
   file="$(herdr_swarm::_require_record "${swarm}")" || return
@@ -1971,8 +1966,7 @@ herdr_swarm::send() {
     "$(herdr_swarm::_confined_swarm "${swarm}")")" || return
   # The agent UI echoes a prompt, and may wrap it. Text that joins a status
   # word to a message id could then read as an answer, so it is refused.
-  if herdr_swarm::_has_completion_marker "${body}" ||
-     herdr_swarm::_has_completion_marker "${subject}"
+  if herdr_swarm::_has_completion_marker "${body}" || herdr_swarm::_has_completion_marker "${subject}"
   then
     herdr_swarm::_err "a message must not join DONE, BLOCKED, or CHANGES to a message id with a colon. Name the id without the status word, or use --reply-to."
     return "${HERDR_SWARM_EX_USAGE}"
@@ -2033,10 +2027,12 @@ herdr_swarm::send() {
   fi
 
   herdr_swarm::_real_dir "${dir}/messages" || return
-  if ! (
-     set -o noclobber
-     printf '%s\n' "${body}" >"${body_file}"
-     )
+  write_status=0
+  (
+    set -o noclobber
+    printf '%s\n' "${body}" >"${body_file}"
+  ) || write_status=$?
+  if ((write_status != 0))
   then
     herdr_swarm::_err "cannot write the message file: ${body_file}"
     return "${HERDR_SWARM_EX_CANTCREAT}"
@@ -2054,8 +2050,7 @@ herdr_swarm::send() {
     # The message is stored for the operator. Herdr shows a notification only
     # to an attached client, so "delivered" is claimed only when it was shown.
     event="logged"
-    if out="$(herdr_swarm::_herdr notification show "herdr-swarm ${swarm}: message from ${from}" \
-       --body "${subject:-${id}}" --sound request)"
+    if out="$(herdr_swarm::_herdr notification show "herdr-swarm ${swarm}: message from ${from}" --body "${subject:-${id}}" --sound request)"
     then
       if [[ "$(jq -r '.result.shown // false' <<<"${out}" 2>/dev/null)" == "true" ]]
       then
@@ -2407,6 +2402,7 @@ herdr_swarm::reply() {
   local body_kind="${4:-}"
   local body_value="${5:-}"
   local file dir body original_from original_to from reply_file deliver=0
+  local write_status=0 log_status=0
   file="$(herdr_swarm::_require_record "${swarm}")" || return
   # Before anything is said about a message: a confined caller outside this
   # swarm must not learn whether an id exists in it.
@@ -2460,10 +2456,12 @@ herdr_swarm::reply() {
   herdr_swarm::_real_dir "${dir}/messages" || return
   # Reserve and write the answer atomically inside one noclobber subshell so of
   # two concurrent replies exactly one wins and a symlink is never written through.
-  if ! (
-     set -o noclobber
-     printf '%s\n' "${body}" >"${reply_file}"
-     ) 2>/dev/null
+  write_status=0
+  (
+    set -o noclobber
+    printf '%s\n' "${body}" >"${reply_file}"
+  ) 2>/dev/null || write_status=$?
+  if ((write_status != 0))
   then
     if [[ -e "${reply_file}" || -L "${reply_file}" ]]
     then
@@ -2475,10 +2473,12 @@ herdr_swarm::reply() {
   fi
   # "by" is who ran the command. The operator may answer for an agent, and
   # the log must show that it was not the agent.
-  if ! herdr_swarm::_log_event "${swarm}" --arg id "${id}" --arg from "${original_to}" \
-     --arg to "${original_from}" --arg status "${status_word}" --arg file "${reply_file}" \
-     --arg by "${from}" \
-     '{ts: $ts, event: "reply", id: $id, from: $from, to: $to, by: $by, status: $status, file: $file}'
+  log_status=0
+  herdr_swarm::_log_event "${swarm}" --arg id "${id}" --arg from "${original_to}" \
+    --arg to "${original_from}" --arg status "${status_word}" --arg file "${reply_file}" \
+    --arg by "${from}" \
+    '{ts: $ts, event: "reply", id: $id, from: $from, to: $to, by: $by, status: $status, file: $file}' || log_status=$?
+  if ((log_status != 0))
   then
     # No reply event exists, so release the file: the answer can be sent again.
     rm -f -- "${reply_file}"
@@ -2704,8 +2704,7 @@ herdr_swarm::read() {
   name="$(herdr_swarm::resolve_agent "${file}" "${ident}")" || return
   herdr_swarm::_target_from_record "${file}" || return
   herdr_swarm::verify_agent "${file}" "${name}" >/dev/null || return
-  if ! herdr_swarm::_herdr agent read "$(herdr_swarm::_agent_pane "${file}" "${name}")" \
-     --source "${source}" --lines "${lines}"
+  if ! herdr_swarm::_herdr agent read "$(herdr_swarm::_agent_pane "${file}" "${name}")" --source "${source}" --lines "${lines}"
   then
     herdr_swarm::_err "agent read failed: $(herdr_swarm::_last_error_message)"
     return "${HERDR_SWARM_EX_UNAVAILABLE}"
@@ -3004,8 +3003,7 @@ herdr_swarm::cleanup() {
     herdr_swarm::_err "cannot list panes (${code:-no error code}); nothing was removed"
     return "${HERDR_SWARM_EX_UNAVAILABLE}"
   fi
-  if ! jq -e '(.result.panes | type) == "array" and (.result.panes | length) > 0' \
-     <<<"${out}" >/dev/null 2>&1
+  if ! jq -e '(.result.panes | type) == "array" and (.result.panes | length) > 0' <<<"${out}" >/dev/null 2>&1
   then
     herdr_swarm::_err "Herdr listed no pane for workspace ${workspace}; nothing was removed"
     return "${HERDR_SWARM_EX_DATAERR}"
@@ -3045,8 +3043,7 @@ herdr_swarm::cleanup() {
       '[.agents[] | select(.pane_id == $pane) | .name][0] // $pane' "${file}")" || name="${pane}"
     if out="$(herdr_swarm::_herdr agent get "${pane}")"
     then
-      if ! state="$(jq -r '(.result.agent // .result) | .agent_status // "no-state" | tostring' \
-         <<<"${out}" 2>/dev/null)"
+      if ! state="$(jq -r '(.result.agent // .result) | .agent_status // "no-state" | tostring' <<<"${out}" 2>/dev/null)"
       then
         unreadable="${unreadable:+${unreadable} }${name}"
         code="malformed answer"

@@ -12,8 +12,7 @@ fi
 # Idempotent source: re-sourcing must not redefine readonly state or fail.
 # An inherited environment variable alone is not proof that this shell loaded
 # the public function.
-if [[ "${PROJECT_LIB_LOADED:-}" == "1" ]] &&
-   declare -F project::root >/dev/null 2>&1
+if [[ "${PROJECT_LIB_LOADED:-}" == "1" ]] && declare -F project::root >/dev/null 2>&1
 then
   # shellcheck disable=SC2317  # This file is sourced; re-source reaches return.
   return 0 2>/dev/null || true
@@ -59,9 +58,7 @@ project::root() {
     printf 'project::root: error: start directory is not accessible\n' >&2
     return 64
   fi
-  if ! canonical_start="$(
-     cd -P -- "${start_dir}" 2>/dev/null && pwd -P
-     )"
+  if ! canonical_start="$(cd -P -- "${start_dir}" 2>/dev/null && pwd -P)"
   then
     printf 'project::root: error: start directory is not accessible\n' >&2
     return 64
@@ -69,14 +66,13 @@ project::root() {
 
   if command -v git >/dev/null 2>&1
   then
-    if git_root="$(
-       unset GIT_DIR GIT_WORK_TREE
-       command git -C "${canonical_start}" rev-parse --show-toplevel 2>/dev/null
-       )"
+    git_root="$(
+      unset GIT_DIR GIT_WORK_TREE
+      command git -C "${canonical_start}" rev-parse --show-toplevel 2>/dev/null
+    )" || git_root=""
+    if [[ -n "${git_root}" && -d "${git_root}" ]]
     then
-      if [[ -d "${git_root}" ]] && canonical_git_root="$(
-         cd -P -- "${git_root}" 2>/dev/null && pwd -P
-         )"
+      if canonical_git_root="$(cd -P -- "${git_root}" 2>/dev/null && pwd -P)"
       then
         printf '%s\n' "${canonical_git_root}"
         return 0

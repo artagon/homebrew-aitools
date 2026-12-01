@@ -354,9 +354,7 @@ cmd_verify_formula_git() {
   do
     [[ -z "${stmt}" ]] && continue
     non_empty=$((non_empty + 1))
-    if [[ "${stmt}" =~ ${ROOT_URL_STMT_RE} ]] ||
-       [[ "${stmt}" =~ ${REBUILD_STMT_RE} ]] ||
-       [[ "${stmt}" =~ ${SHA256_STMT_RE} ]]
+    if [[ "${stmt}" =~ ${ROOT_URL_STMT_RE} || "${stmt}" =~ ${REBUILD_STMT_RE} || "${stmt}" =~ ${SHA256_STMT_RE} ]]
     then
       continue
     fi
