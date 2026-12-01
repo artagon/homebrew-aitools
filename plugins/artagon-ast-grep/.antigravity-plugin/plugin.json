@@ -1,0 +1,12 @@
+{
+  "name": "artagon-ast-grep",
+  "displayName": "Artagon ast-grep",
+  "version": "0.1.0",
+  "description": "Structural AST code search, declaration outlines, repository lint rules, and Valhalla Java setup for ast-grep.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT"
+}

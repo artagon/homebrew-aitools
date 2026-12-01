@@ -1,0 +1,22 @@
+{
+  "name": "artagon-fff",
+  "version": "0.1.0",
+  "description": "Frecency-ranked, typo-tolerant file finding and warm grep via the fff-mcp stdio server: search and setup skills.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Artagon FFF",
+    "shortDescription": "Frecency-ranked file finding and warm grep via fff-mcp",
+    "longDescription": "Portable agent skills for fff-mcp covering frecency-ranked, typo-tolerant file search, warm grep and multi_grep workflows, search-lane routing, offline healthchecks, and stdio MCP registration.",
+    "developerName": "Artagon",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "artagon-fff",
+  "version": "0.1.0",
+  "description": "Frecency-ranked, typo-tolerant file finding and warm grep via the fff-mcp stdio server: search and setup skills.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/"
+}

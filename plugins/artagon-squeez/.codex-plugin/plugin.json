@@ -1,0 +1,22 @@
+{
+  "name": "artagon-squeez",
+  "version": "0.1.0",
+  "description": "On-demand CLI output compression, stash retrieval via stdio MCP, and RTK coexistence rules for squeez.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Artagon Squeez",
+    "shortDescription": "On-demand CLI output compression and squeez MCP stash skills",
+    "longDescription": "Portable agent skill for squeez covering on-demand CLI output compression via wrap and filter, custom filters.ini rule authoring, squeez mcp stdio stash retrieval, and coexistence rules with rtk.",
+    "developerName": "Artagon",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive"
+    ]
+  }
+}

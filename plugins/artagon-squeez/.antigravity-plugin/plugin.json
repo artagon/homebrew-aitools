@@ -1,0 +1,12 @@
+{
+  "name": "artagon-squeez",
+  "displayName": "Artagon Squeez",
+  "version": "0.1.0",
+  "description": "On-demand CLI output compression, stash retrieval via stdio MCP, and RTK coexistence rules for squeez.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT"
+}
