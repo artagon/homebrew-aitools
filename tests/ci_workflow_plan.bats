@@ -849,7 +849,27 @@ case_plugins_and_marketplace_pr() {
   assert_output_eq "$out_codex_mp" needs_homebrew_in_lint "true"
   assert_output_eq "$out_codex_mp" run_lint_job "true"
 
-  # 6. artagon-qmd plugin and Formula/qmd.rb also enable run_qmd_bats.
+  # 6. .github/plugin/marketplace.json triggers ast-grep + plugin Bats without brew style.
+  git -C "$repo" checkout -q -b copilot-mp-pr "$base_sha"
+  mkdir -p "$repo/.github/plugin"
+  printf '{"name":"artagon-aitools","plugins":[]}\n' >"$repo/.github/plugin/marketplace.json"
+  git -C "$repo" add .github/plugin/marketplace.json
+  git -C "$repo" commit -q -m "feat: add copilot marketplace"
+  head_sha="$(git -C "$repo" rev-parse HEAD)"
+
+  local out_copilot_mp="$BATS_TEST_TMPDIR/out-copilot-mp.txt"
+  run_plan_in_repo "$shell_bin" "$repo" "$out_copilot_mp" \
+    EVENT_NAME=pull_request BASE_SHA="$base_sha" HEAD_SHA="$head_sha"
+  assert_output_eq "$out_copilot_mp" has_formulae "false"
+  assert_output_eq "$out_copilot_mp" changed_style_files_json "[]"
+  assert_output_eq "$out_copilot_mp" run_brew_style "false"
+  assert_output_eq "$out_copilot_mp" run_ast_grep "true"
+  assert_output_eq "$out_copilot_mp" run_plugin_bats "true"
+  assert_output_eq "$out_copilot_mp" run_qmd_bats "false"
+  assert_output_eq "$out_copilot_mp" needs_homebrew_in_lint "true"
+  assert_output_eq "$out_copilot_mp" run_lint_job "true"
+
+  # 7. artagon-qmd plugin and Formula/qmd.rb also enable run_qmd_bats.
   git -C "$repo" checkout -q -b qmd-plugin-pr "$base_sha"
   mkdir -p "$repo/plugins/artagon-qmd/skills/qmd-setup"
   printf -- '---\nname: qmd-setup\n---\n# QMD Setup\n' >"$repo/plugins/artagon-qmd/skills/qmd-setup/SKILL.md"
@@ -890,7 +910,7 @@ EOF
   assert_output_eq "$out_qmd_formula" run_plugin_bats "true"
   assert_output_eq "$out_qmd_formula" run_qmd_bats "true"
 
-  # 7. rules/* / sgconfig.yml edits also enable run_plugin_bats (rules/bash/*.yml tests plugins/).
+  # 8. rules/* / sgconfig.yml edits also enable run_plugin_bats (rules/bash/*.yml tests plugins/).
   git -C "$repo" checkout -q -b rules-pr "$base_sha"
   mkdir -p "$repo/rules/bash"
   printf 'id: sample-rule\n' >"$repo/rules/bash/sample.yml"

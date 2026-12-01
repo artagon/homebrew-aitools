@@ -532,7 +532,7 @@ main() {
         touched_ast_grep="true"
         touched_tap_docs="true"
         ;;
-      plugins/* | apm.yml | .claude-plugin/* | .agents/plugins/*)
+      plugins/* | apm.yml | .claude-plugin/* | .agents/plugins/* | .github/plugin/*)
         touched_ast_grep="true"
         touched_plugin_bats="true"
         ;;

@@ -509,6 +509,161 @@ EOF
   ! grep -Fq '0000000000000000000000000000000000000000000000000000000000000000' "$rw_out"
 }
 
+case_autobump_plugins_pin_and_lock_skip() {
+  local shell_bin="$1"
+  local fx_lock="$BATS_TEST_TMPDIR/fx-lock-plugins"
+  create_lock_fixture "$fx_lock" staged
+
+  # 1. extract-formula-artifacts.awk skips resource "artagon-plugins" so check-aitools-lock.sh
+  # and autobump.sh sync-lock never fail version_matches_url on 40-hex archive URLs.
+  cat >"$fx_lock/Formula/nats.rb" <<'EOF'
+class Nats < Formula
+  desc "NATS CLI"
+  homepage "https://example.invalid/nats"
+  url "https://example.invalid/nats-0.5.3.tar.gz"
+  sha256 "7777777777777777777777777777777777777777777777777777777777777777"
+  license "Apache-2.0"
+
+  resource "artagon-plugins" do
+    url "https://github.com/artagon/homebrew-aitools/archive/a5991662d1904fae839527a0f184222967280c71.tar.gz"
+    sha256 "295342f5e14cdb13f3d7827f6a819d689622d902fe71213e4370d15d5609b9ca"
+  end
+end
+EOF
+  "$shell_bin" "$AUTOBUMP_SCRIPT" sync-lock "$fx_lock/versions/aitools-lock.json" "$fx_lock/Formula/nats.rb" 0.5.3
+  "$shell_bin" "$LOCK_SCRIPT" --lockfile "$fx_lock/versions/aitools-lock.json" --formula-dir "$fx_lock/Formula" >/dev/null
+
+  # 2. Isolated git tap fixture for refresh_artagon_plugins_pin + sync-plugins + 1x sha256 cache.
+  local repo="$BATS_TEST_TMPDIR/tap-pin-repo"
+  local archives="$BATS_TEST_TMPDIR/mock-archives"
+  local spy_bin="$BATS_TEST_TMPDIR/spy-bin"
+  local curl_log="$BATS_TEST_TMPDIR/curl.log"
+  rm -rf -- "$repo" "$archives" "$spy_bin"
+  mkdir -p \
+    "$repo/Formula" \
+    "$repo/plugins/artagon-squeez/skills/squeez" \
+    "$repo/plugins/artagon-qmd/skills/qmd-setup" \
+    "$archives" \
+    "$spy_bin"
+  : >"$curl_log"
+
+  local real_curl=""
+  real_curl="$(command -v curl)"
+  cat >"$spy_bin/curl" <<EOF
+#!/bin/sh
+printf '%s\n' "\$*" >>"${curl_log}"
+exec "${real_curl}" "\$@"
+EOF
+  chmod 0755 "$spy_bin/curl"
+
+  export GIT_CONFIG_GLOBAL=/dev/null
+  export GIT_CONFIG_NOSYSTEM=1
+  git -C "$repo" init -q -b main
+  git -C "$repo" config user.name "Test Bot"
+  git -C "$repo" config user.email "test-bot@example.invalid"
+
+  printf '# Squeez v1\n' >"$repo/plugins/artagon-squeez/skills/squeez/SKILL.md"
+  printf '# QMD v1\n' >"$repo/plugins/artagon-qmd/skills/qmd-setup/SKILL.md"
+  git -C "$repo" add -A
+  git -C "$repo" commit -q -m "initial plugins"
+  local pin_sha=""
+  pin_sha="$(git -C "$repo" rev-parse HEAD)"
+
+  printf 'squeez-1.51.0-src\n' >"$archives/squeez-1.51.0.tar.gz"
+  cat >"$repo/Formula/squeez.rb" <<EOF
+class Squeez < Formula
+  desc "Squeez"
+  url "file://${archives}/squeez-1.50.0.tar.gz"
+  sha256 "1111111111111111111111111111111111111111111111111111111111111111"
+  license "Apache-2.0"
+  revision 1
+
+  resource "extra-wheel" do
+    url "https://example.invalid/wheel-0.1.0.tar.gz"
+    sha256 "3333333333333333333333333333333333333333333333333333333333333333"
+  end
+
+  resource "artagon-plugins" do
+    url "https://github.com/artagon/homebrew-aitools/archive/${pin_sha}.tar.gz"
+    sha256 "2222222222222222222222222222222222222222222222222222222222222222"
+  end
+end
+EOF
+  cat >"$repo/Formula/qmd.rb" <<EOF
+class Qmd < Formula
+  desc "QMD"
+  url "https://example.invalid/qmd-2.9.0.tar.gz"
+  sha256 "4444444444444444444444444444444444444444444444444444444444444444"
+  license "MIT"
+
+  resource "artagon-plugins" do
+    url "https://github.com/artagon/homebrew-aitools/archive/${pin_sha}.tar.gz"
+    sha256 "2222222222222222222222222222222222222222222222222222222222222222"
+  end
+end
+EOF
+  git -C "$repo" add -A
+  git -C "$repo" commit -q -m "add formulae"
+  git -C "$repo" update-ref refs/remotes/origin/main HEAD
+
+  # 3. rewrite stays offline/mock-safe and leaves resource "artagon-plugins" untouched even if plugin drifts.
+  printf '# Squeez v2\n' >"$repo/plugins/artagon-squeez/skills/squeez/SKILL.md"
+  printf '# QMD v2\n' >"$repo/plugins/artagon-qmd/skills/qmd-setup/SKILL.md"
+  git -C "$repo" add -A
+  git -C "$repo" commit -q -m "update plugins on main"
+  git -C "$repo" update-ref refs/remotes/origin/main HEAD
+  local new_base_sha=""
+  new_base_sha="$(git -C "$repo" rev-parse refs/remotes/origin/main)"
+  printf 'tap-archive-%s\n' "$new_base_sha" >"$archives/${new_base_sha}.tar.gz"
+
+  local expected_tap_hash=""
+  if command -v shasum >/dev/null 2>&1; then
+    expected_tap_hash="$(shasum -a 256 "$archives/${new_base_sha}.tar.gz" | awk '{ print $1 }')"
+  else
+    expected_tap_hash="$(sha256sum "$archives/${new_base_sha}.tar.gz" | awk '{ print $1 }')"
+  fi
+
+  : >"$curl_log"
+  local rw_squeez="$BATS_TEST_TMPDIR/squeez-rewritten.rb"
+  env PATH="$spy_bin:$PATH" AUTOBUMP_REPO="$repo" AUTOBUMP_PLUGINS_FETCH_PREFIX="file://${archives}" \
+    "$shell_bin" "$AUTOBUMP_SCRIPT" rewrite "$repo/Formula/squeez.rb" 1.50.0 1.51.0 >"$rw_squeez"
+  grep -Fq "archive/${pin_sha}.tar.gz" "$rw_squeez"
+  ! grep -Fq "archive/${new_base_sha}.tar.gz" "$rw_squeez"
+
+  # 4. _apply (apply_bump) refreshes artagon-plugins strictly inside its block, drops revision,
+  # and leaves sibling resource "extra-wheel" untouched.
+  : >"$curl_log"
+  env PATH="$spy_bin:$PATH" AUTOBUMP_REPO="$repo" AUTOBUMP_PLUGINS_FETCH_PREFIX="file://${archives}" \
+    "$shell_bin" "$AUTOBUMP_SCRIPT" _apply squeez 1.50.0 1.51.0 main
+  grep -Fq 'squeez-1.51.0.tar.gz' "$repo/Formula/squeez.rb"
+  grep -Fq "https://github.com/artagon/homebrew-aitools/archive/${new_base_sha}.tar.gz" "$repo/Formula/squeez.rb"
+  grep -Fq "    sha256 \"${expected_tap_hash}\"" "$repo/Formula/squeez.rb"
+  grep -Fq 'url "https://example.invalid/wheel-0.1.0.tar.gz"' "$repo/Formula/squeez.rb"
+  grep -Fq 'sha256 "3333333333333333333333333333333333333333333333333333333333333333"' "$repo/Formula/squeez.rb"
+  ! grep -Eq '^  revision ' "$repo/Formula/squeez.rb"
+
+  # 5. sync-plugins across multiple formulae caches sha256_of once per run, bumps revision,
+  # and becomes an idempotent no-op when re-run against an already synced tree.
+  git -C "$repo" checkout -q -- Formula/squeez.rb
+  : >"$curl_log"
+  env PATH="$spy_bin:$PATH" AUTOBUMP_REPO="$repo" AUTOBUMP_PLUGINS_FETCH_PREFIX="file://${archives}" \
+    "$shell_bin" "$AUTOBUMP_SCRIPT" sync-plugins squeez qmd >/dev/null
+  local archive_fetches=""
+  archive_fetches="$(grep -Fc "${new_base_sha}.tar.gz" "$curl_log" || true)"
+  [[ "$archive_fetches" -eq 1 ]]
+  grep -Fq '  revision 2' "$repo/Formula/squeez.rb"
+  grep -Fq '  revision 1' "$repo/Formula/qmd.rb"
+  grep -Fq "archive/${new_base_sha}.tar.gz" "$repo/Formula/squeez.rb"
+  grep -Fq "archive/${new_base_sha}.tar.gz" "$repo/Formula/qmd.rb"
+
+  : >"$curl_log"
+  env PATH="$spy_bin:$PATH" AUTOBUMP_REPO="$repo" AUTOBUMP_PLUGINS_FETCH_PREFIX="file://${archives}" \
+    "$shell_bin" "$AUTOBUMP_SCRIPT" sync-plugins squeez qmd >/dev/null
+  [[ ! -s "$curl_log" ]]
+  grep -Fq '  revision 2' "$repo/Formula/squeez.rb"
+  grep -Fq '  revision 1' "$repo/Formula/qmd.rb"
+}
+
 @test "bash 3.2: check-aitools-lock validates staged/present lockfiles, perturbations, and Cargo.lock statig pin" {
   run case_lock_verification_and_perturbations "$LOCK_BASH32"
   [ "$status" -eq 0 ]
@@ -519,6 +674,11 @@ EOF
   [ "$status" -eq 0 ]
 }
 
+@test "bash 3.2: autobump refreshes artagon-plugins pins once per run, supports sync-plugins, and skips lock drift" {
+  run case_autobump_plugins_pin_and_lock_skip "$LOCK_BASH32"
+  [ "$status" -eq 0 ]
+}
+
 @test "bash 5+: check-aitools-lock validates staged/present lockfiles, perturbations, and Cargo.lock statig pin" {
   run case_lock_verification_and_perturbations "$LOCK_MODERN_BASH"
   [ "$status" -eq 0 ]
@@ -526,6 +686,11 @@ EOF
 
 @test "bash 5+: autobump sync-lock co-bumps br multi-platform and acli guest musl resources" {
   run case_autobump_sync_lock "$LOCK_MODERN_BASH"
+  [ "$status" -eq 0 ]
+}
+
+@test "bash 5+: autobump refreshes artagon-plugins pins once per run, supports sync-plugins, and skips lock drift" {
+  run case_autobump_plugins_pin_and_lock_skip "$LOCK_MODERN_BASH"
   [ "$status" -eq 0 ]
 }
 
