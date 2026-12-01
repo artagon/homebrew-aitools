@@ -1,7 +1,7 @@
 #!/bin/bash
 # Self-contained, fail-open, zero-fork-fast-path PreToolUse guard for artagon-herdr.
 # Zero external forks on 99%+ non-herdr commands; Bash 3.2+ and brew style compliant.
-# Auto-detects Claude/Copilot, Cursor (preToolUse), Codex (turn_id -> deny), and Gemini (BeforeTool/toolCall).
+# Auto-detects Claude, Copilot v1 (toolName/toolArgs), Cursor (preToolUse), Codex (turn_id -> deny), and Gemini/Antigravity (BeforeTool/toolCall).
 # shellcheck disable=SC2016,SC2310,SC2312
 
 set -uo pipefail
@@ -55,6 +55,9 @@ emit_verdict() {
     cursor)
       printf '{"permission":"ask","user_message":"%s","agent_message":"%s"}\n' "${reason}" "${reason}"
       ;;
+    copilot)
+      printf '{"permissionDecision":"ask","permissionDecisionReason":"%s"}\n' "${reason}"
+      ;;
     *)
       printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"%s"}}\n' "${reason}"
       ;;
@@ -66,8 +69,9 @@ then
   trunc_cli="claude"
   case "${payload}" in
     *'"turn_id"'*) trunc_cli="codex" ;;
-    *'"BeforeTool"'* | *'"toolCall"'*) trunc_cli="gemini" ;;
+    *'"BeforeTool"'* | *'"toolCall"'* | *'"hookEventName"'* | *'"conversationId"'* | *'"workspacePaths"'*) trunc_cli="gemini" ;;
     *'"cursor_version"'* | *'"preToolUse"'*) trunc_cli="cursor" ;;
+    *'"toolArgs"'* | *'"toolName"'*) trunc_cli="copilot" ;;
     *) ;;
   esac
   emit_verdict "${trunc_cli}" "artagon-herdr: hook input exceeded 64 KiB before command inspection. Confirm this Herdr command explicitly."
@@ -79,8 +83,8 @@ us=$'\x1f'
 parsed="$(
   jq -r '
     . | if type != "object" then halt_error(1) else . end
-    | (if (.turn_id | type) == "string" and (.turn_id | length) > 0 then "codex" elif (.hook_event_name // "") == "BeforeTool" or (.toolCall | type) == "object" then "gemini" elif (.cursor_version != null) or ((.hook_event_name // "") == "preToolUse") then "cursor" else "claude" end) as $cli
-    | (if (.tool_input | type) == "object" then (.tool_input.command // .tool_input.cmd // "") elif (.toolCall | type) == "object" and (.toolCall.args | type) == "object" then (.toolCall.args.CommandLine // .toolCall.args.command // "") else "" end) as $cmd
+    | (if (.turn_id | type) == "string" and (.turn_id | length) > 0 then "codex" elif (.hook_event_name // "") == "BeforeTool" or (.toolCall | type) == "object" or (.hookEventName != null) or (.conversationId != null) or (.workspacePaths != null) then "gemini" elif (.cursor_version != null) or ((.hook_event_name // "") == "preToolUse") then "cursor" elif (.toolName != null) or (.toolArgs != null) then "copilot" else "claude" end) as $cli
+    | (if (.tool_input | type) == "object" then (.tool_input.command // .tool_input.cmd // "") elif (.toolCall | type) == "object" and (.toolCall.args | type) == "object" then (.toolCall.args.CommandLine // .toolCall.args.command // "") elif (.toolArgs | type) == "object" then (.toolArgs.command // .toolArgs.cmd // "") elif (.toolArgs | type) == "string" then (try (.toolArgs | fromjson | if type == "object" then (.command // .cmd // "") else "" end) catch "") else "" end) as $cmd
     | if ($cmd | type) == "string" then "\($cli)\u001f\($cmd)" else "" end
   ' <<<"${payload}" 2>/dev/null
 )" || exit 0

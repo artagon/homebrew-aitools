@@ -12,6 +12,7 @@ trap '' PIPE
 [[ "${ARTAGON_CK_WARMUP:-}" == "1" ]] || exit 0
 
 root="${PWD:-.}"
+root_explicit=0
 while [[ $# -gt 0 ]]
 do
   case "$1" in
@@ -26,6 +27,7 @@ do
     --root)
       [[ $# -ge 2 ]] || exit 0
       root="$2"
+      root_explicit=1
       shift 2
       ;;
     *)
@@ -33,6 +35,45 @@ do
       ;;
   esac
 done
+
+# Resolve workspace root from hook stdin JSON (`cwd` or `workspacePaths[0]`) when
+# `--root` was not passed explicitly (Antigravity and Copilot CLI run plugin hooks
+# with PWD=<plugin-root> and pass the workspace path on stdin).
+if [[ "${root_explicit}" -eq 0 && ! -t 0 ]]
+then
+  payload=""
+  if [[ "${BASH_VERSINFO[0]}" -ge 4 ]]
+  then
+    LC_ALL=C IFS= read -r -d '' -t 0.1 -n 65536 payload 2>/dev/null || true
+  else
+    LC_ALL=C IFS= read -r -d '' -t 1 -n 65536 payload 2>/dev/null || true
+  fi
+  if [[ -n "${payload}" ]]
+  then
+    case "${payload}" in
+      *'"cwd":"'*)
+        rest="${payload#*'"cwd":"'}"
+        cand="${rest%%\"*}"
+        if [[ "${rest}" != *'"cwd":"'* && -n "${cand}" && "${cand}" != *\\* && -d "${cand}" ]]
+        then
+          root="${cand}"
+        elif command -v jq >/dev/null 2>&1
+        then
+          pcwd="$(jq -r '[.cwd, (.workspacePaths? | arrays | .[0]), .workspaceRoot, .workspace_root, .projectDir] | map(select(type == "string" and length > 0)) | first // ""' <<<"${payload}" 2>/dev/null)" || pcwd=""
+          [[ -n "${pcwd}" && -d "${pcwd}" ]] && root="${pcwd}"
+        fi
+        ;;
+      *'"cwd"'* | *'"workspacePaths"'* | *'"workspaceRoot"'* | *'"workspace_root"'* | *'"projectDir"'*)
+        if command -v jq >/dev/null 2>&1
+        then
+          pcwd="$(jq -r '[.cwd, (.workspacePaths? | arrays | .[0]), .workspaceRoot, .workspace_root, .projectDir] | map(select(type == "string" and length > 0)) | first // ""' <<<"${payload}" 2>/dev/null)" || pcwd=""
+          [[ -n "${pcwd}" && -d "${pcwd}" ]] && root="${pcwd}"
+        fi
+        ;;
+      *) ;;
+    esac
+  fi
+fi
 
 # Fast path 2 (0 forks): index directory must already exist (never initializes an index).
 if [[ -n "${CK_INDEX_DIR:-}" ]]

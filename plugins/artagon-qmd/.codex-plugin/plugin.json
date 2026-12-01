@@ -1,0 +1,22 @@
+{
+  "name": "artagon-qmd",
+  "version": "0.1.0",
+  "description": "Local Markdown knowledge-base hybrid search, Apple Silicon Metal setup, shared HTTP MCP daemon configuration, read-only research/triage agents, and troubleshooting for qmd v2.9.0+.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Artagon qmd",
+    "shortDescription": "Search local Markdown knowledge bases with qmd",
+    "longDescription": "Structured hybrid search (intent/lex/vec/hyde), BM25/FTS5, vector KNN, YAML qmd.metadata AST filters, MCP query/get/multi_get/metadata tools, attested Homebrew and Apple Silicon Metal setup, loopback HTTP MCP LaunchAgents, read-only research and troubleshooting subagents, and symptom-indexed troubleshooting for qmd v2.9.0+.",
+    "developerName": "Artagon",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive"
+    ]
+  }
+}

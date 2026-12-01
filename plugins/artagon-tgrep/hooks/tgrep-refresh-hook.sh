@@ -48,13 +48,13 @@ fi
 if [[ "${event_name}" == "post-tool-use" && -n "${payload}" ]]
 then
   case "${payload}" in
-    *'"Write"'* | *'"Edit"'* | *'"MultiEdit"'* | *'"NotebookEdit"'* | *'"Bash"'* | *'"Shell"'* | *'"apply_patch"'* | *'"run_command"'* | *'"run_shell_command"'* | *'"replace"'* | *'"write_file"'* | *'"edit_file"'* | *'"create_file"'* | *'"delete_file"'* | *'"write_to_file"'* | *'"replace_file_content"'* | *'"multi_replace_file_content"'* | *'"exec_command"'* | *'"execute_command"'* | *'"terminal"'* | *'"WriteFile"'* | *'"StrReplaceFile"'* | *'"write"'* | *'"edit"'* | *'"patch"'* | *'"bash"'* | *'"shell"'* | *\\u*) ;;
+    *'"Write"'* | *'"Edit"'* | *'"MultiEdit"'* | *'"NotebookEdit"'* | *'"Bash"'* | *'"Shell"'* | *'"apply_patch"'* | *'"run_command"'* | *'"run_shell_command"'* | *'"replace"'* | *'"write_file"'* | *'"edit_file"'* | *'"create"'* | *'"create_file"'* | *'"delete_file"'* | *'"write_to_file"'* | *'"replace_file_content"'* | *'"multi_replace_file_content"'* | *'"exec_command"'* | *'"execute_command"'* | *'"terminal"'* | *'"WriteFile"'* | *'"StrReplaceFile"'* | *'"write"'* | *'"edit"'* | *'"patch"'* | *'"bash"'* | *'"shell"'* | *\\u*) ;;
     *) exit 0 ;;
   esac
 fi
 
 # Fast path 2 (0 forks): extract plain unescaped "cwd":"..." in pure shell only when unique;
-# fall back to jq on escapes, alternate keys, or multiple "cwd":" occurrences.
+# fall back to jq on escapes, alternate keys, workspacePaths, or multiple "cwd":" occurrences.
 cwd="${PWD:-.}"
 if [[ -n "${payload}" ]]
 then
@@ -67,14 +67,14 @@ then
         cwd="${cand}"
       elif command -v jq >/dev/null 2>&1
       then
-        pcwd="$(jq -r '.cwd // .workspaceRoot // .workspace_root // .projectDir // ""' <<<"${payload}" 2>/dev/null)" || pcwd=""
+        pcwd="$(jq -r '[.cwd, (.workspacePaths? | arrays | .[0]), .workspaceRoot, .workspace_root, .projectDir] | map(select(type == "string" and length > 0)) | first // ""' <<<"${payload}" 2>/dev/null)" || pcwd=""
         [[ -n "${pcwd}" && -d "${pcwd}" ]] && cwd="${pcwd}"
       fi
       ;;
-    *'"cwd"'* | *'"workspaceRoot"'* | *'"workspace_root"'* | *'"projectDir"'*)
+    *'"cwd"'* | *'"workspacePaths"'* | *'"workspaceRoot"'* | *'"workspace_root"'* | *'"projectDir"'*)
       if command -v jq >/dev/null 2>&1
       then
-        pcwd="$(jq -r '.cwd // .workspaceRoot // .workspace_root // .projectDir // ""' <<<"${payload}" 2>/dev/null)" || pcwd=""
+        pcwd="$(jq -r '[.cwd, (.workspacePaths? | arrays | .[0]), .workspaceRoot, .workspace_root, .projectDir] | map(select(type == "string" and length > 0)) | first // ""' <<<"${payload}" 2>/dev/null)" || pcwd=""
         [[ -n "${pcwd}" && -d "${pcwd}" ]] && cwd="${pcwd}"
       fi
       ;;
@@ -124,12 +124,12 @@ then
   esac
   if [[ -z "${tname}" ]] && command -v jq >/dev/null 2>&1
   then
-    tname="$(jq -r '.tool_name // .toolName // .toolCall.name // ""' <<<"${payload}" 2>/dev/null)" || tname=""
+    tname="$(jq -r '[.tool_name, .toolName, .toolCall.name?] | map(select(type == "string" and length > 0)) | first // ""' <<<"${payload}" 2>/dev/null)" || tname=""
   fi
   if [[ -n "${tname}" ]]
   then
     case "${tname}" in
-      Write | Edit | MultiEdit | NotebookEdit | apply_patch | WriteFile | StrReplaceFile | write_to_file | replace_file_content | multi_replace_file_content | replace | write_file | edit_file | create_file | delete_file | write | edit | patch | Bash | Shell | run_command | run_shell_command | bash | shell | exec_command | execute_command | terminal) ;;
+      Write | Edit | MultiEdit | NotebookEdit | apply_patch | WriteFile | StrReplaceFile | write_to_file | replace_file_content | multi_replace_file_content | replace | write_file | edit_file | create | create_file | delete_file | write | edit | patch | Bash | Shell | run_command | run_shell_command | bash | shell | exec_command | execute_command | terminal) ;;
       *) exit 0 ;;
     esac
   fi
