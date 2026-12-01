@@ -1,0 +1,22 @@
+{
+  "name": "artagon-entire-graph",
+  "version": "0.1.0",
+  "description": "Portable Entire Graph workflows: ranked code search, symbol relations, blast-radius impact, semantic Git diffs, opt-in setup, and session token-savings analytics with pinned v0.6.0 references.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Artagon Entire Graph",
+    "shortDescription": "Code graph search, impact analysis, and semantic Git diffs",
+    "longDescription": "Ranked hybrid and lexical code search, symbol caller/callee and type relations, blast-radius impact analysis, semantic Git diffs, opt-in Entire Graph indexing setup, and session token-savings analytics with pinned v0.6.0 references.",
+    "developerName": "Artagon",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive"
+    ]
+  }
+}

@@ -6,6 +6,7 @@
 # shellcheck disable=SC2310,SC2312
 
 set -uo pipefail
+export LC_ALL=C
 trap '' PIPE
 
 event_name="post-tool-use"
@@ -38,9 +39,14 @@ if [[ ! -t 0 ]]
 then
   if [[ "${BASH_VERSINFO[0]}" -ge 4 ]]
   then
-    IFS= read -r -d '' -t 0.1 -n 65536 payload 2>/dev/null || true
+    IFS= read -r -d '' -t 0.1 -n 65537 payload 2>/dev/null || true
   else
-    IFS= read -r -d '' -t 1 -n 65536 payload 2>/dev/null || true
+    IFS= read -r -d '' -t 1 -n 65537 payload 2>/dev/null || true
+  fi
+  if [[ "${#payload}" -ge 65537 ]]
+  then
+    rest_in="$(head -c 1048576 2>/dev/null || true)"
+    payload="${payload}${rest_in}"
   fi
 fi
 
@@ -48,38 +54,42 @@ fi
 if [[ "${event_name}" == "post-tool-use" && -n "${payload}" ]]
 then
   case "${payload}" in
-    *'"Write"'* | *'"Edit"'* | *'"MultiEdit"'* | *'"NotebookEdit"'* | *'"Bash"'* | *'"Shell"'* | *'"apply_patch"'* | *'"run_command"'* | *'"run_shell_command"'* | *'"replace"'* | *'"write_file"'* | *'"edit_file"'* | *'"create_file"'* | *'"delete_file"'* | *'"write_to_file"'* | *'"replace_file_content"'* | *'"multi_replace_file_content"'* | *'"exec_command"'* | *'"execute_command"'* | *'"terminal"'* | *'"WriteFile"'* | *'"StrReplaceFile"'* | *'"write"'* | *'"edit"'* | *'"patch"'* | *'"bash"'* | *'"shell"'* | *\\u*) ;;
+    *'"Write"'* | *'"Edit"'* | *'"MultiEdit"'* | *'"NotebookEdit"'* | *'"Bash"'* | *'"Shell"'* | *'"apply_patch"'* | *'"run_command"'* | *'"run_shell_command"'* | *'"replace"'* | *'"write_file"'* | *'"edit_file"'* | *'"create"'* | *'"create_file"'* | *'"delete_file"'* | *'"write_to_file"'* | *'"replace_file_content"'* | *'"multi_replace_file_content"'* | *'"exec_command"'* | *'"execute_command"'* | *'"terminal"'* | *'"WriteFile"'* | *'"StrReplaceFile"'* | *'"write"'* | *'"edit"'* | *'"patch"'* | *'"bash"'* | *'"shell"'* | *\\u*) ;;
     *) exit 0 ;;
   esac
 fi
 
-# Fast path 2 (0 forks): extract plain unescaped "cwd":"..." in pure shell only when unique;
-# fall back to jq on escapes, alternate keys, or multiple "cwd":" occurrences.
+# Fast path 2 (0 forks): extract plain unescaped top-level "cwd":"..." in pure shell only when unique;
+# fall back to jq on escapes, nested tool fields, alternate keys, workspacePaths, or duplicate keys.
 cwd="${PWD:-.}"
 if [[ -n "${payload}" ]]
 then
+  resolved_cwd=""
   case "${payload}" in
     *'"cwd":"'*)
+      prefix="${payload%%'"cwd":"'*}"
       rest="${payload#*'"cwd":"'}"
       cand="${rest%%\"*}"
-      if [[ "${rest}" != *'"cwd":"'* && -n "${cand}" && "${cand}" != *\\* && -d "${cand}" ]]
+      if [[ "${rest}" != *'"cwd":"'* && "${cand}" == /* && "${cand}" != *\\* && "${payload}" != *'"workspacePaths"'* && "${prefix}" != *'"tool_input"'* && "${prefix}" != *'"toolCall"'* && "${prefix}" != *'"toolArgs"'* && -d "${cand}" ]]
       then
-        cwd="${cand}"
+        resolved_cwd="${cand}"
       elif command -v jq >/dev/null 2>&1
       then
-        pcwd="$(jq -r '.cwd // .workspaceRoot // .workspace_root // .projectDir // ""' <<<"${payload}" 2>/dev/null)" || pcwd=""
-        [[ -n "${pcwd}" && -d "${pcwd}" ]] && cwd="${pcwd}"
+        pcwd="$(jq -r '[.cwd, (.workspacePaths? | arrays | .[0]), .workspaceRoot, .workspace_root, .projectDir] | map(select(type == "string" and length > 0)) | first // ""' <<<"${payload}" 2>/dev/null)" || pcwd=""
+        [[ -n "${pcwd}" && -d "${pcwd}" ]] && resolved_cwd="${pcwd}"
       fi
       ;;
-    *'"cwd"'* | *'"workspaceRoot"'* | *'"workspace_root"'* | *'"projectDir"'*)
+    *'"cwd"'* | *'"workspacePaths"'* | *'"workspaceRoot"'* | *'"workspace_root"'* | *'"projectDir"'*)
       if command -v jq >/dev/null 2>&1
       then
-        pcwd="$(jq -r '.cwd // .workspaceRoot // .workspace_root // .projectDir // ""' <<<"${payload}" 2>/dev/null)" || pcwd=""
-        [[ -n "${pcwd}" && -d "${pcwd}" ]] && cwd="${pcwd}"
+        pcwd="$(jq -r '[.cwd, (.workspacePaths? | arrays | .[0]), .workspaceRoot, .workspace_root, .projectDir] | map(select(type == "string" and length > 0)) | first // ""' <<<"${payload}" 2>/dev/null)" || pcwd=""
+        [[ -n "${pcwd}" && -d "${pcwd}" ]] && resolved_cwd="${pcwd}"
       fi
       ;;
     *) ;;
   esac
+  [[ -n "${resolved_cwd}" ]] || exit 0
+  cwd="${resolved_cwd}"
 fi
 
 # Fast path 3 (0 forks): pure-shell upward .tgrep walk (never creates a missing index).
@@ -104,14 +114,15 @@ tgrep_dir="${repo_root}/.tgrep"
 # Fast path 4 (0 forks): already indexing -> skip immediately.
 [[ -e "${tgrep_dir}/.indexing" ]] && exit 0
 
-# Exact tool_name verification (pure-shell only when "tool_name":"..." is unique and unescaped).
+# Exact tool_name verification (pure-shell only when top-level "tool_name":"..." is unique and unescaped).
 if [[ "${event_name}" == "post-tool-use" && -n "${payload}" ]]
 then
   tname=""
   case "${payload}" in
     *'"tool_name":"'*)
+      tprefix="${payload%%'"tool_name":"'*}"
       trest="${payload#*'"tool_name":"'}"
-      if [[ "${trest}" != *'"tool_name":"'* ]]
+      if [[ "${trest}" != *'"tool_name":"'* && "${payload}" != *'"toolName"'* && "${payload}" != *'"toolCall"'* && "${tprefix}" != *'"tool_input"'* && "${tprefix}" != *'"toolArgs"'* ]]
       then
         tname="${trest%%\"*}"
         if [[ "${tname}" == *\\* ]]
@@ -124,12 +135,12 @@ then
   esac
   if [[ -z "${tname}" ]] && command -v jq >/dev/null 2>&1
   then
-    tname="$(jq -r '.tool_name // .toolName // .toolCall.name // ""' <<<"${payload}" 2>/dev/null)" || tname=""
+    tname="$(jq -r '[.tool_name, .toolName, .toolCall.name?] | map(select(type == "string" and length > 0)) | first // ""' <<<"${payload}" 2>/dev/null)" || tname=""
   fi
   if [[ -n "${tname}" ]]
   then
     case "${tname}" in
-      Write | Edit | MultiEdit | NotebookEdit | apply_patch | WriteFile | StrReplaceFile | write_to_file | replace_file_content | multi_replace_file_content | replace | write_file | edit_file | create_file | delete_file | write | edit | patch | Bash | Shell | run_command | run_shell_command | bash | shell | exec_command | execute_command | terminal) ;;
+      Write | Edit | MultiEdit | NotebookEdit | apply_patch | WriteFile | StrReplaceFile | write_to_file | replace_file_content | multi_replace_file_content | replace | write_file | edit_file | create | create_file | delete_file | write | edit | patch | Bash | Shell | run_command | run_shell_command | bash | shell | exec_command | execute_command | terminal) ;;
       *) exit 0 ;;
     esac
   fi
@@ -164,10 +175,12 @@ release_tgrep_lock() {
 run_refresh() {
   local debounce="${TGREP_REFRESH_DEBOUNCE_SEC:-5}"
   local lock_dir="${tgrep_dir}/.refresh.lock"
+  local reap_dir="${tgrep_dir}/.refresh.reap"
   local owner_file="${lock_dir}/owner"
   local last_file="${tgrep_dir}/.last_refresh"
   local dirty_file="${tgrep_dir}/.dirty"
   local now="" last="" owner_line="" owner_pid="" worker_pid=""
+  local reap_line="" reap_pid=""
   local dirty_before="" dirty_after="" pass=0
 
   [[ -e "${tgrep_dir}/.indexing" ]] && return 0
@@ -188,15 +201,19 @@ run_refresh() {
     fi
   fi
 
+  # Do not reclaim locks when a crash-left reap guard exists.
+  [[ ! -e "${reap_dir}" && ! -L "${reap_dir}" ]] || return 0
+
   # Resolve true worker PID ($$ in a Bash 3.2 subshell is the exiting foreground hook PID).
+  # Use `exec /bin/bash -c` inside $(...) so PPID is this worker subshell, not an exiting child.
   worker_pid="${BASHPID:-}"
   if [[ -z "${worker_pid}" ]]
   then
-    worker_pid="$(/bin/bash -c 'printf "%s" "${PPID}"' 2>/dev/null || true)"
+    worker_pid="$(exec /bin/bash -c 'printf "%s" "${PPID}"' 2>/dev/null || true)"
   fi
   [[ "${worker_pid}" =~ ^[1-9][0-9]*$ ]] || return 0
 
-  # Acquire per-repo lock; reclaim only when recorded PID is proven dead.
+  # Acquire per-repo lock; reclaim only when recorded PID is proven dead under reap guard.
   [[ ! -L "${lock_dir}" ]] || return 0
   if ! mkdir -- "${lock_dir}" 2>/dev/null
   then
@@ -206,9 +223,30 @@ run_refresh() {
       owner_pid="${owner_line%% *}"
       if [[ "${owner_pid}" =~ ^[1-9][0-9]*$ ]] && ! kill -0 "${owner_pid}" 2>/dev/null
       then
-        rm -f -- "${owner_file}" 2>/dev/null || true
-        rmdir -- "${lock_dir}" 2>/dev/null || true
-        mkdir -- "${lock_dir}" 2>/dev/null || return 0
+        if mkdir -- "${reap_dir}" 2>/dev/null
+        then
+          if [[ -f "${owner_file}" && ! -L "${owner_file}" ]]
+          then
+            IFS= read -r reap_line <"${owner_file}" 2>/dev/null || true
+            reap_pid="${reap_line%% *}"
+          fi
+          if [[ "${reap_pid}" =~ ^[1-9][0-9]*$ ]] && ! kill -0 "${reap_pid}" 2>/dev/null
+          then
+            rm -f -- "${owner_file}" 2>/dev/null || true
+            rmdir -- "${lock_dir}" 2>/dev/null || true
+            if ! mkdir -- "${lock_dir}" 2>/dev/null
+            then
+              rmdir -- "${reap_dir}" 2>/dev/null || true
+              return 0
+            fi
+            rmdir -- "${reap_dir}" 2>/dev/null || true
+          else
+            rmdir -- "${reap_dir}" 2>/dev/null || true
+            return 0
+          fi
+        else
+          return 0
+        fi
       else
         return 0
       fi

@@ -1,4 +1,4 @@
-# Parse every non-license (artifact_role, platform, resource, url, sha256, explicit_version)
+# Parse every non-license, non-artagon-plugins (artifact_role, platform, resource, url, sha256, explicit_version)
 # entry declared in a brew-style Homebrew formula file.
 # Output TSV columns: artifact_role \t platform \t resource \t url \t sha256 \t explicit_version
 BEGIN {
@@ -115,7 +115,7 @@ function flush_error(msg) {
   }
 
   if ($0 ~ /^[ ]*url[[:space:]]/) {
-    if (res_ctx == "license") {
+    if (res_ctx == "license" || res_ctx == "artagon-plugins") {
       next
     }
     if ($0 !~ /^[ ]*url "[^"]+"$/) {

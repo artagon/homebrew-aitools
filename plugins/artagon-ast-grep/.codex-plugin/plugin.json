@@ -1,0 +1,22 @@
+{
+  "name": "artagon-ast-grep",
+  "version": "0.1.0",
+  "description": "Structural AST code search, declaration outlines, repository lint rules, and Valhalla Java setup for ast-grep.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Artagon ast-grep",
+    "shortDescription": "Structural AST search, outlines, lint rules, and Valhalla Java setup",
+    "longDescription": "Portable agent skills for ast-grep covering structural syntax search, inline YAML rules, previewed rewrites, file declaration outlines, repository rule testing, and Valhalla Java setup with a read-only doctor.",
+    "developerName": "Artagon",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive"
+    ]
+  }
+}

@@ -307,8 +307,7 @@ main() {
       fi
       ;;
     push)
-      if [[ "${push_before}" =~ ${CI_SHA40_RE} && "${push_before}" != "${ZERO_SHA}" ]] &&
-         git cat-file -e "${push_before}^{commit}" 2>/dev/null
+      if [[ "${push_before}" =~ ${CI_SHA40_RE} && "${push_before}" != "${ZERO_SHA}" ]] && git cat-file -e "${push_before}^{commit}" 2>/dev/null
       then
         git -c core.quotepath=false diff --name-only --no-renames --diff-filter=ACMR "${push_before}" HEAD >"${raw_acmr}"
         git -c core.quotepath=false diff --name-only --no-renames --diff-filter=D "${push_before}" HEAD >"${raw_deleted}"
@@ -380,8 +379,7 @@ main() {
     while IFS=$'\t' read -r dep_src dep_target dep_kind
     do
       [[ -n "${dep_src}" ]] || continue
-      if [[ "${dep_kind}" != "build" ]] &&
-         (file_has_line "${dep_src}" "${changed_formulae_file}" || file_has_line "${dep_target}" "${changed_formulae_file}")
+      if [[ "${dep_kind}" != "build" ]] && (file_has_line "${dep_src}" "${changed_formulae_file}" || file_has_line "${dep_target}" "${changed_formulae_file}")
       then
         has_intra_tap_runtime_deps="true"
         break
@@ -472,8 +470,7 @@ main() {
   if [[ "${event_name}" = "workflow_dispatch" && "${input_include_macos}" = "true" ]]
   then
     include_macos="true"
-  elif [[ "${event_name}" = "pull_request" ]] &&
-       jq -e --arg lbl "${MACOS_BOTTLE_LABEL}" 'any(.[]; . == $lbl)' <<<"${pr_labels_json}" >/dev/null
+  elif [[ "${event_name}" = "pull_request" ]] && jq -e --arg lbl "${MACOS_BOTTLE_LABEL}" 'any(.[]; . == $lbl)' <<<"${pr_labels_json}" >/dev/null
   then
     include_macos="true"
   fi
@@ -532,7 +529,7 @@ main() {
         touched_ast_grep="true"
         touched_tap_docs="true"
         ;;
-      plugins/* | apm.yml | .claude-plugin/* | .agents/plugins/*)
+      plugins/* | apm.yml | .claude-plugin/* | .agents/plugins/* | .github/plugin/*)
         touched_ast_grep="true"
         touched_plugin_bats="true"
         ;;
@@ -657,8 +654,7 @@ main() {
   then
     run_qmd_bats="true"
   fi
-  if [[ "${is_push}" != "true" && "${touched_installer}" = "true" ]] &&
-     ! file_has_line "ripwire" "${changed_formulae_file}"
+  if [[ "${is_push}" != "true" && "${touched_installer}" = "true" ]] && ! file_has_line "ripwire" "${changed_formulae_file}"
   then
     run_installer_bats_standalone="true"
   fi
@@ -680,28 +676,43 @@ main() {
   fi
 
   local needs_homebrew_in_lint="false"
-  if [[ "${run_brew_style}" = "true" ||
-     "${run_brew_readall}" = "true" ||
-     "${run_brew_audit_tap}" = "true" ||
-     "${run_ast_grep}" = "true" ||
-     "${run_bats_lint}" = "true" ||
-     "${run_provenance_bats}" = "true" ||
-     "${run_cask_bats}" = "true" ||
-     "${run_plugin_bats}" = "true" ||
-     "${run_qmd_bats}" = "true" ||
-     "${run_installer_bats_standalone}" = "true" ]]
-  then
-    needs_homebrew_in_lint="true"
-  fi
+  local flag=""
+  local -a homebrew_lint_flags=(
+    "${run_brew_style}"
+    "${run_brew_readall}"
+    "${run_brew_audit_tap}"
+    "${run_ast_grep}"
+    "${run_bats_lint}"
+    "${run_provenance_bats}"
+    "${run_cask_bats}"
+    "${run_plugin_bats}"
+    "${run_qmd_bats}"
+    "${run_installer_bats_standalone}"
+  )
+  for flag in "${homebrew_lint_flags[@]}"
+  do
+    if [[ "${flag}" = "true" ]]
+    then
+      needs_homebrew_in_lint="true"
+      break
+    fi
+  done
 
   local run_lint_job="false"
-  if [[ "${needs_homebrew_in_lint}" = "true" ||
-     "${run_readme_check}" = "true" ||
-     "${run_tap_docs_check}" = "true" ||
-     "${run_lock_check}" = "true" ]]
-  then
-    run_lint_job="true"
-  fi
+  local -a lint_job_flags=(
+    "${needs_homebrew_in_lint}"
+    "${run_readme_check}"
+    "${run_tap_docs_check}"
+    "${run_lock_check}"
+  )
+  for flag in "${lint_job_flags[@]}"
+  do
+    if [[ "${flag}" = "true" ]]
+    then
+      run_lint_job="true"
+      break
+    fi
+  done
 
   {
     printf 'shards_json=%s\n' "${shards_json}"

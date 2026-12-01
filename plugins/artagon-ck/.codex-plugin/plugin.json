@@ -1,0 +1,22 @@
+{
+  "name": "artagon-ck",
+  "version": "0.1.0",
+  "description": "Local semantic, hybrid, lexical, and regex code search with ck: search discipline, setup, optional session warm-up hook, and troubleshooting.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Artagon ck",
+    "shortDescription": "Search code by meaning with ck, then confirm",
+    "longDescription": "Mode choice (hybrid, semantic, lexical, regex), thresholds and JSONL output, the ck MCP tools, the embedding probe for binaries without embeddings, index and model cache setup with hash records, and a symptom table for stale or broken indexes.",
+    "developerName": "Artagon",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive"
+    ]
+  }
+}

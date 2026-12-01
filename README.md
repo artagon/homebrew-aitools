@@ -448,17 +448,31 @@ Formulae staging reusable `SKILL.md` bundles, native OpenAPM (`pkgshare/apm/<for
 
 ### Repo-Hosted OpenAPM Tool Plugins (`plugins/`)
 
-This tap also ships **11** standalone, zero-coupling OpenAPM plugins under [`plugins/`](plugins) published through [`apm.yml`](apm.yml), [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json), and [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json) for `claude`, `codex`, `copilot`, `cursor`, `gemini`, and `opencode`:
+This tap also ships **11** standalone, zero-coupling 4-harness plugins under [`plugins/`](plugins) published through [`apm.yml`](apm.yml), [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json), [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json), and [`.github/plugin/marketplace.json`](.github/plugin/marketplace.json) for native **Claude Code**, **OpenAI Codex**, **Antigravity (`agy`)**, **GitHub Copilot CLI**, and **OpenAPM** (`claude`, `codex`, `copilot`, `cursor`, `gemini`, `opencode`, and `antigravity`). After `brew tap artagon/aitools` (or `brew update`), every plugin is also available offline at `$(brew --repository artagon/aitools)/plugins/artagon-<name>`:
 
 ```sh
-# Register this repository as an OpenAPM marketplace:
+# Claude Code (native marketplace):
+claude plugin marketplace add artagon/homebrew-aitools
+claude plugin install artagon-ck@artagon-aitools
+
+# OpenAI Codex (native marketplace):
+codex plugin marketplace add artagon/homebrew-aitools
+codex plugin add artagon-ck@artagon-aitools
+
+# GitHub Copilot CLI (native marketplace):
+copilot plugin marketplace add artagon/homebrew-aitools
+copilot plugin install artagon-ck@artagon-aitools
+
+# Antigravity (`agy`, direct GitHub tree or always-current local tap checkout):
+agy plugin install https://github.com/artagon/homebrew-aitools/tree/main/plugins/artagon-ck
+agy plugin install "$(brew --repository artagon/aitools)/plugins/artagon-ck"
+
+# OpenAPM (marketplace + 7-target install, zero-hook single-skill install, or offline tap path):
 apm marketplace add artagon/homebrew-aitools --name aitools
-
-# Install a full per-tool plugin (skills, plus optional agents or hooks where packaged):
-apm install artagon/homebrew-aitools/plugins/artagon-ck --target claude
-
-# Strict zero-hook single-skill install from any plugin:
+apm install artagon/homebrew-aitools/plugins/artagon-ck \
+  --target claude,codex,copilot,cursor,gemini,opencode,antigravity
 apm install artagon/homebrew-aitools/plugins/artagon-ck/skills/ck-search --target codex
+apm install "$(brew --repository artagon/aitools)/plugins/artagon-ck" --target claude
 ```
 
 | Plugin | Paired Tap Formula(e) | Contents | Hooks / Agents |
@@ -475,7 +489,7 @@ apm install artagon/homebrew-aitools/plugins/artagon-ck/skills/ck-search --targe
 | [`artagon-squeez`](plugins/artagon-squeez/README.md) | `artagon/aitools/squeez` | `squeez` skill (on-demand CLI compression, 18 stdio MCP tools, RTK coexistence) | Skills only |
 | [`artagon-tgrep`](plugins/artagon-tgrep/README.md) | `artagon/aitools/tgrep` | 3 skills (`tgrep-{search,setup,troubleshoot}`) | Zero-fork `SessionStart` + `PostToolUse` (`Edit\|Write\|Bash`) refresh hook |
 
-Hook-bearing plugins (`artagon-ck`, `artagon-herdr`, `artagon-tgrep`) use direct-exec, self-contained `#!/bin/bash` (Bash 3.2+) entrypoints with zero-fork fast paths on non-matching calls and detached fd-closed background workers; none mutate live agent configs during `brew install`.
+Each plugin ships native manifests for all 4 harnesses (`.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.antigravity-plugin/plugin.json`, `.github/plugin/plugin.json`) with 1:1 metadata parity and no root `plugin.json`. Hook-bearing plugins (`artagon-ck`, `artagon-herdr`, `artagon-tgrep`) ship both `hooks/hooks.json` (Claude/Copilot/OpenAPM) and Antigravity-native root `hooks.json` pointing to direct-exec, self-contained `#!/bin/bash` (Bash 3.2+) entrypoints with zero-fork fast paths on non-matching calls and detached fd-closed background workers; none mutate live agent configs during `brew install`. For always-current offline plugin assets after `brew update`, point your harness or `apm install` at `$(brew --repository artagon/aitools)/plugins/artagon-<name>`.
 
 ---
 

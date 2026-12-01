@@ -12,6 +12,7 @@
 #        autobump.sh pr [--base BRANCH] [formula...]  open one pull request per bump (CI)
 #        autobump.sh rewrite FILE OLD NEW        print FILE bumped from OLD to NEW
 #        autobump.sh sync-lock LOCKFILE FORMULA NEW  update LOCKFILE entries from FORMULA
+#        autobump.sh sync-plugins [--base BRANCH] [formula...]  refresh artagon-plugins pin + revision
 #
 # Runs on macOS Bash 3.2 and Bash 5. Needs brew, jq, curl, shasum or sha256sum,
 # and, for `pr`, git and gh.
@@ -21,19 +22,28 @@ tap="artagon/aitools"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 script_base="$(basename "${BASH_SOURCE[0]}")"
 script_path="${script_dir}/${script_base}"
-repo="$(cd "${script_dir}/.." && pwd -P)"
+default_repo="$(cd "${script_dir}/.." && pwd -P)"
+repo="${AUTOBUMP_REPO:-${default_repo}}"
 formula_dir="${repo}/Formula"
 lockfile_default="${repo}/versions/aitools-lock.json"
+plugins_fetch_prefix="${AUTOBUMP_PLUGINS_FETCH_PREFIX:-https://github.com/artagon/homebrew-aitools/archive}"
 grammar="tree-sitter-java-valhalla"
+cached_plugins_pin_sha=""
+cached_plugins_tarball_sha256=""
+pin_refreshed=0
+plugins_target_sha=""
 
 # Upstream controls tag names; they become branch names, URLs, and commit messages.
+formula_name_re='^[a-z0-9][a-z0-9@._+-]*$'
 version_re='^[0-9][0-9A-Za-z.+_-]{0,63}$'
 version_line_re='^([[:space:]]*)version "([^"]+)"$'
 url_re='^([[:space:]]*)url "([^"]+)"$'
 sha_re='^([[:space:]]*)sha256 "[0-9a-f]{64}"$'
 revision_re='^  revision ([0-9]+)$'
-license_re='^  license "[^"]*"$'
+license_re='^  license ("[^"]*"|:[a-z_]+|(any|all)_of: .+)$'
 hash_re='^[0-9a-f]{64}$'
+commit_sha_re='^[0-9a-f]{40}$'
+plugins_url_re='^[[:space:]]*url "https://github\.com/artagon/homebrew-aitools/archive/([0-9a-f]{40})\.tar\.gz"$'
 
 die() {
   printf 'autobump: %s\n' "$*" >&2
@@ -47,6 +57,7 @@ usage: autobump.sh check [formula...]
        autobump.sh pr [--base BRANCH] [formula...]
        autobump.sh rewrite FILE OLD NEW
        autobump.sh sync-lock LOCKFILE FORMULA NEW
+       autobump.sh sync-plugins [--base BRANCH] [formula...]
 EOF
   exit 2
 }
@@ -198,17 +209,235 @@ sync_lockfile_for_formula() {
   mv "${lock_path}.autobump" "${lock_path}"
 }
 
+# Print FILE with url and sha256 updated strictly inside `resource "artagon-plugins" do ... end`.
+rewrite_artagon_plugins_resource() {
+  local file="$1" new_pin_sha="$2" new_sha256="$3"
+  local line="" in_block=0 saw_block=0 updated_url=0 updated_sha=0
+  local target_url="https://github.com/artagon/homebrew-aitools/archive/${new_pin_sha}.tar.gz"
+  [[ "${new_pin_sha}" =~ ${commit_sha_re} ]] || die "unexpected commit sha: ${new_pin_sha}"
+  [[ "${new_sha256}" =~ ${hash_re} ]] || die "unexpected sha256: ${new_sha256}"
+  while IFS= read -r line || [[ -n "${line}" ]]
+  do
+    if [[ "${in_block}" -eq 0 ]] && [[ "${line}" = '  resource "artagon-plugins" do' ]]
+    then
+      in_block=1
+      saw_block=1
+      printf '%s\n' "${line}"
+      continue
+    fi
+    if [[ "${in_block}" -eq 1 ]]
+    then
+      if [[ "${line}" = '  end' ]]
+      then
+        if [[ "${updated_url}" -ne 1 ]] || [[ "${updated_sha}" -ne 1 ]]
+        then
+          die "incomplete resource \"artagon-plugins\" stanza in ${file}"
+        fi
+        in_block=0
+        printf '%s\n' "${line}"
+        continue
+      fi
+      if [[ "${line}" =~ ${url_re} ]]
+      then
+        printf '%surl "%s"\n' "${BASH_REMATCH[1]}" "${target_url}"
+        updated_url=1
+        continue
+      fi
+      if [[ "${line}" =~ ${sha_re} ]]
+      then
+        printf '%ssha256 "%s"\n' "${BASH_REMATCH[1]}" "${new_sha256}"
+        updated_sha=1
+        continue
+      fi
+    fi
+    printf '%s\n' "${line}"
+  done <"${file}"
+  if [[ "${saw_block}" -ne 1 ]] || [[ "${in_block}" -ne 0 ]]
+  then
+    die "unterminated or missing resource \"artagon-plugins\" block in ${file}"
+  fi
+}
+
+# Refresh `resource "artagon-plugins"` in FILE to origin/BASE when its referenced
+# `plugins/<p>` tree drifted from the pinned commit. Caches the archive sha256 once per run.
+refresh_artagon_plugins_pin() {
+  local file="$1" base="${2:-main}" require_git="${3:-0}"
+  local line="" in_block=0 pin_sha="" base_sha="" formula_name="" mapped=""
+  local plugin_refs_raw="" ref="" plugin_name="" pin_tree="" base_tree="" needs_refresh=0
+
+  pin_refreshed=0
+  plugins_target_sha=""
+
+  if ! grep -Eq '^  resource "artagon-plugins" do$' "${file}"
+  then
+    return 0
+  fi
+
+  while IFS= read -r line || [[ -n "${line}" ]]
+  do
+    if [[ "${in_block}" -eq 0 ]] && [[ "${line}" = '  resource "artagon-plugins" do' ]]
+    then
+      in_block=1
+      continue
+    fi
+    if [[ "${in_block}" -eq 1 ]]
+    then
+      if [[ "${line}" = '  end' ]]
+      then
+        break
+      fi
+      if [[ "${line}" =~ ${plugins_url_re} ]]
+      then
+        pin_sha="${BASH_REMATCH[1]}"
+      fi
+    fi
+  done <"${file}"
+  [[ "${pin_sha}" =~ ${commit_sha_re} ]] ||
+    die "resource \"artagon-plugins\" must pin a 40-hex archive URL in ${file}"
+
+  if ! git -C "${repo}" rev-parse --is-inside-work-tree >/dev/null 2>&1
+  then
+    if [[ "${require_git}" -eq 1 ]]
+    then
+      die "sync-plugins requires a git work tree at ${repo}"
+    fi
+    return 0
+  fi
+
+  if git -C "${repo}" rev-parse --verify --quiet "refs/remotes/origin/${base}^{commit}" >/dev/null 2>&1
+  then
+    base_sha="$(git -C "${repo}" rev-parse "refs/remotes/origin/${base}^{commit}")"
+  elif git -C "${repo}" rev-parse --verify --quiet "refs/heads/${base}^{commit}" >/dev/null 2>&1
+  then
+    base_sha="$(git -C "${repo}" rev-parse "refs/heads/${base}^{commit}")"
+  else
+    if [[ "${require_git}" -eq 1 ]]
+    then
+      die "cannot resolve base ref '${base}' (checked origin/${base} and ${base}) in ${repo}"
+    fi
+    return 0
+  fi
+  [[ "${base_sha}" =~ ${commit_sha_re} ]] || die "unexpected base commit sha: ${base_sha}"
+
+  formula_name="$(basename "${file}" .rb)"
+  case "${formula_name}" in
+    ast-grep-valhalla) mapped="artagon-ast-grep" ;;
+    fff-mcp) mapped="artagon-fff" ;;
+    minijinja-cli | python-minijinja) mapped="artagon-minijinja" ;;
+    *) mapped="artagon-${formula_name}" ;;
+  esac
+
+  plugin_refs_raw="$(grep -Eo 'plugins/artagon-[a-z0-9-]+' "${file}" 2>/dev/null || true)"
+  if [[ -z "${plugin_refs_raw}" ]]
+  then
+    plugin_refs_raw="plugins/${mapped}"
+  fi
+
+  while IFS= read -r ref
+  do
+    [[ -n "${ref}" ]] || continue
+    plugin_name="${ref#plugins/}"
+    base_tree="$(git -C "${repo}" rev-parse --verify --quiet "${base_sha}:plugins/${plugin_name}" 2>/dev/null || true)"
+    [[ -n "${base_tree}" ]] || continue
+    pin_tree="$(git -C "${repo}" rev-parse --verify --quiet "${pin_sha}:plugins/${plugin_name}" 2>/dev/null || true)"
+    if [[ "${pin_tree}" != "${base_tree}" ]] || ! git -C "${repo}" merge-base --is-ancestor "${pin_sha}" "${base_sha}" 2>/dev/null
+    then
+      needs_refresh=1
+      break
+    fi
+  done <<<"${plugin_refs_raw}"
+
+  if [[ "${needs_refresh}" -eq 0 ]]
+  then
+    return 0
+  fi
+
+  if [[ "${cached_plugins_pin_sha}" != "${base_sha}" ]] || [[ -z "${cached_plugins_tarball_sha256}" ]]
+  then
+    cached_plugins_tarball_sha256="$(sha256_of "${plugins_fetch_prefix}/${base_sha}.tar.gz")"
+    [[ "${cached_plugins_tarball_sha256}" =~ ${hash_re} ]] ||
+      die "could not hash artagon-plugins archive for ${base_sha}"
+    cached_plugins_pin_sha="${base_sha}"
+  fi
+
+  replace_with "${file}" rewrite_artagon_plugins_resource "${file}" "${base_sha}" "${cached_plugins_tarball_sha256}"
+  pin_refreshed=1
+  plugins_target_sha="${base_sha}"
+}
+
+# Refresh `resource "artagon-plugins"` + bump `revision` on demand for [formula...].
+sync_plugins_cmd() {
+  local base="main" f="" name=""
+  local -a targets=()
+  local -a formula_files=()
+  if [[ "${1:-}" = "--base" ]]
+  then
+    [[ "$#" -ge 2 ]] || usage
+    base="$2"
+    shift 2
+  fi
+
+  if [[ "$#" -gt 0 ]]
+  then
+    for name in "$@"
+    do
+      name="${name#"${tap}/"}"
+      name="${name#Formula/}"
+      name="${name%.rb}"
+      [[ "${name}" =~ ${formula_name_re} ]] || die "invalid formula name: ${name}"
+      [[ -f "${formula_dir}/${name}.rb" ]] || die "unknown formula: ${name}"
+      if ! grep -Eq '^  resource "artagon-plugins" do$' "${formula_dir}/${name}.rb"
+      then
+        die "${name} does not declare resource \"artagon-plugins\""
+      fi
+      targets+=("${name}")
+    done
+  else
+    shopt -s nullglob
+    formula_files=("${formula_dir}"/*.rb)
+    shopt -u nullglob
+    for f in ${formula_files[@]+"${formula_files[@]}"}
+    do
+      if grep -Eq '^  resource "artagon-plugins" do$' "${f}"
+      then
+        targets+=("$(basename "${f}" .rb)")
+      fi
+    done
+  fi
+
+  if ! git -C "${repo}" rev-parse --is-inside-work-tree >/dev/null 2>&1
+  then
+    die "sync-plugins requires a git work tree at ${repo}"
+  fi
+  if ! git -C "${repo}" rev-parse --verify --quiet "refs/remotes/origin/${base}^{commit}" >/dev/null 2>&1 && ! git -C "${repo}" rev-parse --verify --quiet "refs/heads/${base}^{commit}" >/dev/null 2>&1
+  then
+    die "cannot resolve base ref '${base}' (checked origin/${base} and ${base}) in ${repo}"
+  fi
+
+  for name in ${targets[@]+"${targets[@]}"}
+  do
+    refresh_artagon_plugins_pin "${formula_dir}/${name}.rb" "${base}" 1
+    if [[ "${pin_refreshed}" -eq 1 ]]
+    then
+      replace_with "${formula_dir}/${name}.rb" bump_revision "${formula_dir}/${name}.rb"
+      printf '%s: artagon-plugins -> %s\n' "${name}" "${plugins_target_sha}"
+    fi
+  done
+}
+
 # Write the bump for NAME into the working tree.
 apply_bump() {
-  local name="$1" old="$2" new="$3" formula
+  local name="$1" old="$2" new="$3" base="${4:-main}" formula
   for formula in $(affected "${name}")
   do
     if [[ "${formula}" = "${name}" ]]
     then
       replace_with "${formula_dir}/${formula}.rb" bump_text "${formula_dir}/${formula}.rb" "${old}" "${new}"
+      refresh_artagon_plugins_pin "${formula_dir}/${formula}.rb" "${base}"
       sync_lockfile_for_formula "${lockfile_default}" "${formula_dir}/${formula}.rb" "${new}"
     else
       replace_with "${formula_dir}/${formula}.rb" bump_revision "${formula_dir}/${formula}.rb"
+      refresh_artagon_plugins_pin "${formula_dir}/${formula}.rb" "${base}"
     fi
   done
 }
@@ -256,7 +485,7 @@ open_pull_request() {
   if [[ -z "${existing}" ]]
   then
     git switch --create "${branch}" "origin/${base}"
-    apply_bump "${name}" "${old}" "${new}"
+    apply_bump "${name}" "${old}" "${new}" "${base}"
     brew style "${paths[@]}"
     if [[ -f "${lockfile_default}" ]]
     then
@@ -319,6 +548,13 @@ main() {
     sync-lock)
       [[ "$#" -eq 3 ]] || usage
       sync_lockfile_for_formula "$1" "$2" "$3"
+      ;;
+    sync-plugins)
+      sync_plugins_cmd "$@"
+      ;;
+    _apply)
+      [[ "$#" -ge 3 && "$#" -le 4 ]] || usage
+      apply_bump "$@"
       ;;
     _pr_one)
       open_pull_request "$@"

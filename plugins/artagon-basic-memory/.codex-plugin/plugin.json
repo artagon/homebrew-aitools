@@ -1,0 +1,22 @@
+{
+  "name": "artagon-basic-memory",
+  "version": "0.1.0",
+  "description": "Local-first Markdown knowledge graph workflows, bm CLI commands, and local-stdio-only MCP setup for basic-memory.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Artagon Basic Memory",
+    "shortDescription": "Local-first Markdown knowledge graph and bm CLI skills",
+    "longDescription": "Portable agent skill for basic-memory covering local-first Markdown knowledge graph authoring with structured Observations and Relations, bm CLI search and inspection, and local-stdio-only MCP workflows.",
+    "developerName": "Artagon",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive"
+    ]
+  }
+}

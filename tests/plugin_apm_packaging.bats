@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 # Offline packaging, security, catalog parity, and functional hook suite for
-# OpenAPM / Claude / Codex tool plugins in `plugins/*/` (`artagon/homebrew-aitools`).
+# 4-harness M2b / OpenAPM plugins in `plugins/*/` (`artagon/homebrew-aitools`).
 #
 # Enforces strict environment isolation (non-git temp directories, unset client
 # home overrides, `APM_E2E_TESTS=1`, `env -u CI`, `--no-policy`) so zero live
@@ -142,11 +142,14 @@ run_apm() {
     "${PLUGIN_APM_BIN}" "$@"
 }
 
-# Verify Pattern 3 `resource "artagon-plugins"` commit pins in Formula/*.rb against HEAD.
+# Verify Pattern 3 `resource "artagon-plugins"` commit pins in Formula/*.rb
+# (Option 3A+3C Hybrid: ancestor-bounded staged-path + PR-formula skills gate).
 verify_pattern3_formula_pins() {
   local repo_root="$1"
-  "${PLUGIN_RUBY_BIN}" - "${repo_root}" <<'RUBY'
+  local explicit_base="${2:-}"
+  "${PLUGIN_RUBY_BIN}" - "${repo_root}" "${explicit_base}" <<'RUBY'
 repo_root = ARGV.fetch(0)
+explicit_base = ARGV[1].to_s.strip
 formula_dir = File.join(repo_root, "Formula")
 exit 0 unless File.directory?(formula_dir)
 
@@ -157,39 +160,133 @@ FORMULA_TO_PLUGIN = {
   "python-minijinja" => "artagon-minijinja"
 }.freeze
 
+QMD_HARNESSES_REL = "plugins/artagon-qmd/skills/qmd-setup/references/install-harnesses.md"
+QMD_INREPLACE_ANCHOR = "installs\n> the upstream `qmd` skill (`pkgshare/skills/qmd`) bundled by"
+
+def git_ok?(repo_root, *args)
+  system("git", "-C", repo_root, *args, out: File::NULL, err: File::NULL)
+end
+
+def git_read(repo_root, *args)
+  IO.popen(["git", "-C", repo_root, *args], err: File::NULL, &:read)
+end
+
+head_sha = git_read(repo_root, "rev-parse", "--verify", "--quiet", "HEAD^{commit}").strip
+if head_sha.empty?
+  warn("#{repo_root}: unable to resolve HEAD commit")
+  exit 1
+end
+
+base_sha = ""
+if !explicit_base.empty?
+  resolved = git_read(repo_root, "rev-parse", "--verify", "--quiet", "#{explicit_base}^{commit}").strip
+  if resolved.empty?
+    warn("#{repo_root}: explicit base ref #{explicit_base} does not exist in git history")
+    exit 1
+  end
+  base_sha = resolved
+elsif ENV["BASE_SHA"].to_s.match?(/\A[0-9a-f]{40}\z/) && git_ok?(repo_root, "cat-file", "-e", "#{ENV['BASE_SHA']}^{commit}")
+  base_sha = ENV["BASE_SHA"]
+else
+  if git_ok?(repo_root, "rev-parse", "--verify", "--quiet", "HEAD^2^{commit}")
+    base_sha = git_read(repo_root, "rev-parse", "--verify", "--quiet", "HEAD^1^{commit}").strip
+  else
+    origin_main = git_read(repo_root, "rev-parse", "--verify", "--quiet", "refs/remotes/origin/main^{commit}").strip
+    base_sha = origin_main if !origin_main.empty? && origin_main != head_sha
+  end
+end
+
 errors = []
 Dir.glob(File.join(formula_dir, "*.rb")).sort.each do |formula_path|
   src = File.read(formula_path)
   next unless src.include?('resource "artagon-plugins"')
 
   formula_name = File.basename(formula_path, ".rb")
-  m = src.match(%r{resource\s+"artagon-plugins"\s+do.*?url\s+"https://github\.com/artagon/homebrew-aitools/archive/([0-9a-f]{40})\.tar\.gz"}m)
+  formula_rel = File.join("Formula", "#{formula_name}.rb")
+
+  m = src.match(
+    %r{^\s*resource\s+"artagon-plugins"\s+do\s*\n(?:(?!^\s*end\b).)*?^\s*url\s+"https://github\.com/artagon/homebrew-aitools/archive/([0-9a-f]{40})\.tar\.gz"}m
+  )
   unless m
     errors << "#{formula_path}: resource \"artagon-plugins\" must pin a 40-hex archive URL on artagon/homebrew-aitools"
     next
   end
   pin_sha = m[1]
 
-  unless system("git", "-C", repo_root, "cat-file", "-e", "#{pin_sha}^{commit}", out: File::NULL, err: File::NULL)
+  unless git_ok?(repo_root, "cat-file", "-e", "#{pin_sha}^{commit}")
     errors << "#{formula_path}: pinned commit #{pin_sha} does not exist in git history"
     next
   end
 
-  mapped = FORMULA_TO_PLUGIN.fetch(formula_name, "artagon-#{formula_name}")
-  plugin_refs = src.scan(%r{plugins/(artagon-[a-z0-9-]+)}).flatten
-  plugin_refs << mapped if File.directory?(File.join(repo_root, "plugins", mapped))
-  plugin_refs = plugin_refs.uniq
+  unless git_ok?(repo_root, "merge-base", "--is-ancestor", pin_sha, "HEAD")
+    errors << "#{formula_path}: pinned commit #{pin_sha} is not an ancestor of HEAD"
+    next
+  end
 
-  plugin_refs.each do |plugin_name|
-    plugin_rel = File.join("plugins", plugin_name)
-    unless File.directory?(File.join(repo_root, plugin_rel))
-      errors << "#{formula_path}: referenced plugin directory #{plugin_rel} does not exist"
-      next
+  formula_modified = false
+  if !base_sha.empty? && base_sha != head_sha
+    diff_base = git_read(repo_root, "merge-base", base_sha, "HEAD").strip
+    diff_base = base_sha if diff_base.empty?
+    diff_out = git_read(repo_root, "-c", "core.quotepath=false", "diff", "--name-only", diff_base, "HEAD", "--", formula_rel).strip
+    formula_modified = !diff_out.empty?
+  end
+
+  if formula_modified && !git_ok?(repo_root, "merge-base", "--is-ancestor", pin_sha, base_sha)
+    errors << "#{formula_path}: pinned commit #{pin_sha} is not an ancestor of base #{base_sha} (unmerged PR-branch SHAs break after publish.yml git am)"
+    next
+  end
+
+  non_comment_src = src.lines.reject { |ln| ln.lstrip.start_with?("#") }.join
+  staged_paths = non_comment_src.scan(/"(plugins\/artagon-[a-z0-9-]+(?:\/[A-Za-z0-9._-]+)*)"/).flatten.uniq
+  mapped = FORMULA_TO_PLUGIN.fetch(formula_name, "artagon-#{formula_name}")
+  if staged_paths.empty?
+    default_plugin = File.join("plugins", mapped)
+    staged_paths << default_plugin
+    default_skills = File.join(default_plugin, "skills")
+    if git_ok?(repo_root, "cat-file", "-e", "#{pin_sha}:#{default_skills}") ||
+       git_ok?(repo_root, "cat-file", "-e", "HEAD:#{default_skills}")
+      staged_paths << default_skills
     end
-    pin_tree = IO.popen(["git", "-C", repo_root, "rev-parse", "#{pin_sha}:#{plugin_rel}"], err: File::NULL, &:read).strip
-    head_tree = IO.popen(["git", "-C", repo_root, "rev-parse", "HEAD:#{plugin_rel}"], err: File::NULL, &:read).strip
-    if pin_tree.empty? || head_tree.empty? || pin_tree != head_tree
-      errors << "#{formula_path}: #{plugin_rel} tree drifted since pinned commit #{pin_sha} (pin=#{pin_tree}, head=#{head_tree})"
+  end
+
+  staged_paths.each do |rel_path|
+    unless git_ok?(repo_root, "cat-file", "-e", "#{pin_sha}:#{rel_path}")
+      errors << "#{formula_path}: staged path #{rel_path} is missing at pinned commit #{pin_sha}"
+    end
+    unless git_ok?(repo_root, "cat-file", "-e", "HEAD:#{rel_path}")
+      errors << "#{formula_path}: staged path #{rel_path} is missing at HEAD"
+    end
+  end
+
+  if non_comment_src.include?("inreplace") && non_comment_src.include?(QMD_HARNESSES_REL)
+    [["pinned commit #{pin_sha}", pin_sha], ["HEAD", "HEAD"]].each do |label, rev|
+      next unless git_ok?(repo_root, "cat-file", "-e", "#{rev}:#{QMD_HARNESSES_REL}")
+
+      blob = git_read(repo_root, "show", "#{rev}:#{QMD_HARNESSES_REL}")
+      unless blob.include?(QMD_INREPLACE_ANCHOR)
+        errors << "#{formula_path}: #{QMD_HARNESSES_REL} is missing expected inreplace anchor at #{label}"
+      end
+    end
+  end
+
+  stage_blocks = non_comment_src.scan(/resource\("artagon-plugins"\)\.stage\s+do(.*?)^\s*end\b/m).flatten.join("\n")
+  skill_subtrees = stage_blocks.scan(/"(plugins\/artagon-[a-z0-9-]+\/skills(?:\/[A-Za-z0-9._-]+)*)"/).flatten.uniq
+  if skill_subtrees.empty?
+    skill_subtrees = staged_paths.select { |p| p.match?(%r{\Aplugins/artagon-[a-z0-9-]+/skills(?:/|\z)}) }.uniq
+  end
+
+  skill_subtrees.each do |skill_path|
+    pin_tree = git_read(repo_root, "rev-parse", "--verify", "--quiet", "#{pin_sha}:#{skill_path}").strip
+    if formula_modified
+      base_tree = git_read(repo_root, "rev-parse", "--verify", "--quiet", "#{base_sha}:#{skill_path}").strip
+      if !base_tree.empty? && pin_tree != base_tree
+        errors << "#{formula_path}: staged skills subtree #{skill_path} at pinned commit #{pin_sha} lags base #{base_sha} (pin=#{pin_tree}, base=#{base_tree})"
+      end
+    else
+      head_tree = git_read(repo_root, "rev-parse", "--verify", "--quiet", "HEAD:#{skill_path}").strip
+      if !pin_tree.empty? && !head_tree.empty? && pin_tree != head_tree
+        $stdout.puts "# info: #{formula_name}: staged #{skill_path} advanced on HEAD ahead of pinned #{pin_sha[0, 8]}"
+      end
     end
   end
 end
@@ -416,6 +513,96 @@ case_herdr_guard_functional() {
     <<<'{"cursor_version":"1.0","hook_event_name":"preToolUse","tool_name":"Shell","tool_input":{"command":"herdr session stop"}}'
   [ "${status}" -eq 0 ]
   jq -e '.permission == "ask"' <<<"${output}" >/dev/null
+
+  # 10. Copilot v1 payload (toolName: "bash", toolArgs as object AND as JSON string)
+  # emits top-level {"permissionDecision":"ask","permissionDecisionReason":"..."}; safe commands stay silent.
+  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-herdr" "PreToolUse" "${work_cwd}" \
+    <<<'{"sessionId":"cop-safe","cwd":"/tmp","toolName":"bash","toolArgs":{"command":"herdr session list"}}'
+  [ "${status}" -eq 0 ]
+  [ -z "${output}" ]
+
+  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-herdr" "PreToolUse" "${work_cwd}" \
+    <<<'{"sessionId":"cop-obj","cwd":"/tmp","toolName":"bash","toolArgs":{"command":"herdr session stop"}}'
+  [ "${status}" -eq 0 ]
+  jq -e '
+    .permissionDecision == "ask"
+    and (.permissionDecisionReason | type == "string" and length > 0)
+    and (has("hookSpecificOutput") | not)
+  ' <<<"${output}" >/dev/null
+
+  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-herdr" "PreToolUse" "${work_cwd}" \
+    <<<'{"sessionId":"cop-str","cwd":"/tmp","toolName":"bash","toolArgs":"{\"command\":\"herdr pane close\"}"}'
+  [ "${status}" -eq 0 ]
+  jq -e '
+    .permissionDecision == "ask"
+    and (.permissionDecisionReason | type == "string" and length > 0)
+    and (has("hookSpecificOutput") | not)
+  ' <<<"${output}" >/dev/null
+
+  # 11. Antigravity (agy) .toolCall.args.CommandLine payload emits {"decision":"ask",...}.
+  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-herdr" "PreToolUse" "${work_cwd}" \
+    <<<'{"hookEventName":"PreToolUse","conversationId":"conv-safe","workspacePaths":["/tmp"],"toolCall":{"name":"run_command","args":{"CommandLine":"herdr session list"}}}'
+  [ "${status}" -eq 0 ]
+  [ -z "${output}" ]
+
+  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-herdr" "PreToolUse" "${work_cwd}" \
+    <<<'{"hookEventName":"PreToolUse","conversationId":"conv-ask","workspacePaths":["/tmp"],"toolCall":{"name":"run_command","args":{"CommandLine":"herdr session stop"}}}'
+  [ "${status}" -eq 0 ]
+  jq -e '.decision == "ask" and (.reason | type == "string" and length > 0)' <<<"${output}" >/dev/null
+
+  # 12. >64 KiB truncation with Antigravity (hookEventName, conversationId, workspacePaths)
+  # and Copilot v1 (toolName, toolArgs) markers emits each harness's native ask envelope.
+  local agy_marker=""
+  for agy_marker in hookEventName conversationId workspacePaths; do
+    local agy_oversized="${TEST_ROOT}/oversized-${agy_marker}.json"
+    "${PLUGIN_RUBY_BIN}" -rjson -e '
+      key = ARGV[1]
+      val = (key == "workspacePaths") ? ["/tmp"] : "PreToolUse"
+      File.write(ARGV[0], JSON.generate({
+        key => val,
+        "padding" => ("A" * 70_000),
+        "tail" => "herdr session stop"
+      }))
+    ' "${agy_oversized}" "${agy_marker}"
+    run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-herdr" "PreToolUse" "${work_cwd}" <"${agy_oversized}"
+    [ "${status}" -eq 0 ]
+    jq -e '.decision == "ask"' <<<"${output}" >/dev/null
+  done
+
+  local copilot_marker=""
+  for copilot_marker in toolName toolArgs; do
+    local cop_oversized="${TEST_ROOT}/oversized-${copilot_marker}.json"
+    "${PLUGIN_RUBY_BIN}" -rjson -e '
+      key = ARGV[1]
+      val = (key == "toolArgs") ? { "command" => "herdr session stop" } : "bash"
+      File.write(ARGV[0], JSON.generate({
+        key => val,
+        "padding" => ("A" * 70_000)
+      }))
+    ' "${cop_oversized}" "${copilot_marker}"
+    run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-herdr" "PreToolUse" "${work_cwd}" <"${cop_oversized}"
+    [ "${status}" -eq 0 ]
+    jq -e '.permissionDecision == "ask" and (has("hookSpecificOutput") | not)' <<<"${output}" >/dev/null
+  done
+
+  # 13. Explicit `--harness antigravity` emits Antigravity `{"decision":"ask"}` even when >64 KiB
+  # `lastUserInput` precedes every harness marker key.
+  local agy_ordered="${TEST_ROOT}/oversized-last-user-input.json"
+  "${PLUGIN_RUBY_BIN}" -rjson -e '
+    File.write(ARGV[0], JSON.generate({
+      "lastUserInput" => ("X" * 70_000),
+      "hookEventName" => "PreToolUse",
+      "toolCall" => { "name" => "run_command", "args" => { "CommandLine" => "herdr session stop" } }
+    }))
+  ' "${agy_ordered}"
+  run env -i \
+    "HOME=${HOME}" \
+    "TMPDIR=${TEST_TMP}" \
+    "PATH=${bin_dir}" \
+    "LC_ALL=C" \
+    "${shell_bin}" "${PLUGIN_REPO_ROOT}/plugins/artagon-herdr/hooks/herdr-guard.sh" --harness antigravity <"${agy_ordered}"
+  [ "${status}" -eq 0 ]
+  jq -e '.decision == "ask" and (has("hookSpecificOutput") | not)' <<<"${output}" >/dev/null
 }
 
 case_tgrep_and_ck_hooks_functional() {
@@ -462,36 +649,116 @@ case_tgrep_and_ck_hooks_functional() {
   [ "${status}" -eq 0 ]
   [ -f "${tgrep_proj}/.tgrep/.dirty" ]
 
-  # 2. ck-warmup-hook.sh: unset exits 0 silently without invoking ck; ARTAGON_CK_WARMUP=1
-  # invokes ck --index in detached worker and cleans up its lock.
-  local ck_proj="${TEST_ROOT}/ck-proj"
+  # Antigravity empty `cwd` + `workspacePaths: ["<ws>"]` and all mutating Antigravity tools
+  # (`edit_file`, `write_file`, `replace_file_content`, `multi_replace_file_content`, `run_command`)
+  # plus Copilot `create` all write `.dirty` even when PWD is `<plugin-root>`.
+  local tgrep_plugin_root="${PLUGIN_REPO_ROOT}/plugins/artagon-tgrep"
+  local agy_tool=""
+  for agy_tool in edit_file write_file replace_file_content multi_replace_file_content run_command; do
+    rm -f "${tgrep_proj}/.tgrep/.dirty"
+    local agy_payload=""
+    agy_payload="$(jq -c -n --arg ws "${tgrep_proj}" --arg tn "${agy_tool}" \
+      '{hookEventName:"PostToolUse",cwd:"",workspacePaths:[$ws],toolCall:{name:$tn,args:{}}}')"
+    run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-tgrep" "PostToolUse" "${tgrep_plugin_root}" <<<"${agy_payload}"
+    [ "${status}" -eq 0 ]
+    [ -f "${tgrep_proj}/.tgrep/.dirty" ]
+  done
+
+  rm -f "${tgrep_proj}/.tgrep/.dirty"
+  local copilot_create_payload=""
+  copilot_create_payload="$(jq -c -n --arg cwd "${tgrep_proj}" \
+    '{sessionId:"cop-tgrep",cwd:$cwd,toolName:"create",toolArgs:{path:"new.md",tool_name:"Read"}}')"
+  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-tgrep" "PostToolUse" "${tgrep_plugin_root}" <<<"${copilot_create_payload}"
+  [ "${status}" -eq 0 ]
+  [ -f "${tgrep_proj}/.tgrep/.dirty" ]
+
+  # Nested `toolCall.args.cwd` does not hijack top-level `workspacePaths[0]`, and >64 KiB
+  # write_file payloads still resolve trailing `cwd` / `workspacePaths`.
+  rm -f "${tgrep_proj}/.tgrep/.dirty"
+  local nested_cwd_payload=""
+  nested_cwd_payload="$(jq -c -n --arg ws "${tgrep_proj}" \
+    '{workspacePaths:[$ws],toolCall:{name:"run_command",args:{cwd:"/tmp"}}}')"
+  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-tgrep" "PostToolUse" "${tgrep_plugin_root}" <<<"${nested_cwd_payload}"
+  [ "${status}" -eq 0 ]
+  [ -f "${tgrep_proj}/.tgrep/.dirty" ]
+
+  rm -f "${tgrep_proj}/.tgrep/.dirty"
+  local big_write_payload="${TEST_ROOT}/tgrep-big-write.json"
+  "${PLUGIN_RUBY_BIN}" -rjson -e '
+    File.write(ARGV[0], JSON.generate({
+      "toolCall" => { "name" => "write_file", "args" => { "content" => ("A" * 70_000) } },
+      "cwd" => ARGV[1]
+    }))
+  ' "${big_write_payload}" "${tgrep_proj}"
+  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-tgrep" "PostToolUse" "${tgrep_plugin_root}" <"${big_write_payload}"
+  [ "${status}" -eq 0 ]
+  [ -f "${tgrep_proj}/.tgrep/.dirty" ]
+
+  waited=0
+  while ((waited < 40)) && [[ -d "${tgrep_proj}/.tgrep/.refresh.lock" ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  [ ! -d "${tgrep_proj}/.tgrep/.refresh.lock" ]
+
+  # 2. ck-warmup-hook.sh: with PWD=<plugin-root>, unset exits 0 silently without invoking ck;
+  # ARTAGON_CK_WARMUP=1 with stdin {"cwd":"<ws>"} AND {"workspacePaths":["<ws>"]} both trigger
+  # ck --index in detached worker and clean up locks cleanly.
+  local ck_plugin_root="${PLUGIN_REPO_ROOT}/plugins/artagon-ck"
+  local ck_proj_cwd="${TEST_ROOT}/ck-proj-cwd"
+  local ck_proj_ws="${TEST_ROOT}/ck-proj-ws"
   export CK_SPY_LOG="${TEST_ROOT}/ck-spy.log"
-  mkdir -p "${ck_proj}/.ck" "${XDG_CACHE_HOME}/ck/models"
+  mkdir -p "${ck_proj_cwd}/.ck" "${ck_proj_ws}/.ck" "${XDG_CACHE_HOME}/ck/models"
   printf 'stub-model\n' >"${XDG_CACHE_HOME}/ck/models/stub.gguf"
   : >"${CK_SPY_LOG}"
 
-  local ck_payload=""
-  ck_payload="$(jq -c -n --arg cwd "${ck_proj}" '{hook_event_name:"SessionStart",cwd:$cwd}')"
+  local ck_cwd_payload=""
+  ck_cwd_payload="$(jq -c -n --arg cwd "${ck_proj_cwd}" '{cwd:$cwd}')"
   unset ARTAGON_CK_WARMUP
-  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-ck" "SessionStart" "${ck_proj}" <<<"${ck_payload}"
+  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-ck" "SessionStart" "${ck_plugin_root}" <<<"${ck_cwd_payload}"
   [ "${status}" -eq 0 ]
   [ -z "${output}" ]
   [ ! -s "${CK_SPY_LOG}" ]
 
   export ARTAGON_CK_WARMUP=1
-  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-ck" "SessionStart" "${ck_proj}" <<<"${ck_payload}"
+  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-ck" "SessionStart" "${ck_plugin_root}" <<<"${ck_cwd_payload}"
   unset ARTAGON_CK_WARMUP
   [ "${status}" -eq 0 ]
   [ -z "${output}" ]
 
+  local canon_ck_cwd=""
+  canon_ck_cwd="$(cd "${ck_proj_cwd}" && pwd -P)"
   waited=0
-  while ((waited < 40)) && ! grep -q '^ck --index ' "${CK_SPY_LOG}"; do
+  while ((waited < 40)) && ! grep -Fq "ck --index ${canon_ck_cwd}" "${CK_SPY_LOG}"; do
     sleep 0.1
     waited=$((waited + 1))
   done
-  grep -q '^ck --index ' "${CK_SPY_LOG}"
+  grep -Fq "ck --index ${canon_ck_cwd}" "${CK_SPY_LOG}"
 
-  # Wait briefly for lock directory cleanup after worker exits.
+  waited=0
+  while ((waited < 30)) && [[ -n "$(find "${XDG_STATE_HOME}/artagon-ck" -name lock -type d 2>/dev/null || true)" ]]; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  [ -z "$(find "${XDG_STATE_HOME}/artagon-ck" -name lock -type d 2>/dev/null || true)" ]
+
+  local ck_ws_payload=""
+  ck_ws_payload="$(jq -c -n --arg ws "${ck_proj_ws}" '{workspacePaths:[$ws]}')"
+  export ARTAGON_CK_WARMUP=1
+  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-ck" "SessionStart" "${ck_plugin_root}" <<<"${ck_ws_payload}"
+  unset ARTAGON_CK_WARMUP
+  [ "${status}" -eq 0 ]
+  [ -z "${output}" ]
+
+  local canon_ck_ws=""
+  canon_ck_ws="$(cd "${ck_proj_ws}" && pwd -P)"
+  waited=0
+  while ((waited < 40)) && ! grep -Fq "ck --index ${canon_ck_ws}" "${CK_SPY_LOG}"; do
+    sleep 0.1
+    waited=$((waited + 1))
+  done
+  grep -Fq "ck --index ${canon_ck_ws}" "${CK_SPY_LOG}"
+
   waited=0
   while ((waited < 30)) && [[ -n "$(find "${XDG_STATE_HOME}/artagon-ck" -name lock -type d 2>/dev/null || true)" ]]; do
     sleep 0.1
@@ -511,7 +778,7 @@ case_tgrep_and_ck_hooks_functional() {
 
   # Zero symlinks anywhere in plugins/ or marketplace catalog directories.
   local symlinks=""
-  symlinks="$(find "${plugins_root}" "${PLUGIN_REPO_ROOT}/.claude-plugin" "${PLUGIN_REPO_ROOT}/.agents/plugins" -type l 2>/dev/null || true)"
+  symlinks="$(find "${plugins_root}" "${PLUGIN_REPO_ROOT}/.claude-plugin" "${PLUGIN_REPO_ROOT}/.agents/plugins" "${PLUGIN_REPO_ROOT}/.github/plugin" -type l 2>/dev/null || true)"
   [ -z "${symlinks}" ]
 
   local pkg=""
@@ -519,18 +786,42 @@ case_tgrep_and_ck_hooks_functional() {
     [[ -n "${pkg}" ]] || continue
     local pdir="${plugins_root}/${pkg}"
     local manifest="${pdir}/.claude-plugin/plugin.json"
+    local codex_manifest="${pdir}/.codex-plugin/plugin.json"
+    local agy_manifest="${pdir}/.antigravity-plugin/plugin.json"
+    local copilot_manifest="${pdir}/.github/plugin/plugin.json"
+    local is_hooked="false"
+    case "${pkg}" in
+    artagon-ck | artagon-herdr | artagon-tgrep)
+      is_hooked="true"
+      ;;
+    *) ;;
+    esac
 
     [ -d "${pdir}" ]
     [ -f "${manifest}" ]
     [ ! -L "${manifest}" ]
+    [ -f "${codex_manifest}" ]
+    [ ! -L "${codex_manifest}" ]
+    [ -f "${agy_manifest}" ]
+    [ ! -L "${agy_manifest}" ]
+    [ -f "${copilot_manifest}" ]
+    [ ! -L "${copilot_manifest}" ]
     [ -f "${pdir}/LICENSE" ]
     [ ! -L "${pdir}/LICENSE" ]
     [ -s "${pdir}/LICENSE" ]
+
+    # Exact 4-manifest inventory: root plugin.json or any stray plugin.json is strictly banned.
+    local found_manifests="" expected_manifests=""
+    found_manifests="$(find "${pdir}" -name 'plugin.json' | LC_ALL=C sort)"
+    expected_manifests="$(printf '%s\n' "${agy_manifest}" "${manifest}" "${codex_manifest}" "${copilot_manifest}" | LC_ALL=C sort)"
+    [ "${found_manifests}" = "${expected_manifests}" ]
 
     jq -e --arg pkg "${pkg}" '
       .name == $pkg
       and (.version | type == "string" and test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))
       and (.description | type == "string" and length > 0)
+      and (.author | type == "object" and (.name | type == "string" and length > 0))
+      and .homepage == "https://github.com/artagon/homebrew-aitools"
       and (.license | type == "string" and length > 0 and . != "Proprietary" and test("^[A-Za-z0-9.+-]+([[:space:]]+(AND|OR|WITH)[[:space:]]+[A-Za-z0-9.+-]+)*$"))
       and .repository == "https://github.com/artagon/homebrew-aitools"
       and (.skills == "./skills/" or .skills == "./skills")
@@ -538,16 +829,45 @@ case_tgrep_and_ck_hooks_functional() {
       and ((has("agents") | not) or (.agents | if type == "string" then endswith(".md") elif type == "array" then all(endswith(".md")) else false end))
     ' "${manifest}" >/dev/null
 
+    # Strict 4-harness M2b schema & 1:1 metadata parity across Claude, Codex, Antigravity, and Copilot.
+    jq -s -e --argjson hooked "${is_hooked}" '
+      length == 4
+      and (.[0] as $claude | .[1] as $codex | .[2] as $agy | .[3] as $copilot |
+        ([ $codex, $agy, $copilot ] | all(
+          .name == $claude.name
+          and .version == $claude.version
+          and .description == $claude.description
+          and .license == $claude.license
+          and .author == $claude.author
+          and .homepage == $claude.homepage
+          and .repository == $claude.repository
+        ))
+        and ($codex.skills == "./skills/" or $codex.skills == "./skills")
+        and ($codex | has("hooks") | not)
+        and ($codex.interface | type == "object"
+          and (.displayName | type == "string" and length > 0)
+          and (.shortDescription | type == "string" and length > 0)
+          and (.longDescription | type == "string" and length > 0)
+          and (.developerName | type == "string" and length > 0)
+          and (.category | type == "string" and length > 0)
+          and (.capabilities | type == "array" and length > 0 and all(type == "string" and length > 0)))
+        and ($agy.displayName | type == "string" and length > 0)
+        and ($agy.displayName == $codex.interface.displayName)
+        and ($agy | (has("skills") or has("hooks") or has("agents")) | not)
+        and ($copilot.skills == "./skills/" or $copilot.skills == "./skills")
+        and (if $hooked then $copilot.hooks == "./hooks/hooks.json" else ($copilot | has("hooks") | not) end)
+      )
+    ' "${manifest}" "${codex_manifest}" "${agy_manifest}" "${copilot_manifest}" >/dev/null
+
     [ -d "${pdir}/skills" ]
     local skill_count=""
     skill_count="$(find "${pdir}/skills" -mindepth 2 -maxdepth 2 -name SKILL.md -type f | wc -l | tr -d '[:space:]')"
     [ "${skill_count}" -ge 1 ]
 
-    # Root-level forbidden files inside each plugin.
+    # Root-level forbidden files inside each plugin (root plugin.json & apm.yml strictly banned).
     local root_forbidden=""
     for root_forbidden in \
       "plugin.json" \
-      "hooks.json" \
       "apm.yml" \
       "apm.yaml" \
       "EXTENSION.md" \
@@ -572,7 +892,6 @@ case_tgrep_and_ck_hooks_functional() {
         -name 'apm.yaml' -o \
         -name 'apm.lock*' -o \
         -name 'apm.exports.json' -o \
-        -name '.codex-plugin' -o \
         -name '.copilot-plugin' -o \
         -name '.kimi-plugin' -o \
         -name 'kimi.plugin.json' -o \
@@ -599,22 +918,45 @@ case_tgrep_and_ck_hooks_functional() {
     case "${pkg}" in
     artagon-ck | artagon-herdr | artagon-tgrep)
       [ -f "${pdir}/hooks/hooks.json" ]
+      [ ! -L "${pdir}/hooks/hooks.json" ]
+      [ -f "${pdir}/hooks.json" ]
+      [ ! -L "${pdir}/hooks.json" ]
       jq -e '
           (.hooks | type == "object" and length > 0)
           and ([.hooks[][].hooks[].command] | all(startswith("\"${CLAUDE_PLUGIN_ROOT}/hooks/")))
         ' "${pdir}/hooks/hooks.json" >/dev/null
+      jq -e '
+          (type == "object" and length > 0)
+          and ([.. | objects | select(has("command")) | .command] | length > 0 and all(startswith("\"./hooks/")))
+        ' "${pdir}/hooks.json" >/dev/null
       ;;
     *)
       [ ! -e "${pdir}/hooks" ]
+      [ ! -e "${pdir}/hooks.json" ]
       ;;
     esac
   done <<<"${expected_list}"
 
-  # Cursor/6-target hook invariants on artagon-herdr and artagon-tgrep.
+  # Cursor/6-target hook invariants on artagon-herdr and artagon-tgrep, plus Antigravity root hooks.json.
   jq -e '[.. | objects | has("if")] | any | not' \
     "${plugins_root}/artagon-herdr/hooks/hooks.json" >/dev/null
   jq -e '.hooks.PostToolUse[0].matcher == "Edit|Write|Bash"' \
     "${plugins_root}/artagon-tgrep/hooks/hooks.json" >/dev/null
+  jq -e '.[keys[0]].SessionStart | type == "array" and length > 0' \
+    "${plugins_root}/artagon-ck/hooks.json" >/dev/null
+  jq -e '.[keys[0]].PreToolUse[0].matcher == "run_command"' \
+    "${plugins_root}/artagon-herdr/hooks.json" >/dev/null
+  jq -e '
+    (.[keys[0]].SessionStart | type == "array" and length > 0)
+    and (.[keys[0]].PostToolUse[0].matcher | split("|") | sort == [
+      "edit_file",
+      "multi_replace_file_content",
+      "replace_file_content",
+      "run_command",
+      "write_file",
+      "write_to_file"
+    ])
+  ' "${plugins_root}/artagon-tgrep/hooks.json" >/dev/null
 
   # Run live `claude plugin validate` when Claude CLI is available (assert 0 errors & 0 warnings).
   if command -v claude >/dev/null 2>&1; then
@@ -625,16 +967,48 @@ case_tgrep_and_ck_hooks_functional() {
       return 1
     fi
   fi
+
+  # Run live `agy plugin validate --json` when Antigravity CLI is available:
+  # assert 0 errors on all 11 plugins, 0 warnings on the 8 non-hooked plugins, and
+  # only the 1 expected `hooks/hooks.json` multi-tool warning on the 3 hooked plugins.
+  if command -v agy >/dev/null 2>&1; then
+    while IFS= read -r pkg; do
+      [[ -n "${pkg}" ]] || continue
+      run env -u CI HOME="${HOME}" XDG_CONFIG_HOME="${XDG_CONFIG_HOME}" \
+        agy plugin validate --json "${plugins_root}/${pkg}"
+      [ "${status}" -eq 0 ]
+      case "${pkg}" in
+      artagon-ck | artagon-herdr | artagon-tgrep)
+        jq -e --arg pkg "${pkg}" '
+            .name == $pkg
+            and .manifest == ".antigravity-plugin/plugin.json"
+            and ([.findings[] | select(.severity == "error")] | length == 0)
+            and ([.findings[] | select(.severity == "warning")] | length == 1 and .[0].file == "hooks/hooks.json")
+          ' <<<"${output}" >/dev/null
+        ;;
+      *)
+        jq -e --arg pkg "${pkg}" '
+            .name == $pkg
+            and .manifest == ".antigravity-plugin/plugin.json"
+            and ([.findings[] | select(.severity == "error")] | length == 0)
+            and ([.findings[] | select(.severity == "warning")] | length == 0)
+          ' <<<"${output}" >/dev/null
+        ;;
+      esac
+    done <<<"${expected_list}"
+  fi
 }
 
-@test "catalog parity holds 1:1 across apm.yml, Claude/Codex marketplaces, and plugin.json manifests" {
+@test "catalog parity holds 1:1 across apm.yml, Claude/Codex/Copilot marketplaces, and plugin.json manifests" {
   local apm_yml="${PLUGIN_REPO_ROOT}/apm.yml"
   local claude_mp="${PLUGIN_REPO_ROOT}/.claude-plugin/marketplace.json"
   local codex_mp="${PLUGIN_REPO_ROOT}/.agents/plugins/marketplace.json"
+  local copilot_mp="${PLUGIN_REPO_ROOT}/.github/plugin/marketplace.json"
 
   [ -f "${apm_yml}" ]
   [ -f "${claude_mp}" ]
   [ -f "${codex_mp}" ]
+  [ -f "${copilot_mp}" ]
 
   local apm_json=""
   apm_json="$("${PLUGIN_RUBY_BIN}" -ryaml -rjson -e 'puts JSON.generate(YAML.safe_load(File.read(ARGV[0])))' "${apm_yml}")"
@@ -644,10 +1018,11 @@ case_tgrep_and_ck_hooks_functional() {
     and .license == "MIT"
     and (has("targets") | not)
     and (has("dependencies") | not)
+    and (.marketplace.outputs | has("claude") and has("codex") and has("copilot"))
     and (.marketplace.packages | type == "array" and length == 11)
   ' <<<"${apm_json}" >/dev/null
 
-  local plugins_canonical="" apm_canonical="" claude_canonical="" codex_canonical="" plugins_no_ver=""
+  local plugins_canonical="" apm_canonical="" claude_canonical="" codex_canonical="" copilot_canonical="" plugins_no_ver=""
   plugins_canonical="$(
     jq -s 'map({name: .name, source: ("./plugins/" + .name), version: .version}) | sort_by(.name)' \
       "${PLUGIN_REPO_ROOT}"/plugins/*/.claude-plugin/plugin.json
@@ -669,12 +1044,21 @@ case_tgrep_and_ck_hooks_functional() {
     jq '.plugins | map({name: .name, source: .source.path}) | sort_by(.name)' \
       "${codex_mp}"
   )"
+  jq -e '
+    .name == "artagon-aitools"
+    and (.plugins | type == "array" and length == 11)
+  ' "${copilot_mp}" >/dev/null
+  copilot_canonical="$(
+    jq '.plugins | map({name: .name, source: .source, version: .version}) | sort_by(.name)' \
+      "${copilot_mp}"
+  )"
   plugins_no_ver="$(
     jq 'map({name: .name, source: .source}) | sort_by(.name)' <<<"${plugins_canonical}"
   )"
 
   [ "${apm_canonical}" = "${plugins_canonical}" ]
   [ "${claude_canonical}" = "${plugins_canonical}" ]
+  [ "${copilot_canonical}" = "${plugins_canonical}" ]
   [ "${codex_canonical}" = "${plugins_no_ver}" ]
 }
 
@@ -873,12 +1257,15 @@ RUBY
   [[ "${output}" == *"bash-no-mapfile-readarray"* ]]
 }
 
-@test "Pattern 3 formula resource pins match plugins/ on HEAD and detect drift" {
+@test "Pattern 3 formula resource pins enforce ancestor-bounded staged-skill hybrid contract" {
   verify_pattern3_formula_pins "${PLUGIN_REPO_ROOT}"
 
-  # Self-test pin-drift verification in an isolated synthetic repository.
+  # Self-test Option 3A+3C Hybrid pin-drift verification in an isolated synthetic repository.
   local repo="${TEST_ROOT}/pin-repo"
-  mkdir -p "${repo}/Formula" "${repo}/plugins/artagon-squeez/skills/squeez"
+  mkdir -p \
+    "${repo}/Formula" \
+    "${repo}/plugins/artagon-squeez/skills/squeez" \
+    "${repo}/plugins/artagon-qmd/skills/qmd-setup/references"
   git -C "${repo}" init -q -b main
   git -C "${repo}" config user.name "Test Bot"
   git -C "${repo}" config user.email "test-bot@example.invalid"
@@ -890,8 +1277,13 @@ RUBY
   base_sha="$(git -C "${repo}" rev-parse HEAD)"
 
   printf '# Squeez skill v1\n' >"${repo}/plugins/artagon-squeez/skills/squeez/SKILL.md"
+  cat >"${repo}/plugins/artagon-qmd/skills/qmd-setup/references/install-harnesses.md" <<'EOF'
+> **Note:** The Homebrew formula helper `qmd-setup --install-skills` installs
+> the upstream `qmd` skill (`pkgshare/skills/qmd`) bundled by
+> `artagon/aitools/qmd`.
+EOF
   git -C "${repo}" add -A
-  git -C "${repo}" commit -q -m "add squeez plugin"
+  git -C "${repo}" commit -q -m "add squeez and qmd plugins"
   local pin_sha=""
   pin_sha="$(git -C "${repo}" rev-parse HEAD)"
 
@@ -906,15 +1298,145 @@ class Squeez < Formula
     url "https://github.com/artagon/homebrew-aitools/archive/${pin_sha}.tar.gz"
     sha256 "2222222222222222222222222222222222222222222222222222222222222222"
   end
+
+  def install
+    resource("artagon-plugins").stage do
+      cp_r "plugins/artagon-squeez/skills/squeez", pkgshare/"apm/squeez/skills/squeez"
+      cp_r "plugins/artagon-squeez", pkgshare/"plugins/artagon-squeez"
+    end
+  end
 end
 EOF
-  git -C "${repo}" add Formula/squeez.rb
-  git -C "${repo}" commit -q -m "pin squeez plugin resource"
+  cat >"${repo}/Formula/qmd.rb" <<EOF
+class Qmd < Formula
+  desc "QMD"
+  url "https://example.invalid/qmd-2.9.0.tar.gz"
+  sha256 "3333333333333333333333333333333333333333333333333333333333333333"
+  license "MIT"
+
+  resource "artagon-plugins" do
+    url "https://github.com/artagon/homebrew-aitools/archive/${pin_sha}.tar.gz"
+    sha256 "2222222222222222222222222222222222222222222222222222222222222222"
+  end
+
+  def install
+    resource("artagon-plugins").stage do
+      cp_r "plugins/artagon-qmd/skills", pkgshare/"apm/qmd/skills"
+    end
+    inreplace pkgshare/"plugins/artagon-qmd/skills/qmd-setup/references/install-harnesses.md",
+              "installs\n> the upstream \`qmd\` skill (\`pkgshare/skills/qmd\`) bundled by",
+              "symlinks"
+  end
+end
+EOF
+  git -C "${repo}" add Formula/squeez.rb Formula/qmd.rb
+  git -C "${repo}" commit -q -m "pin squeez and qmd plugin resources"
+  git -C "${repo}" update-ref refs/remotes/origin/main HEAD
   verify_pattern3_formula_pins "${repo}"
 
-  # Simulate `brew pr-pull` / `git am` SHA rewrite: a strictly non-ancestor sibling branch
-  # with identical plugin tree hash must pass (avoiding false failures after publish.yml).
-  git -C "${repo}" checkout -q -b rewritten-main "${base_sha}"
+  # 1. `plugins/*`-only PR with metadata-only edits passes with 0 noise.
+  git -C "${repo}" checkout -q -b plugins-meta-pr refs/remotes/origin/main
+  mkdir -p "${repo}/plugins/artagon-squeez/.codex-plugin"
+  printf '{"name":"artagon-squeez"}\n' >"${repo}/plugins/artagon-squeez/.codex-plugin/plugin.json"
+  git -C "${repo}" add plugins/artagon-squeez/.codex-plugin/plugin.json
+  git -C "${repo}" commit -q -m "feat(plugins): add codex manifest"
+  run verify_pattern3_formula_pins "${repo}"
+  [ "${status}" -eq 0 ]
+  [ -z "${output}" ]
+
+  # 2. `plugins/*`-only PR modifying `skills/` passes and emits a non-failing `# info:` note.
+  printf '# Squeez skill v2\n' >"${repo}/plugins/artagon-squeez/skills/squeez/SKILL.md"
+  git -C "${repo}" add plugins/artagon-squeez/skills/squeez/SKILL.md
+  git -C "${repo}" commit -q -m "docs(plugins): update squeez SKILL.md"
+  run verify_pattern3_formula_pins "${repo}"
+  [ "${status}" -eq 0 ]
+  [[ "${output}" == *"# info: squeez: staged plugins/artagon-squeez/skills/squeez advanced on HEAD"* ]]
+
+  # 3. `plugins/*`-only PR breaking a staged path or qmd's inreplace anchor fails closed.
+  git -C "${repo}" checkout -q -b plugins-broken-anchor refs/remotes/origin/main
+  printf '# Harnesses without anchor\n' >"${repo}/plugins/artagon-qmd/skills/qmd-setup/references/install-harnesses.md"
+  git -C "${repo}" add plugins/artagon-qmd/skills/qmd-setup/references/install-harnesses.md
+  git -C "${repo}" commit -q -m "break qmd inreplace anchor"
+  run verify_pattern3_formula_pins "${repo}"
+  [ "${status}" -ne 0 ]
+  [[ "${output}" == *"missing expected inreplace anchor"* ]]
+
+  git -C "${repo}" checkout -q -b plugins-missing-staged refs/remotes/origin/main
+  git -C "${repo}" rm -rf -q plugins/artagon-squeez/skills/squeez
+  git -C "${repo}" commit -q -m "delete staged skill dir"
+  run verify_pattern3_formula_pins "${repo}"
+  [ "${status}" -ne 0 ]
+  [[ "${output}" == *"missing at HEAD"* ]]
+
+  # 4. Advance origin/main with the SKILL.md v2 update; unmodified Formula/squeez.rb still passes on main,
+  # and an un-rebased sibling formula branch behind an advanced origin/main (that also modified Formula/squeez.rb)
+  # must NOT falsely mark untouched Formula/squeez.rb as lagging base.
+  local pre_v2_main_sha=""
+  pre_v2_main_sha="$(git -C "${repo}" rev-parse refs/remotes/origin/main)"
+  git -C "${repo}" checkout -q main
+  git -C "${repo}" merge -q --ff-only plugins-meta-pr
+  git -C "${repo}" update-ref refs/remotes/origin/main HEAD
+  local main_v2_sha=""
+  main_v2_sha="$(git -C "${repo}" rev-parse refs/remotes/origin/main)"
+  run verify_pattern3_formula_pins "${repo}"
+  [ "${status}" -eq 0 ]
+
+  # Advance origin/main with a Formula/squeez.rb update while a sibling PR branch off pre_v2_main_sha
+  # touches only an unrelated Formula/other.rb: merge-base diff keeps squeez.rb unmodified on the PR.
+  git -C "${repo}" checkout -q -b sibling-behind-main "${pre_v2_main_sha}"
+  cat >"${repo}/Formula/other.rb" <<'EOF'
+class Other < Formula
+  desc "Other"
+  url "https://example.invalid/other-1.0.0.tar.gz"
+  sha256 "3333333333333333333333333333333333333333333333333333333333333333"
+  license "MIT"
+end
+EOF
+  git -C "${repo}" add Formula/other.rb
+  git -C "${repo}" commit -q -m "other: unrelated formula bump behind main"
+  git -C "${repo}" checkout -q main
+  printf '# unrelated main comment on squeez formula\n' >>"${repo}/Formula/squeez.rb"
+  git -C "${repo}" add Formula/squeez.rb
+  git -C "${repo}" commit -q -m "squeez: main comment ahead of sibling PR"
+  git -C "${repo}" update-ref refs/remotes/origin/main HEAD
+  git -C "${repo}" checkout -q sibling-behind-main
+  run verify_pattern3_formula_pins "${repo}"
+  [ "${status}" -eq 0 ]
+
+  # Reset origin/main back to main_v2_sha for the stale-pin Formula/squeez.rb PR test.
+  git -C "${repo}" checkout -q main
+  git -C "${repo}" reset -q --hard "${main_v2_sha}"
+  git -C "${repo}" update-ref refs/remotes/origin/main "${main_v2_sha}"
+
+  git -C "${repo}" checkout -q -b formula-stale-pin-pr "${main_v2_sha}"
+  printf '# bump formula without refreshing pin\n' >>"${repo}/Formula/squeez.rb"
+  git -C "${repo}" add Formula/squeez.rb
+  git -C "${repo}" commit -q -m "squeez: touch formula with stale pin"
+  run verify_pattern3_formula_pins "${repo}"
+  [ "${status}" -ne 0 ]
+  [[ "${output}" == *"lags base"* ]]
+
+  # 5. PR modifying Formula/squeez.rb that pins an unmerged PR-branch commit fails closed.
+  printf '# Squeez skill v3 on PR\n' >"${repo}/plugins/artagon-squeez/skills/squeez/SKILL.md"
+  git -C "${repo}" add plugins/artagon-squeez/skills/squeez/SKILL.md
+  git -C "${repo}" commit -q -m "unmerged plugin commit on PR"
+  local unmerged_pr_sha=""
+  unmerged_pr_sha="$(git -C "${repo}" rev-parse HEAD)"
+  "${PLUGIN_RUBY_BIN}" -i -pe "gsub('${pin_sha}', '${unmerged_pr_sha}')" "${repo}/Formula/squeez.rb"
+  git -C "${repo}" add Formula/squeez.rb
+  git -C "${repo}" commit -q -m "pin unmerged PR sha"
+  run verify_pattern3_formula_pins "${repo}"
+  [ "${status}" -ne 0 ]
+  [[ "${output}" == *"not an ancestor of base"* ]]
+
+  # 6. Refreshing Formula/squeez.rb's pin to origin/main (`main_v2_sha`) passes cleanly.
+  "${PLUGIN_RUBY_BIN}" -i -pe "gsub('${unmerged_pr_sha}', '${main_v2_sha}')" "${repo}/Formula/squeez.rb"
+  git -C "${repo}" add Formula/squeez.rb
+  git -C "${repo}" commit -q -m "refresh pin to origin/main"
+  verify_pattern3_formula_pins "${repo}"
+
+  # 7. Non-ancestor sibling commit and unreachable 40-hex SHA both fail closed.
+  git -C "${repo}" checkout -q -b non-ancestor-sibling "${base_sha}"
   mkdir -p "${repo}/Formula" "${repo}/plugins/artagon-squeez/skills/squeez"
   printf '# Squeez skill v1\n' >"${repo}/plugins/artagon-squeez/skills/squeez/SKILL.md"
   cat >"${repo}/Formula/squeez.rb" <<EOF
@@ -931,20 +1453,11 @@ class Squeez < Formula
 end
 EOF
   git -C "${repo}" add -A
-  git -C "${repo}" commit -q -m "rewritten commit with identical plugin tree"
-  run git -C "${repo}" merge-base --is-ancestor "${pin_sha}" HEAD
-  [ "${status}" -ne 0 ]
-  verify_pattern3_formula_pins "${repo}"
-
-  # Drift under plugins/artagon-squeez without updating Formula/squeez.rb fails closed.
-  printf '# Squeez skill v2 drifted\n' >"${repo}/plugins/artagon-squeez/skills/squeez/SKILL.md"
-  git -C "${repo}" add plugins/artagon-squeez/skills/squeez/SKILL.md
-  git -C "${repo}" commit -q -m "drift squeez skill"
+  git -C "${repo}" commit -q -m "sibling commit with non-ancestor pin"
   run verify_pattern3_formula_pins "${repo}"
   [ "${status}" -ne 0 ]
-  [[ "${output}" == *"tree drifted since pinned commit"* ]]
+  [[ "${output}" == *"not an ancestor of HEAD"* ]]
 
-  # Unreachable 40-hex SHA fails closed.
   cat >"${repo}/Formula/squeez.rb" <<'EOF'
 class Squeez < Formula
   desc "Squeez"
@@ -999,6 +1512,7 @@ EOF
   )
   diff -u "${PLUGIN_REPO_ROOT}/.claude-plugin/marketplace.json" "${pack_copy}/.claude-plugin/marketplace.json"
   diff -u "${PLUGIN_REPO_ROOT}/.agents/plugins/marketplace.json" "${pack_copy}/.agents/plugins/marketplace.json"
+  diff -u "${PLUGIN_REPO_ROOT}/.github/plugin/marketplace.json" "${pack_copy}/.github/plugin/marketplace.json"
 
   local head_sha=""
   head_sha="$(git -C "${PLUGIN_REPO_ROOT}" rev-parse HEAD)"
@@ -1006,7 +1520,7 @@ EOF
   run_apm marketplace validate aitools
 }
 
-@test "apm installs, audits, and uninstalls all 11 plugins across 6 targets plus global scope" {
+@test "apm installs, audits, and uninstalls all 11 plugins across 7 targets plus global scope" {
   require_apm_or_skip
 
   local pkg=""
@@ -1017,8 +1531,31 @@ EOF
     (
       cd "${proj_dir}" || exit 1
       run_apm install --no-policy "${PLUGIN_REPO_ROOT}/plugins/${pkg}" \
-        --target claude,codex,copilot,cursor,gemini,opencode
+        --target claude,codex,copilot,cursor,gemini,opencode,antigravity
       run_apm audit --ci --no-policy
+
+      # Assert zero hook double-loads when M2b root hooks.json coexists with hooks/hooks.json.
+      case "${pkg}" in
+      artagon-ck)
+        jq -e '(.apm.SessionStart | length) == 1' "${proj_dir}/.agents/hooks.json" >/dev/null
+        jq -e '(.hooks.SessionStart | length) == 1' "${proj_dir}/.codex/hooks.json" >/dev/null
+        jq -e '(.hooks.sessionStart | length) == 1' "${proj_dir}/.cursor/hooks.json" >/dev/null
+        jq -e '(.hooks.SessionStart | length) == 1' "${proj_dir}/.gemini/settings.json" >/dev/null
+        ;;
+      artagon-herdr)
+        jq -e '(.apm.PreToolUse | length) == 1' "${proj_dir}/.agents/hooks.json" >/dev/null
+        jq -e '(.hooks.PreToolUse | length) == 1' "${proj_dir}/.codex/hooks.json" >/dev/null
+        jq -e '(.hooks.preToolUse | length) == 1' "${proj_dir}/.cursor/hooks.json" >/dev/null
+        jq -e '(.hooks.BeforeTool | length) == 1' "${proj_dir}/.gemini/settings.json" >/dev/null
+        ;;
+      artagon-tgrep)
+        jq -e '(.apm.PostToolUse | length) == 1 and (.apm.SessionStart | length) == 1' "${proj_dir}/.agents/hooks.json" >/dev/null
+        jq -e '(.hooks.PostToolUse | length) == 1 and (.hooks.SessionStart | length) == 1' "${proj_dir}/.codex/hooks.json" >/dev/null
+        jq -e '(.hooks.postToolUse | length) == 1 and (.hooks.sessionStart | length) == 1' "${proj_dir}/.cursor/hooks.json" >/dev/null
+        jq -e '(.hooks.AfterTool | length) == 1 and (.hooks.SessionStart | length) == 1' "${proj_dir}/.gemini/settings.json" >/dev/null
+        ;;
+      *) ;;
+      esac
 
       if [[ "${pkg}" == "artagon-qmd" ]]; then
         [ -f "${proj_dir}/.codex/agents/qmd-researcher.toml" ]

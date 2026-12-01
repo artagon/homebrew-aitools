@@ -1,0 +1,23 @@
+{
+  "artagon-tgrep-refresh": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "\"./hooks/tgrep-refresh-hook.sh\" --event session-start --mode async",
+        "timeout": 5
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file|run_command|replace_file_content|multi_replace_file_content|write_to_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"./hooks/tgrep-refresh-hook.sh\" --event post-tool-use --mode async",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

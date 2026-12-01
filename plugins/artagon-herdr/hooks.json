@@ -1,0 +1,16 @@
+{
+  "artagon-herdr-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"./hooks/herdr-guard.sh\" --harness antigravity",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

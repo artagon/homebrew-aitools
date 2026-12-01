@@ -1,0 +1,11 @@
+{
+  "artagon-ck-warmup": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "\"./hooks/ck-warmup-hook.sh\" --event session-start",
+        "timeout": 5
+      }
+    ]
+  }
+}

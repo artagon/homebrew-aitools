@@ -12,6 +12,7 @@ trap '' PIPE
 [[ "${ARTAGON_CK_WARMUP:-}" == "1" ]] || exit 0
 
 root="${PWD:-.}"
+root_explicit=0
 while [[ $# -gt 0 ]]
 do
   case "$1" in
@@ -26,6 +27,7 @@ do
     --root)
       [[ $# -ge 2 ]] || exit 0
       root="$2"
+      root_explicit=1
       shift 2
       ;;
     *)
@@ -33,6 +35,55 @@ do
       ;;
   esac
 done
+
+# Resolve workspace root from hook stdin JSON (`cwd` or `workspacePaths[0]`) when
+# `--root` was not passed explicitly (Antigravity and Copilot CLI run plugin hooks
+# with PWD=<plugin-root> and pass the workspace path on stdin).
+if [[ "${root_explicit}" -eq 0 && ! -t 0 ]]
+then
+  export LC_ALL=C
+  payload=""
+  if [[ "${BASH_VERSINFO[0]}" -ge 4 ]]
+  then
+    IFS= read -r -d '' -t 0.1 -n 65537 payload 2>/dev/null || true
+  else
+    IFS= read -r -d '' -t 1 -n 65537 payload 2>/dev/null || true
+  fi
+  if [[ "${#payload}" -ge 65537 ]]
+  then
+    rest_in="$(head -c 1048576 2>/dev/null || true)"
+    payload="${payload}${rest_in}"
+  fi
+  if [[ -n "${payload}" ]]
+  then
+    resolved_root=""
+    case "${payload}" in
+      *'"cwd":"'*)
+        prefix="${payload%%'"cwd":"'*}"
+        rest="${payload#*'"cwd":"'}"
+        cand="${rest%%\"*}"
+        if [[ "${rest}" != *'"cwd":"'* && "${cand}" == /* && "${cand}" != *\\* && "${payload}" != *'"workspacePaths"'* && "${prefix}" != *'"tool_input"'* && "${prefix}" != *'"toolCall"'* && "${prefix}" != *'"toolArgs"'* && -d "${cand}" ]]
+        then
+          resolved_root="${cand}"
+        elif command -v jq >/dev/null 2>&1
+        then
+          pcwd="$(jq -r '[.cwd, (.workspacePaths? | arrays | .[0]), .workspaceRoot, .workspace_root, .projectDir] | map(select(type == "string" and length > 0)) | first // ""' <<<"${payload}" 2>/dev/null)" || pcwd=""
+          [[ -n "${pcwd}" && -d "${pcwd}" ]] && resolved_root="${pcwd}"
+        fi
+        ;;
+      *'"cwd"'* | *'"workspacePaths"'* | *'"workspaceRoot"'* | *'"workspace_root"'* | *'"projectDir"'*)
+        if command -v jq >/dev/null 2>&1
+        then
+          pcwd="$(jq -r '[.cwd, (.workspacePaths? | arrays | .[0]), .workspaceRoot, .workspace_root, .projectDir] | map(select(type == "string" and length > 0)) | first // ""' <<<"${payload}" 2>/dev/null)" || pcwd=""
+          [[ -n "${pcwd}" && -d "${pcwd}" ]] && resolved_root="${pcwd}"
+        fi
+        ;;
+      *) ;;
+    esac
+    [[ -n "${resolved_root}" ]] || exit 0
+    root="${resolved_root}"
+  fi
+fi
 
 # Fast path 2 (0 forks): index directory must already exist (never initializes an index).
 if [[ -n "${CK_INDEX_DIR:-}" ]]
@@ -134,10 +185,11 @@ command -v ck >/dev/null 2>&1 || exit 0
   [[ ! -e "${reap_dir}" && ! -L "${reap_dir}" ]] || exit 0
 
   # Resolve true worker PID ($$ in a Bash 3.2 subshell is the exiting foreground hook PID).
+  # Use `exec /bin/bash -c` inside $(...) so PPID is this worker subshell, not an exiting child.
   worker_pid="${BASHPID:-}"
   if [[ -z "${worker_pid}" ]]
   then
-    worker_pid="$(/bin/bash -c 'printf "%s" "${PPID}"' 2>/dev/null || true)"
+    worker_pid="$(exec /bin/bash -c 'printf "%s" "${PPID}"' 2>/dev/null || true)"
   fi
   [[ "${worker_pid}" =~ ^[1-9][0-9]*$ ]] || exit 0
 
@@ -154,10 +206,25 @@ command -v ck >/dev/null 2>&1 || exit 0
       then
         if mkdir -- "${reap_dir}" 2>/dev/null
         then
-          rm -f -- "${lock_dir}/pid" "${lock_dir}/owner" "${lock_dir}/ready" 2>/dev/null || true
-          rmdir -- "${lock_dir}" 2>/dev/null || true
-          rmdir -- "${reap_dir}" 2>/dev/null || true
-          mkdir -- "${lock_dir}" 2>/dev/null || exit 0
+          reap_pid=""
+          if [[ -f "${lock_dir}/pid" && ! -L "${lock_dir}/pid" ]]
+          then
+            IFS= read -r reap_pid <"${lock_dir}/pid" 2>/dev/null || true
+          fi
+          if [[ "${reap_pid}" =~ ^[1-9][0-9]*$ ]] && ! kill -0 "${reap_pid}" 2>/dev/null
+          then
+            rm -f -- "${lock_dir}/pid" "${lock_dir}/owner" "${lock_dir}/ready" 2>/dev/null || true
+            rmdir -- "${lock_dir}" 2>/dev/null || true
+            if ! mkdir -- "${lock_dir}" 2>/dev/null
+            then
+              rmdir -- "${reap_dir}" 2>/dev/null || true
+              exit 0
+            fi
+            rmdir -- "${reap_dir}" 2>/dev/null || true
+          else
+            rmdir -- "${reap_dir}" 2>/dev/null || true
+            exit 0
+          fi
         else
           exit 0
         fi

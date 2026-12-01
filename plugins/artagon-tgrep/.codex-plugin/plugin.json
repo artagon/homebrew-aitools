@@ -1,0 +1,22 @@
+{
+  "name": "artagon-tgrep",
+  "version": "0.1.0",
+  "description": "Indexed trigram regex search with tgrep: search scoping, setup, zero-fork index refresh hooks, and troubleshooting.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Artagon tgrep",
+    "shortDescription": "Search large repositories with an indexed tgrep",
+    "longDescription": "When to use tgrep instead of rg, ripwire, ast-grep, or Serena; indexed subtree and type scoping; index setup and zero-fork refresh hooks across agent CLIs; doctor checks; and recovery from stale indexes, slow full scans, and stuck refresh locks.",
+    "developerName": "Artagon",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive"
+    ]
+  }
+}
