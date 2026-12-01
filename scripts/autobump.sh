@@ -40,7 +40,7 @@ version_line_re='^([[:space:]]*)version "([^"]+)"$'
 url_re='^([[:space:]]*)url "([^"]+)"$'
 sha_re='^([[:space:]]*)sha256 "[0-9a-f]{64}"$'
 revision_re='^  revision ([0-9]+)$'
-license_re='^  license ("[^"]*"|:[a-z_]+)$'
+license_re='^  license ("[^"]*"|:[a-z_]+|(any|all)_of: .+)$'
 hash_re='^[0-9a-f]{64}$'
 commit_sha_re='^[0-9a-f]{40}$'
 plugins_url_re='^[[:space:]]*url "https://github\.com/artagon/homebrew-aitools/archive/([0-9a-f]{40})\.tar\.gz"$'
@@ -261,7 +261,7 @@ rewrite_artagon_plugins_resource() {
 # Refresh `resource "artagon-plugins"` in FILE to origin/BASE when its referenced
 # `plugins/<p>` tree drifted from the pinned commit. Caches the archive sha256 once per run.
 refresh_artagon_plugins_pin() {
-  local file="$1" base="${2:-main}"
+  local file="$1" base="${2:-main}" require_git="${3:-0}"
   local line="" in_block=0 pin_sha="" base_sha="" formula_name="" mapped=""
   local plugin_refs_raw="" ref="" plugin_name="" pin_tree="" base_tree="" needs_refresh=0
 
@@ -297,6 +297,10 @@ refresh_artagon_plugins_pin() {
 
   if ! git -C "${repo}" rev-parse --is-inside-work-tree >/dev/null 2>&1
   then
+    if [[ "${require_git}" -eq 1 ]]
+    then
+      die "sync-plugins requires a git work tree at ${repo}"
+    fi
     return 0
   fi
 
@@ -307,6 +311,10 @@ refresh_artagon_plugins_pin() {
   then
     base_sha="$(git -C "${repo}" rev-parse "refs/heads/${base}^{commit}")"
   else
+    if [[ "${require_git}" -eq 1 ]]
+    then
+      die "cannot resolve base ref '${base}' (checked origin/${base} and ${base}) in ${repo}"
+    fi
     return 0
   fi
   [[ "${base_sha}" =~ ${commit_sha_re} ]] || die "unexpected base commit sha: ${base_sha}"
@@ -398,9 +406,19 @@ sync_plugins_cmd() {
     done
   fi
 
+  if ! git -C "${repo}" rev-parse --is-inside-work-tree >/dev/null 2>&1
+  then
+    die "sync-plugins requires a git work tree at ${repo}"
+  fi
+  if ! git -C "${repo}" rev-parse --verify --quiet "refs/remotes/origin/${base}^{commit}" >/dev/null 2>&1 &&
+     ! git -C "${repo}" rev-parse --verify --quiet "refs/heads/${base}^{commit}" >/dev/null 2>&1
+  then
+    die "cannot resolve base ref '${base}' (checked origin/${base} and ${base}) in ${repo}"
+  fi
+
   for name in ${targets[@]+"${targets[@]}"}
   do
-    refresh_artagon_plugins_pin "${formula_dir}/${name}.rb" "${base}"
+    refresh_artagon_plugins_pin "${formula_dir}/${name}.rb" "${base}" 1
     if [[ "${pin_refreshed}" -eq 1 ]]
     then
       replace_with "${formula_dir}/${name}.rb" bump_revision "${formula_dir}/${name}.rb"

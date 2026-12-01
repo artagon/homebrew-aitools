@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"./hooks/herdr-guard.sh\"",
+            "command": "\"./hooks/herdr-guard.sh\" --harness antigravity",
             "timeout": 5
           }
         ]

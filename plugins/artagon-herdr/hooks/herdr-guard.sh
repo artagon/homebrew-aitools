@@ -8,6 +8,25 @@ set -uo pipefail
 export LC_ALL=C
 trap '' PIPE
 
+explicit_harness=""
+while [[ $# -gt 0 ]]
+do
+  case "$1" in
+    --harness)
+      [[ $# -ge 2 ]] || exit 0
+      case "$2" in
+        claude | codex | cursor | copilot | gemini) explicit_harness="$2" ;;
+        antigravity) explicit_harness="gemini" ;;
+        *) ;;
+      esac
+      shift 2
+      ;;
+    *)
+      shift
+      ;;
+  esac
+done
+
 [[ -t 0 ]] && exit 0
 
 payload=""
@@ -66,14 +85,18 @@ emit_verdict() {
 
 if [[ "${truncated}" -eq 1 ]]
 then
-  trunc_cli="claude"
-  case "${payload}" in
-    *'"turn_id"'*) trunc_cli="codex" ;;
-    *'"BeforeTool"'* | *'"toolCall"'* | *'"hookEventName"'* | *'"conversationId"'* | *'"workspacePaths"'*) trunc_cli="gemini" ;;
-    *'"cursor_version"'* | *'"preToolUse"'*) trunc_cli="cursor" ;;
-    *'"toolArgs"'* | *'"toolName"'*) trunc_cli="copilot" ;;
-    *) ;;
-  esac
+  trunc_cli="${explicit_harness}"
+  if [[ -z "${trunc_cli}" ]]
+  then
+    trunc_cli="claude"
+    case "${payload}" in
+      *'"turn_id"'*) trunc_cli="codex" ;;
+      *'"BeforeTool"'* | *'"toolCall"'* | *'"hookEventName"'* | *'"conversationId"'* | *'"workspacePaths"'*) trunc_cli="gemini" ;;
+      *'"cursor_version"'* | *'"preToolUse"'*) trunc_cli="cursor" ;;
+      *'"toolArgs"'* | *'"toolName"'*) trunc_cli="copilot" ;;
+      *) ;;
+    esac
+  fi
   emit_verdict "${trunc_cli}" "artagon-herdr: hook input exceeded 64 KiB before command inspection. Confirm this Herdr command explicitly."
   exit 0
 fi
@@ -91,6 +114,7 @@ parsed="$(
 [[ -n "${parsed}" ]] || exit 0
 
 cli="${parsed%%"${us}"*}"
+[[ -n "${explicit_harness}" ]] && cli="${explicit_harness}"
 cmd_text="${parsed#*"${us}"}"
 [[ -n "${cmd_text}" ]] || exit 0
 

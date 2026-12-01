@@ -188,11 +188,11 @@ if !explicit_base.empty?
 elsif ENV["BASE_SHA"].to_s.match?(/\A[0-9a-f]{40}\z/) && git_ok?(repo_root, "cat-file", "-e", "#{ENV['BASE_SHA']}^{commit}")
   base_sha = ENV["BASE_SHA"]
 else
-  origin_main = git_read(repo_root, "rev-parse", "--verify", "--quiet", "refs/remotes/origin/main^{commit}").strip
-  if !origin_main.empty? && origin_main != head_sha
-    base_sha = origin_main
-  elsif git_ok?(repo_root, "rev-parse", "--verify", "--quiet", "HEAD^2^{commit}")
+  if git_ok?(repo_root, "rev-parse", "--verify", "--quiet", "HEAD^2^{commit}")
     base_sha = git_read(repo_root, "rev-parse", "--verify", "--quiet", "HEAD^1^{commit}").strip
+  else
+    origin_main = git_read(repo_root, "rev-parse", "--verify", "--quiet", "refs/remotes/origin/main^{commit}").strip
+    base_sha = origin_main if !origin_main.empty? && origin_main != head_sha
   end
 end
 
@@ -225,7 +225,9 @@ Dir.glob(File.join(formula_dir, "*.rb")).sort.each do |formula_path|
 
   formula_modified = false
   if !base_sha.empty? && base_sha != head_sha
-    diff_out = git_read(repo_root, "-c", "core.quotepath=false", "diff", "--name-only", base_sha, "HEAD", "--", formula_rel).strip
+    diff_base = git_read(repo_root, "merge-base", base_sha, "HEAD").strip
+    diff_base = base_sha if diff_base.empty?
+    diff_out = git_read(repo_root, "-c", "core.quotepath=false", "diff", "--name-only", diff_base, "HEAD", "--", formula_rel).strip
     formula_modified = !diff_out.empty?
   end
 
@@ -582,6 +584,25 @@ case_herdr_guard_functional() {
     [ "${status}" -eq 0 ]
     jq -e '.permissionDecision == "ask" and (has("hookSpecificOutput") | not)' <<<"${output}" >/dev/null
   done
+
+  # 13. Explicit `--harness antigravity` emits Antigravity `{"decision":"ask"}` even when >64 KiB
+  # `lastUserInput` precedes every harness marker key.
+  local agy_ordered="${TEST_ROOT}/oversized-last-user-input.json"
+  "${PLUGIN_RUBY_BIN}" -rjson -e '
+    File.write(ARGV[0], JSON.generate({
+      "lastUserInput" => ("X" * 70_000),
+      "hookEventName" => "PreToolUse",
+      "toolCall" => { "name" => "run_command", "args" => { "CommandLine" => "herdr session stop" } }
+    }))
+  ' "${agy_ordered}"
+  run env -i \
+    "HOME=${HOME}" \
+    "TMPDIR=${TEST_TMP}" \
+    "PATH=${bin_dir}" \
+    "LC_ALL=C" \
+    "${shell_bin}" "${PLUGIN_REPO_ROOT}/plugins/artagon-herdr/hooks/herdr-guard.sh" --harness antigravity <"${agy_ordered}"
+  [ "${status}" -eq 0 ]
+  jq -e '.decision == "ask" and (has("hookSpecificOutput") | not)' <<<"${output}" >/dev/null
 }
 
 case_tgrep_and_ck_hooks_functional() {
@@ -646,8 +667,30 @@ case_tgrep_and_ck_hooks_functional() {
   rm -f "${tgrep_proj}/.tgrep/.dirty"
   local copilot_create_payload=""
   copilot_create_payload="$(jq -c -n --arg cwd "${tgrep_proj}" \
-    '{sessionId:"cop-tgrep",cwd:$cwd,toolName:"create",toolArgs:{path:"new.md"}}')"
+    '{sessionId:"cop-tgrep",cwd:$cwd,toolName:"create",toolArgs:{path:"new.md",tool_name:"Read"}}')"
   run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-tgrep" "PostToolUse" "${tgrep_plugin_root}" <<<"${copilot_create_payload}"
+  [ "${status}" -eq 0 ]
+  [ -f "${tgrep_proj}/.tgrep/.dirty" ]
+
+  # Nested `toolCall.args.cwd` does not hijack top-level `workspacePaths[0]`, and >64 KiB
+  # write_file payloads still resolve trailing `cwd` / `workspacePaths`.
+  rm -f "${tgrep_proj}/.tgrep/.dirty"
+  local nested_cwd_payload=""
+  nested_cwd_payload="$(jq -c -n --arg ws "${tgrep_proj}" \
+    '{workspacePaths:[$ws],toolCall:{name:"run_command",args:{cwd:"/tmp"}}}')"
+  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-tgrep" "PostToolUse" "${tgrep_plugin_root}" <<<"${nested_cwd_payload}"
+  [ "${status}" -eq 0 ]
+  [ -f "${tgrep_proj}/.tgrep/.dirty" ]
+
+  rm -f "${tgrep_proj}/.tgrep/.dirty"
+  local big_write_payload="${TEST_ROOT}/tgrep-big-write.json"
+  "${PLUGIN_RUBY_BIN}" -rjson -e '
+    File.write(ARGV[0], JSON.generate({
+      "toolCall" => { "name" => "write_file", "args" => { "content" => ("A" * 70_000) } },
+      "cwd" => ARGV[1]
+    }))
+  ' "${big_write_payload}" "${tgrep_proj}"
+  run run_plugin_hook "${shell_bin}" "${bin_dir}" "artagon-tgrep" "PostToolUse" "${tgrep_plugin_root}" <"${big_write_payload}"
   [ "${status}" -eq 0 ]
   [ -f "${tgrep_proj}/.tgrep/.dirty" ]
 
@@ -806,7 +849,8 @@ case_tgrep_and_ck_hooks_functional() {
           and (.shortDescription | type == "string" and length > 0)
           and (.longDescription | type == "string" and length > 0)
           and (.developerName | type == "string" and length > 0)
-          and (.category | type == "string" and length > 0))
+          and (.category | type == "string" and length > 0)
+          and (.capabilities | type == "array" and length > 0 and all(type == "string" and length > 0)))
         and ($agy.displayName | type == "string" and length > 0)
         and ($agy.displayName == $codex.interface.displayName)
         and ($agy | (has("skills") or has("hooks") or has("agents")) | not)
@@ -1325,7 +1369,10 @@ EOF
   [[ "${output}" == *"missing at HEAD"* ]]
 
   # 4. Advance origin/main with the SKILL.md v2 update; unmodified Formula/squeez.rb still passes on main,
-  # but a PR modifying Formula/squeez.rb while leaving pin_sha lagging origin/main fails closed.
+  # and an un-rebased sibling formula branch behind an advanced origin/main (that also modified Formula/squeez.rb)
+  # must NOT falsely mark untouched Formula/squeez.rb as lagging base.
+  local pre_v2_main_sha=""
+  pre_v2_main_sha="$(git -C "${repo}" rev-parse refs/remotes/origin/main)"
   git -C "${repo}" checkout -q main
   git -C "${repo}" merge -q --ff-only plugins-meta-pr
   git -C "${repo}" update-ref refs/remotes/origin/main HEAD
@@ -1333,6 +1380,33 @@ EOF
   main_v2_sha="$(git -C "${repo}" rev-parse refs/remotes/origin/main)"
   run verify_pattern3_formula_pins "${repo}"
   [ "${status}" -eq 0 ]
+
+  # Advance origin/main with a Formula/squeez.rb update while a sibling PR branch off pre_v2_main_sha
+  # touches only an unrelated Formula/other.rb: merge-base diff keeps squeez.rb unmodified on the PR.
+  git -C "${repo}" checkout -q -b sibling-behind-main "${pre_v2_main_sha}"
+  cat >"${repo}/Formula/other.rb" <<'EOF'
+class Other < Formula
+  desc "Other"
+  url "https://example.invalid/other-1.0.0.tar.gz"
+  sha256 "3333333333333333333333333333333333333333333333333333333333333333"
+  license "MIT"
+end
+EOF
+  git -C "${repo}" add Formula/other.rb
+  git -C "${repo}" commit -q -m "other: unrelated formula bump behind main"
+  git -C "${repo}" checkout -q main
+  printf '# unrelated main comment on squeez formula\n' >>"${repo}/Formula/squeez.rb"
+  git -C "${repo}" add Formula/squeez.rb
+  git -C "${repo}" commit -q -m "squeez: main comment ahead of sibling PR"
+  git -C "${repo}" update-ref refs/remotes/origin/main HEAD
+  git -C "${repo}" checkout -q sibling-behind-main
+  run verify_pattern3_formula_pins "${repo}"
+  [ "${status}" -eq 0 ]
+
+  # Reset origin/main back to main_v2_sha for the stale-pin Formula/squeez.rb PR test.
+  git -C "${repo}" checkout -q main
+  git -C "${repo}" reset -q --hard "${main_v2_sha}"
+  git -C "${repo}" update-ref refs/remotes/origin/main "${main_v2_sha}"
 
   git -C "${repo}" checkout -q -b formula-stale-pin-pr "${main_v2_sha}"
   printf '# bump formula without refreshing pin\n' >>"${repo}/Formula/squeez.rb"

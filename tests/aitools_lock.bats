@@ -662,6 +662,23 @@ EOF
   [[ ! -s "$curl_log" ]]
   grep -Fq '  revision 2' "$repo/Formula/squeez.rb"
   grep -Fq '  revision 1' "$repo/Formula/qmd.rb"
+
+  # 6. sync-plugins fails closed on an unresolvable --base ref or non-git AUTOBUMP_REPO.
+  if env PATH="$spy_bin:$PATH" AUTOBUMP_REPO="$repo" AUTOBUMP_PLUGINS_FETCH_PREFIX="file://${archives}" \
+    "$shell_bin" "$AUTOBUMP_SCRIPT" sync-plugins --base nonexistent squeez >/dev/null 2>&1; then
+    printf 'Expected failure on sync-plugins --base nonexistent\n' >&2
+    return 1
+  fi
+
+  local non_git_repo="$BATS_TEST_TMPDIR/non-git-repo"
+  rm -rf -- "$non_git_repo"
+  mkdir -p "$non_git_repo/Formula"
+  cp "$repo/Formula/squeez.rb" "$non_git_repo/Formula/squeez.rb"
+  if env PATH="$spy_bin:$PATH" AUTOBUMP_REPO="$non_git_repo" AUTOBUMP_PLUGINS_FETCH_PREFIX="file://${archives}" \
+    "$shell_bin" "$AUTOBUMP_SCRIPT" sync-plugins squeez >/dev/null 2>&1; then
+    printf 'Expected failure on sync-plugins against non-git AUTOBUMP_REPO\n' >&2
+    return 1
+  fi
 }
 
 @test "bash 3.2: check-aitools-lock validates staged/present lockfiles, perturbations, and Cargo.lock statig pin" {
