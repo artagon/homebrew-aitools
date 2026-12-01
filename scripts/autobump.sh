@@ -340,8 +340,7 @@ refresh_artagon_plugins_pin() {
     base_tree="$(git -C "${repo}" rev-parse --verify --quiet "${base_sha}:plugins/${plugin_name}" 2>/dev/null || true)"
     [[ -n "${base_tree}" ]] || continue
     pin_tree="$(git -C "${repo}" rev-parse --verify --quiet "${pin_sha}:plugins/${plugin_name}" 2>/dev/null || true)"
-    if [[ "${pin_tree}" != "${base_tree}" ]] ||
-       ! git -C "${repo}" merge-base --is-ancestor "${pin_sha}" "${base_sha}" 2>/dev/null
+    if [[ "${pin_tree}" != "${base_tree}" ]] || ! git -C "${repo}" merge-base --is-ancestor "${pin_sha}" "${base_sha}" 2>/dev/null
     then
       needs_refresh=1
       break
@@ -410,8 +409,7 @@ sync_plugins_cmd() {
   then
     die "sync-plugins requires a git work tree at ${repo}"
   fi
-  if ! git -C "${repo}" rev-parse --verify --quiet "refs/remotes/origin/${base}^{commit}" >/dev/null 2>&1 &&
-     ! git -C "${repo}" rev-parse --verify --quiet "refs/heads/${base}^{commit}" >/dev/null 2>&1
+  if ! git -C "${repo}" rev-parse --verify --quiet "refs/remotes/origin/${base}^{commit}" >/dev/null 2>&1 && ! git -C "${repo}" rev-parse --verify --quiet "refs/heads/${base}^{commit}" >/dev/null 2>&1
   then
     die "cannot resolve base ref '${base}' (checked origin/${base} and ${base}) in ${repo}"
   fi
