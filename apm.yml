@@ -12,10 +12,13 @@ marketplace:
   outputs:
     claude: {}
     codex: {}
+    copilot: {}
   claude:
     output: .claude-plugin/marketplace.json
   codex:
     output: .agents/plugins/marketplace.json
+  copilot:
+    output: .github/plugin/marketplace.json
   packages:
     - name: artagon-ast-grep
       source: ./plugins/artagon-ast-grep

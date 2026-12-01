@@ -98,7 +98,7 @@ This tap currently packages **60** tools: **54** formulae (**54** bottled, **0**
 ## Pipeline & Verification
 
 - **Continuous verification**: Pull requests run `lint` (`ubuntu-24.04`), structural `ast-grep` rules ([`sgconfig.yml`](sgconfig.yml)), isolated `bats-core` suites (including OpenAPM plugin packaging and hook tests in [`tests/plugin_apm_packaging.bats`](tests/plugin_apm_packaging.bats)), and Linux `brew test-bot` builds (`ubuntu-24.04`, `ubuntu-24.04-arm`) via [`.github/workflows/tests.yml`](.github/workflows/tests.yml), opting into `macos-26` (`arm64_tahoe`) bottle builds via `include_macos=true` or the `build-macos-bottles` PR label before publishing.
-- **OpenAPM plugin marketplace**: Eleven standalone per-tool OpenAPM plugins under [`plugins/`](plugins) (with zero-fork Bash 3.2 opt-in hooks on `artagon-{ck,herdr,tgrep}` and read-only subagents on `artagon-qmd`) are cataloged in [`apm.yml`](apm.yml), [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json), and [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json) for `apm marketplace add artagon/homebrew-aitools` and zero-hook single-skill installs.
+- **OpenAPM & 4-harness plugin marketplace**: Eleven standalone per-tool plugins under [`plugins/`](plugins) (shipping native `.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`, and `.github/plugin` manifests, zero-fork Bash 3.2 opt-in hooks on `artagon-{ck,herdr,tgrep}` with Antigravity root `hooks.json`, and read-only subagents on `artagon-qmd`) are cataloged in [`apm.yml`](apm.yml), [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json), [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json), and [`.github/plugin/marketplace.json`](.github/plugin/marketplace.json) for native Claude, Codex, Antigravity (`agy`), and Copilot CLI installs, 7-target OpenAPM (`apm marketplace add artagon/homebrew-aitools`) and zero-hook single-skill installs, and always-current offline access at `$(brew --repository artagon/aitools)/plugins/artagon-<name>`.
 - **Automated publishing & daily livecheck**: Bottles are attested via [`.github/workflows/sign-bottles.yml`](.github/workflows/sign-bottles.yml), published atomically through [`.github/workflows/publish.yml`](.github/workflows/publish.yml) (with backfill via [`.github/workflows/attest.yml`](.github/workflows/attest.yml)), and checked daily for upstream releases via [`.github/workflows/autobump.yml`](.github/workflows/autobump.yml).
 
 ## Quick Links
@@ -114,7 +114,7 @@ This tap currently packages **60** tools: **54** formulae (**54** bottled, **0**
 
 ## Topics
 
-`homebrew` `homebrew-tap` `ai-agents` `coding-agents` `mcp` `mcp-server` `agent-memory` `agent-skills` `code-search` `ast-grep` `tree-sitter` `java-valhalla` `opentelemetry` `llm-evaluation` `slsa` `sigstore` `cosign` `sbom` `build-provenance` `claude-code` `codex-cli` `antigravity-cli`
+`homebrew` `homebrew-tap` `ai-agents` `coding-agents` `mcp` `mcp-server` `agent-memory` `agent-skills` `code-search` `ast-grep` `tree-sitter` `java-valhalla` `opentelemetry` `llm-evaluation` `slsa` `sigstore` `cosign` `sbom` `build-provenance` `claude-code` `codex-cli` `copilot-cli` `antigravity-cli`
 
 ## Authors & License
 
