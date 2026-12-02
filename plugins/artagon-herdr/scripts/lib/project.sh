@@ -23,7 +23,8 @@ readonly PROJECT_LIB_LOADED=1
 # Args: optional existing start directory; defaults to PWD.
 # Returns: 0 and exactly one absolute path, or 64 with a sanitized diagnostic.
 # Side effects: none.
-project::root() {
+project::root()
+{
   local start_dir=""
   local canonical_start=""
   local git_root=""

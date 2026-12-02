@@ -22,7 +22,8 @@ readonly PKG_VERSION_RE='^[0-9A-Za-z._+-]+$'
 work_dir=""
 # Invoked indirectly via `trap cleanup EXIT`.
 # shellcheck disable=SC2329
-cleanup() {
+cleanup()
+{
   local rc=$?
   if [[ -n "${work_dir}" && -d "${work_dir}" ]]
   then
@@ -32,14 +33,16 @@ cleanup() {
 }
 trap cleanup EXIT
 
-file_has_line() {
+file_has_line()
+{
   local needle="$1"
   local haystack="$2"
   [[ -s "${haystack}" ]] || return 1
   grep -Fxq -- "${needle}" "${haystack}"
 }
 
-main() {
+main()
+{
   local shards_dir="${SHARDS_DIR:-}"
   local out_dir="${OUT_DIR:-}"
   local matrix_os="${MATRIX_OS:-}"

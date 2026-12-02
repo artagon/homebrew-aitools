@@ -25,7 +25,8 @@ formula_dir="${repo_root}/Formula"
 scratch_dir=""
 # Invoked indirectly via `trap cleanup EXIT`.
 # shellcheck disable=SC2329
-cleanup() {
+cleanup()
+{
   local rc=$?
   if [[ -n "${scratch_dir}" ]] && [[ -d "${scratch_dir}" ]]
   then
@@ -35,7 +36,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-usage() {
+usage()
+{
   cat <<EOF
 Usage: $(basename "$0") [OPTIONS] [formula...]
 
@@ -67,19 +69,22 @@ Examples:
 EOF
 }
 
-usage_error() {
+usage_error()
+{
   printf 'verify-provenance: %s\n' "$*" >&2
   exit 2
 }
 
-log_info() {
+log_info()
+{
   if [[ "${json_output}" -eq 0 ]]
   then
     printf '%s\n' "$*" >&2
   fi
 }
 
-sha256_file() {
+sha256_file()
+{
   local target="$1"
   if command -v shasum >/dev/null 2>&1
   then
@@ -92,7 +97,8 @@ sha256_file() {
   fi
 }
 
-resolve_physical_file() {
+resolve_physical_file()
+{
   local p="$1"
   local d=""
   local b=""
@@ -114,7 +120,8 @@ resolve_physical_file() {
 }
 
 # Extract upstream version from a literal formula URL.
-extract_version_from_url() {
+extract_version_from_url()
+{
   local formula="$1"
   local raw_url="$2"
   local dl_re='releases/download/([^/]+)/'
@@ -184,14 +191,16 @@ parsed_release_filename=""
 parsed_release_tag=""
 parsed_error=""
 
-is_allowed_file_root_url() {
+is_allowed_file_root_url()
+{
   [[ "${allow_file_root_url}" -eq 1 ]] &&
     [[ "${parsed_root_url}" =~ ^file:///[^[:space:]]+$ ]] &&
     [[ "${parsed_root_url}" != *".."* ]] &&
     [[ "${parsed_root_url}" == *"/${parsed_release_tag}" ]]
 }
 
-parse_formula_metadata() {
+parse_formula_metadata()
+{
   local formula="$1"
   local tag="$2"
   local rb_file="${formula_dir}/${formula}.rb"
@@ -371,7 +380,8 @@ parse_formula_metadata() {
   return 1
 }
 
-list_formula_bottle_tags() {
+list_formula_bottle_tags()
+{
   local formula="$1"
   local rb_file="${formula_dir}/${formula}.rb"
   [[ -f "${rb_file}" ]] || return 1
@@ -407,7 +417,8 @@ list_formula_bottle_tags() {
   done <"${rb_file}"
 }
 
-fetch_asset() {
+fetch_asset()
+{
   local base_url="$1"
   local asset_name="$2"
   local dest_path="$3"
@@ -432,7 +443,8 @@ fetch_asset() {
     "${base_url}/${asset_name}"
 }
 
-prepare_cosign_trusted_root() {
+prepare_cosign_trusted_root()
+{
   local jsonl_path="$1"
   local out_path="$2"
 
@@ -445,7 +457,8 @@ prepare_cosign_trusted_root() {
 }
 
 # Verify one (formula, tag) pair and append a structured JSON result line to $3.
-verify_one_formula() {
+verify_one_formula()
+{
   local formula="$1"
   local cur_tag="$2"
   local results_file="$3"
@@ -468,7 +481,8 @@ verify_one_formula() {
   local lineage_status=""
   local err_msg=""
 
-  emit_result() {
+  emit_result()
+  {
     local ok_flag="$1"
     jq -c -n \
       --arg formula "${formula}" \
@@ -993,9 +1007,9 @@ verify_one_formula() {
 
     local brew_out="${f_work}/brew-verify.json"
     if ! (
-       export USER="${USER:-$(id -un)}"
-       if [[ -z "${GH_CONFIG_DIR:-}" ]] && [[ -d "${HOME}/.config/gh" ]]
-    then
+      export USER="${USER:-$(id -un)}"
+      if [[ -z "${GH_CONFIG_DIR:-}" ]] && [[ -d "${HOME}/.config/gh" ]]
+      then
         export GH_CONFIG_DIR="${HOME}/.config/gh"
       fi
       export GH_STATE_DIR="${f_work}/gh-state"
@@ -1013,7 +1027,8 @@ verify_one_formula() {
         --force \
         --json \
         "${TAP_NAME}/${formula}" >"${brew_out}"
-    ) 2>"${f_work}/brew-verify.err"; then
+    ) 2>"${f_work}/brew-verify.err"
+    then
       st_homebrew="failed"
       err_msg="brew verify failed for ${TAP_NAME}/${formula} (${cur_tag})"
       log_info "  [FAIL] ${err_msg}"

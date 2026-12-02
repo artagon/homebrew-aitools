@@ -27,7 +27,8 @@ json_output=0
 work_dir=""
 # Invoked indirectly via `trap cleanup EXIT`.
 # shellcheck disable=SC2329
-cleanup() {
+cleanup()
+{
   local rc=$?
   if [[ -n "${work_dir}" && -d "${work_dir}" ]]
   then
@@ -37,7 +38,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-usage() {
+usage()
+{
   cat >&2 <<'EOF'
 Usage: check-aitools-lock.sh [OPTIONS]
 
@@ -53,11 +55,13 @@ Options:
 EOF
 }
 
-extract_formula_artifacts() {
+extract_formula_artifacts()
+{
   awk -f "${LIB_DIR}/extract-formula-artifacts.awk" "$1"
 }
 
-check_cargo_lock() {
+check_cargo_lock()
+{
   local cargo_lock="$1"
   local errors_file="$2"
 
@@ -70,11 +74,13 @@ check_cargo_lock() {
   awk -v req_ver="${REQUIRED_STATIG_VERSION}" -f "${LIB_DIR}/check-cargo-lock-statig.awk" "${cargo_lock}" >>"${errors_file}"
 }
 
-version_matches_url() {
+version_matches_url()
+{
   awk -v ver="$1" -v url="$2" -f "${LIB_DIR}/version-matches-url.awk" </dev/null
 }
 
-emit_result() {
+emit_result()
+{
   local errors_file="$1"
   local checked_count="$2"
   local err_count=0
@@ -110,7 +116,8 @@ emit_result() {
   [[ "${err_count}" -eq 0 ]]
 }
 
-parse_args() {
+parse_args()
+{
   while [[ $# -gt 0 ]]
   do
     case "$1" in
@@ -180,7 +187,8 @@ parse_args() {
   done
 }
 
-main() {
+main()
+{
   parse_args "$@"
 
   work_dir="$(mktemp -d "${TMPDIR:-/tmp}/check-aitools-lock.XXXXXX")"

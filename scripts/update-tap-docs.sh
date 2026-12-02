@@ -28,7 +28,8 @@ source "${script_dir}/ci/common.sh"
 work_dir=""
 # Invoked indirectly via `trap cleanup EXIT`.
 # shellcheck disable=SC2329
-cleanup() {
+cleanup()
+{
   local rc=$?
   if [[ -n "${work_dir}" && -d "${work_dir}" ]]
   then
@@ -38,12 +39,14 @@ cleanup() {
 }
 trap cleanup EXIT
 
-die() {
+die()
+{
   printf 'update-tap-docs: %s\n' "$*" >&2
   exit 1
 }
 
-usage() {
+usage()
+{
   cat >&2 <<'EOF'
 Usage: update-tap-docs.sh [--check | --stdout] [--readme-only | --about-only]
        update-tap-docs.sh --help
@@ -88,7 +91,8 @@ done
 
 [[ -f "${POLICY_HELPER}" ]] || die "Missing helper script: ${POLICY_HELPER}"
 
-escape_md_cell() {
+escape_md_cell()
+{
   local raw="$1"
   awk -v s="${raw}" '
     BEGIN {
@@ -98,7 +102,8 @@ escape_md_cell() {
   '
 }
 
-format_homepage_link() {
+format_homepage_link()
+{
   local url="$1"
   local label=""
   local gh_re='^https?://github\.com/([^/]+/[^/]+)/?$'
@@ -114,7 +119,8 @@ format_homepage_link() {
   printf '[%s](%s)' "${label}" "${url}"
 }
 
-normalize_license() {
+normalize_license()
+{
   local raw="$1"
   local quoted_re='^"([^"]+)"$'
   local compound_re='^(any_of|all_of):[[:space:]]*\[(.+)\]$'
@@ -162,7 +168,8 @@ normalize_license() {
   printf '`%s`' "$(escape_md_cell "${raw}")"
 }
 
-extract_version_from_url() {
+extract_version_from_url()
+{
   local formula="$1"
   local raw_url="$2"
   local dl_re='releases/download/([^/]+)/'
@@ -219,7 +226,8 @@ extract_version_from_url() {
   return 1
 }
 
-format_bottle_tags() {
+format_bottle_tags()
+{
   local raw_tags="$1"
   if [[ -z "${raw_tags}" ]]
   then
@@ -247,7 +255,8 @@ format_bottle_tags() {
   printf '%s' "${formatted}"
 }
 
-plural_word() {
+plural_word()
+{
   local count="$1" singular="$2" plural="$3"
   if [[ "${count}" -eq 1 ]]
   then
@@ -257,7 +266,8 @@ plural_word() {
   fi
 }
 
-parse_formula_file() {
+parse_formula_file()
+{
   local rb_file="$1"
   local formula=""
   formula="$(basename "${rb_file}" .rb)"
@@ -387,7 +397,8 @@ parse_formula_file() {
     "${formula}" "${pkg_version}" "${license_md}" "${bottles_md}" "${is_bottled}" "${hp_md}" "${desc_md}"
 }
 
-parse_cask_file() {
+parse_cask_file()
+{
   local rb_file="$1"
   local cask=""
   cask="$(basename "${rb_file}" .rb)"
@@ -510,7 +521,8 @@ formula_word="$(plural_word "${formula_count}" "formula" "formulae")"
 cask_word="$(plural_word "${cask_count}" "cask" "casks")"
 tool_word="$(plural_word "${total_count}" "tool" "tools")"
 
-render_readme_badges() {
+render_readme_badges()
+{
   printf '%s\n' "<!-- BEGIN TAP_BADGES -->"
   printf '%s\n' "<!-- Auto-generated from Formula/*.rb and Casks/*.rb by scripts/update-tap-docs.sh (and refreshed automatically by publish.yml). Do not edit manually. -->"
   printf '[![Formulae: %d](https://img.shields.io/badge/formulae-%d-8250df)](#complete-formula--cask-inventory)\n' \
@@ -520,7 +532,8 @@ render_readme_badges() {
   printf '%s\n' "<!-- END TAP_BADGES -->"
 }
 
-render_readme_inventory() {
+render_readme_inventory()
+{
   local name="" pkg_ver="" lic="" bots="" is_bot="" hp="" desc=""
   printf '%s\n' "<!-- BEGIN TAP_INVENTORY -->"
   printf '%s\n' "<!-- Auto-generated from Formula/*.rb and Casks/*.rb by scripts/update-tap-docs.sh (and refreshed automatically by publish.yml). Do not edit manually. -->"
@@ -559,7 +572,8 @@ render_readme_inventory() {
   printf '%s\n' "<!-- END TAP_INVENTORY -->"
 }
 
-render_about_inventory() {
+render_about_inventory()
+{
   local name="" pkg_ver="" lic="" bots="" is_bot="" hp="" desc=""
   printf '%s\n' "<!-- BEGIN ABOUT_INVENTORY -->"
   printf '%s\n' "<!-- Auto-generated from Formula/*.rb and Casks/*.rb by scripts/update-tap-docs.sh (and refreshed automatically by publish.yml). Do not edit manually. -->"
@@ -606,7 +620,8 @@ then
   exit 0
 fi
 
-apply_or_check_file() {
+apply_or_check_file()
+{
   local target_path="$1"
   local candidate_path="$2"
   local label="$3"

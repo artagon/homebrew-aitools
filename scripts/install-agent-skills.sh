@@ -12,11 +12,13 @@
 set -euo pipefail
 
 # ── Locate a Tool's Bundled pkgshare ─────────────────────────────────────────
-canonicalize_dir() {
+canonicalize_dir()
+{
   (cd "$1" && pwd -P)
 }
 
-find_tool_pkgshare() {
+find_tool_pkgshare()
+{
   local tool="$1"
   local env_override=""
 
@@ -70,7 +72,8 @@ find_tool_pkgshare() {
   return 1
 }
 
-resolve_ripwire_installer() {
+resolve_ripwire_installer()
+{
   if [[ -n "${RIPWIRE_INSTALLER:-}" ]]
   then
     if [[ ! -f "${RIPWIRE_INSTALLER}" ]]
@@ -94,37 +97,45 @@ resolve_ripwire_installer() {
 }
 
 # ── Agent Detection ──────────────────────────────────────────────────────────
-detect_claude() {
+detect_claude()
+{
   command -v claude >/dev/null 2>&1 || [[ -d "${HOME}/.claude" ]]
 }
 
-detect_codex() {
+detect_codex()
+{
   command -v codex >/dev/null 2>&1 || [[ -d "${CODEX_HOME:-${HOME}/.codex}" ]]
 }
 
-detect_agy() {
+detect_agy()
+{
   command -v agy >/dev/null 2>&1 || [[ -d "${AGY_SKILLS_DIR:-${HOME}/.gemini/antigravity-cli/skills}" ]] || [[ -d "${HOME}/.gemini" ]]
 }
 
-detect_kimi() {
+detect_kimi()
+{
   command -v kimi >/dev/null 2>&1 || [[ -d "${KIMI_CODE_HOME:-${HOME}/.kimi-code}" ]]
 }
 
-detect_grok() {
+detect_grok()
+{
   command -v grok >/dev/null 2>&1 || [[ -d "${GROK_HOME:-${HOME}/.grok}" ]]
 }
 
-detect_copilot() {
+detect_copilot()
+{
   command -v copilot >/dev/null 2>&1 || [[ -d "${COPILOT_HOME:-${HOME}/.copilot}" ]]
 }
 
-detect_opencode() {
+detect_opencode()
+{
   command -v opencode >/dev/null 2>&1 ||
     [[ -d "${XDG_CONFIG_HOME:-${HOME}/.config}/opencode" ]] ||
     { [[ -n "${OPENCODE_SKILLS_DIR:-}" ]] && [[ -d "${OPENCODE_SKILLS_DIR}" ]]; }
 }
 
-detect_gemini() {
+detect_gemini()
+{
   local gemini_home="${GEMINI_HOME:-${HOME}/.gemini}"
   command -v gemini >/dev/null 2>&1 ||
     [[ -d "${gemini_home}/extensions" ]] ||
@@ -133,14 +144,16 @@ detect_gemini() {
     { [[ -n "${GEMINI_SKILLS_DIR:-}" ]] && [[ -d "${GEMINI_SKILLS_DIR}" ]]; }
 }
 
-detect_qwen() {
+detect_qwen()
+{
   command -v qwen >/dev/null 2>&1 || [[ -d "${QWEN_HOME:-${HOME}/.qwen}" ]]
 }
 
 # ── Skill Bundle Installer for Non-Ripwire Tools ─────────────────────────────
 readonly SAFE_SKILL_NAME_RE='^[A-Za-z0-9][A-Za-z0-9._-]*$'
 
-install_pkgshare_skills() {
+install_pkgshare_skills()
+{
   local tool="$1"
   local pkgshare="$2"
   local dest="$3"
@@ -241,7 +254,8 @@ install_pkgshare_skills() {
 }
 
 # ── Help / Usage ─────────────────────────────────────────────────────────────
-usage() {
+usage()
+{
   cat <<EOF
 Usage: $(basename "$0") [OPTIONS]
 
@@ -304,7 +318,8 @@ want_contributor=0
 action_list=0
 explicit_selection=0
 
-select_tool() {
+select_tool()
+{
   local tool="$1"
   explicit_tool=1
   case "${tool}" in
@@ -427,7 +442,8 @@ then
   exit 0
 fi
 
-no_agent_selected() {
+no_agent_selected()
+{
   [[ "${want_claude}" -eq 0 ]] && [[ "${want_codex}" -eq 0 ]] && [[ "${want_agy}" -eq 0 ]] &&
     [[ "${want_kimi}" -eq 0 ]] && [[ "${want_grok}" -eq 0 ]] && [[ "${want_copilot}" -eq 0 ]] &&
     [[ "${want_opencode}" -eq 0 ]] && [[ "${want_gemini}" -eq 0 ]] && [[ "${want_qwen}" -eq 0 ]]
@@ -530,7 +546,8 @@ else
 fi
 
 # ── Helper to Install Non-Ripwire Bundles to a Target Path ───────────────────
-install_extra_tools_for_target() {
+install_extra_tools_for_target()
+{
   local label="$1"
   local dest="$2"
   if [[ "${want_tool_agent_mail}" -eq 1 ]]
@@ -703,7 +720,8 @@ then
   installed_count=$((installed_count + 1))
 fi
 
-has_non_hook_target() {
+has_non_hook_target()
+{
   [[ "${want_agy}" -eq 1 ]] || [[ "${want_kimi}" -eq 1 ]] || [[ "${want_grok}" -eq 1 ]] ||
     [[ "${want_copilot}" -eq 1 ]] || [[ "${want_opencode}" -eq 1 ]] || [[ "${want_gemini}" -eq 1 ]] ||
     [[ "${want_qwen}" -eq 1 ]]

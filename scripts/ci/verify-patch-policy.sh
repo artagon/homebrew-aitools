@@ -26,7 +26,8 @@ readonly SHA256_STMT_RE='^    sha256 +(cellar: (:any|:any_skip_relocation|"/[A-Z
 work_dir=""
 # Invoked indirectly via `trap cleanup EXIT`.
 # shellcheck disable=SC2329
-cleanup() {
+cleanup()
+{
   local rc=$?
   if [[ -n "${work_dir}" && -d "${work_dir}" ]]
   then
@@ -36,20 +37,24 @@ cleanup() {
 }
 trap cleanup EXIT
 
-usage() {
+usage()
+{
   printf 'Usage: verify-patch-policy.sh <replace-block|replace-readme|verify-readme-git|verify-about-git|verify-formula-git> ...\n' >&2
   exit 2
 }
 
-begin_marker_for() {
+begin_marker_for()
+{
   printf '<!-- BEGIN %s -->' "$1"
 }
 
-end_marker_for() {
+end_marker_for()
+{
   printf '<!-- END %s -->' "$1"
 }
 
-validate_block_markers() {
+validate_block_markers()
+{
   local path="$1"
   local begin_marker="$2"
   local end_marker="$3"
@@ -75,7 +80,8 @@ validate_block_markers() {
   ' "${path}"
 }
 
-file_mentions_marker() {
+file_mentions_marker()
+{
   local path="$1"
   local begin_marker="$2"
   local end_marker="$3"
@@ -91,7 +97,8 @@ file_mentions_marker() {
   ' "${path}"
 }
 
-strip_block_markers() {
+strip_block_markers()
+{
   local in_path="$1"
   local out_path="$2"
   local begin_marker="$3"
@@ -114,7 +121,8 @@ strip_block_markers() {
   ' "${in_path}" >"${out_path}"
 }
 
-cmd_replace_block() {
+cmd_replace_block()
+{
   local target_path="$1"
   local out_path="$2"
   local block_path="$3"
@@ -161,7 +169,8 @@ cmd_replace_block() {
   ' "${target_path}" >"${out_path}"
 }
 
-strip_optional_marker_pair() {
+strip_optional_marker_pair()
+{
   local before_in="$1"
   local after_in="$2"
   local before_out="$3"
@@ -198,7 +207,8 @@ strip_optional_marker_pair() {
   fi
 }
 
-cmd_verify_readme_git() {
+cmd_verify_readme_git()
+{
   local head_sha="$1"
   [[ "${head_sha}" =~ ${CI_SHA40_RE} ]] || return 1
 
@@ -227,7 +237,8 @@ cmd_verify_readme_git() {
   cmp -s "${work_dir}/before.3" "${work_dir}/after.3"
 }
 
-cmd_verify_about_git() {
+cmd_verify_about_git()
+{
   local head_sha="$1"
   [[ "${head_sha}" =~ ${CI_SHA40_RE} ]] || return 1
 
@@ -248,7 +259,8 @@ cmd_verify_about_git() {
 
 readonly FORMULA_BODY_STOP_RE='^  (def (install|caveats|post_install)|test [d]o)$|^__END__$'
 
-count_and_extract_bottle() {
+count_and_extract_bottle()
+{
   local formula_file="$1"
   local inner_out="$2"
   awk -v inner="${inner_out}" -v stop_re="${FORMULA_BODY_STOP_RE}" '
@@ -288,7 +300,8 @@ count_and_extract_bottle() {
   ' "${formula_file}"
 }
 
-strip_single_bottle_block() {
+strip_single_bottle_block()
+{
   local formula_file="$1"
   local out_file="$2"
   awk -v stop_re="${FORMULA_BODY_STOP_RE}" '
@@ -327,7 +340,8 @@ strip_single_bottle_block() {
   ' "${formula_file}" >"${out_file}"
 }
 
-cmd_verify_formula_git() {
+cmd_verify_formula_git()
+{
   local head_sha="$1"
   local formula_path="$2"
   [[ "${head_sha}" =~ ${CI_SHA40_RE} ]] || return 1

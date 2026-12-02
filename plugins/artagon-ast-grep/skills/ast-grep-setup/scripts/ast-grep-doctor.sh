@@ -16,11 +16,13 @@ readonly AST_GREP_DOCTOR_EX_UNAVAILABLE=69
 readonly AST_GREP_DOCTOR_INSTALL="brew install artagon/aitools/ast-grep-valhalla"
 readonly AST_GREP_DOCTOR_VALHALLA_PROBE="value record P(int x) {}"
 
-ast_grep_doctor_usage() {
+ast_grep_doctor_usage()
+{
   sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
-ast_grep_doctor_physical() {
+ast_grep_doctor_physical()
+{
   local path="$1"
   local link=""
   local dir_phys=""
@@ -47,7 +49,8 @@ ast_grep_doctor_physical() {
   fi
 }
 
-ast_grep_doctor_others() {
+ast_grep_doctor_others()
+{
   local active="$1"
   local active_dir=""
   local rest_path="${PATH:-}:"
@@ -99,7 +102,8 @@ ast_grep_doctor_others() {
   done
 }
 
-ast_grep_doctor_cellar() {
+ast_grep_doctor_cellar()
+{
   local cellar="${HOMEBREW_CELLAR:-}"
   if [[ -z "${cellar}" ]]
   then
@@ -117,7 +121,8 @@ ast_grep_doctor_cellar() {
   fi
 }
 
-ast_grep_doctor_kegs() {
+ast_grep_doctor_kegs()
+{
   local cellar="$1"
   local formula=""
   local version_dir=""
@@ -141,7 +146,8 @@ ast_grep_doctor_kegs() {
   done
 }
 
-ast_grep_doctor_main() {
+ast_grep_doctor_main()
+{
   local root="${1:-${PWD}}"
   local active=""
   local version=""

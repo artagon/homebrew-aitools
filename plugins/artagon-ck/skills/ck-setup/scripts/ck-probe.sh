@@ -3,7 +3,8 @@
 # shellcheck disable=SC2016,SC2310,SC2312
 
 # ck::embeddings BINARY: print yes/no using the supported-build contract.
-ck::embeddings() {
+ck::embeddings()
+{
   local binary="${1:-}" archs=""
   local -a ck_archs=()
   case "${CK_EMBEDDINGS:-}" in
@@ -28,12 +29,14 @@ ck::embeddings() {
 }
 
 # ck::model_cache: print the native model-cache path without reading its files.
-ck::model_cache() {
+ck::model_cache()
+{
   printf '%s/ck/models\n' "${XDG_CACHE_HOME:-${HOME}/.cache}"
 }
 
 # ck::cache_count: count regular files without following links; errors are nonzero.
-ck::cache_count() {
+ck::cache_count()
+{
   local cache="" listing=""
   cache="$(ck::model_cache)"
   if [[ ! -d "${cache}" ]]
@@ -52,7 +55,8 @@ ck::cache_count() {
 }
 
 # ck::cache_ready: success means nonempty cache, not model identity/offline proof.
-ck::cache_ready() {
+ck::cache_ready()
+{
   local count=""
   count="$(ck::cache_count)" || return 1
   [[ "${count}" =~ ^[0-9]+$ ]] && ((count > 0))
@@ -60,7 +64,8 @@ ck::cache_ready() {
 
 # ck::index_exists ROOT: success only for CK's exact canonical-root index.
 # --status-json is read-only; malformed/unknown status or missing jq refuses warmup.
-ck::index_exists() {
+ck::index_exists()
+{
   local root="$1" status=""
   command -v jq >/dev/null 2>&1 || return 1
   status="$(
@@ -79,7 +84,8 @@ ck::index_exists() {
 }
 
 # ck::state_dir ROOT: print state path; ROOT must be canonical. Writes nothing.
-ck::state_dir() {
+ck::state_dir()
+{
   local root="$1" digest=""
   if command -v shasum >/dev/null 2>&1
   then
@@ -93,7 +99,8 @@ ck::state_dir() {
 }
 
 # ck::warmup_status ROOT: token-free JSON; read state only, never reclaim locks.
-ck::warmup_status() {
+ck::warmup_status()
+{
   local root="$1" state="" lock=false reap=false pid_state=absent pid="" last=null now=""
   state="$(ck::state_dir "${root}")" || return 1
   [[ ! -d "${state}/lock" ]] || lock=true

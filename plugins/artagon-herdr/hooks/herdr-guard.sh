@@ -55,7 +55,8 @@ then
   esac
 fi
 
-emit_verdict() {
+emit_verdict()
+{
   local cli="$1"
   local reason="$2"
   local ask_fallback="${HERDR_GUARD_ASK_FALLBACK:-deny}"
@@ -118,7 +119,8 @@ cli="${parsed%%"${us}"*}"
 cmd_text="${parsed#*"${us}"}"
 [[ -n "${cmd_text}" ]] || exit 0
 
-clean_word() {
+clean_word()
+{
   local w="$1"
   w="${w#\\}"
   while [[ "${w}" == \"* || "${w}" == \'* ]]
@@ -136,7 +138,8 @@ HERDR_VERB=""
 HERDR_EVAL_GUARD=""
 CLEAN_WORD=""
 
-match_guarded_subcommand_text() {
+match_guarded_subcommand_text()
+{
   local text="${1//[\"\'\\]/}"
   case "${text}" in
     *herdr*) ;;
@@ -159,7 +162,8 @@ match_guarded_subcommand_text() {
   esac
 }
 
-parse_herdr_verb() {
+parse_herdr_verb()
+{
   local segment="$1"
   local -a words=()
   local word="" base="" index=0 count=0 w1="" w2=""

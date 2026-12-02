@@ -16,12 +16,14 @@ CI_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 # shellcheck source=scripts/ci/common.sh
 source "${CI_DIR}/common.sh"
 
-list_releases_json() {
+list_releases_json()
+{
   local repo_slug="$1"
   gh api --paginate "repos/${repo_slug}/releases?per_page=100" | jq -s 'add // []'
 }
 
-upload_release_assets() {
+upload_release_assets()
+{
   local repo_slug="$1"
   local release_tag="$2"
   local clobber="$3"
@@ -487,7 +489,8 @@ case "${subcmd}" in
     : >"${created_drafts_tsv}"
     created_ids_csv=""
 
-    cleanup_partial_upload_drafts() {
+    cleanup_partial_upload_drafts()
+    {
       local exit_rc=$?
       if [[ "${upload_succeeded}" -eq 0 && -f "${created_drafts_tsv}" ]]
       then

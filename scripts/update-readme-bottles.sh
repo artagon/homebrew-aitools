@@ -24,7 +24,8 @@ tmp_block=""
 tmp_readme=""
 # Invoked indirectly via `trap cleanup EXIT`.
 # shellcheck disable=SC2329
-cleanup() {
+cleanup()
+{
   local rc=$?
   if [[ -n "${tmp_block}" && -e "${tmp_block}" ]]
   then
@@ -38,12 +39,14 @@ cleanup() {
 }
 trap cleanup EXIT
 
-die() {
+die()
+{
   printf 'update-readme-bottles: %s\n' "$*" >&2
   exit 1
 }
 
-usage() {
+usage()
+{
   cat >&2 <<'EOF'
 Usage: update-readme-bottles.sh [--check | --stdout | --help]
 EOF
@@ -81,7 +84,8 @@ fi
 parsed_json=""
 parsed_json="$(PROVENANCE_REPO_ROOT="${repo_root}" bash "${VERIFIER}" --parse-only --all-tags --json)"
 
-render_block() {
+render_block()
+{
   printf '%s\n' "${BEGIN_MARKER}"
   cat <<'EOF'
 <!-- Auto-generated from Formula/*.rb by scripts/update-readme-bottles.sh (and refreshed automatically by publish.yml). Do not edit manually. -->
