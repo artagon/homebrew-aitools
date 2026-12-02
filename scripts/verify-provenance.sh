@@ -184,6 +184,13 @@ parsed_release_filename=""
 parsed_release_tag=""
 parsed_error=""
 
+is_allowed_file_root_url() {
+  [[ "${allow_file_root_url}" -eq 1 ]] &&
+    [[ "${parsed_root_url}" =~ ^file:///[^[:space:]]+$ ]] &&
+    [[ "${parsed_root_url}" != *".."* ]] &&
+    [[ "${parsed_root_url}" == *"/${parsed_release_tag}" ]]
+}
+
 parse_formula_metadata() {
   local formula="$1"
   local tag="$2"
@@ -355,10 +362,7 @@ parse_formula_metadata() {
     return 0
   fi
 
-  if [[ "${allow_file_root_url}" -eq 1 ]] &&
-     [[ "${parsed_root_url}" =~ ^file:///[^[:space:]]+$ ]] &&
-     [[ "${parsed_root_url}" != *".."* ]] &&
-     [[ "${parsed_root_url}" == *"/${parsed_release_tag}" ]]
+  if is_allowed_file_root_url
   then
     return 0
   fi
@@ -685,21 +689,23 @@ verify_one_formula() {
 
   # Atomic dual-subject check: BOTH `--` (Homebrew cache) and `-` (GitHub Release)
   # subjects must match actual_bottle_sha inside the SAME verified statement.
-  if ! jq -e \
-     --arg san "${CERT_IDENTITY}" \
-     --arg brew_fn "${parsed_brew_filename}" \
-     --arg rel_fn "${parsed_release_filename}" \
-     --arg sha "${actual_bottle_sha}" \
-        'type == "array" and any(.[];
-        .verificationResult.signature.certificate.subjectAlternativeName == $san
-        and .verificationResult.statement.predicateType == "https://slsa.dev/provenance/v1"
-     and (
-     .verificationResult.statement.subject as $s
+  local slsa_jq_rc=0
+  jq -e \
+    --arg san "${CERT_IDENTITY}" \
+    --arg brew_fn "${parsed_brew_filename}" \
+    --arg rel_fn "${parsed_release_filename}" \
+    --arg sha "${actual_bottle_sha}" \
+    'type == "array" and any(.[];
+      .verificationResult.signature.certificate.subjectAlternativeName == $san
+      and .verificationResult.statement.predicateType == "https://slsa.dev/provenance/v1"
+      and (
+        .verificationResult.statement.subject as $s
         | ($s | type == "array")
-     and any($s[]; .name == $brew_fn and .digest.sha256 == $sha)
-     and any($s[]; .name == $rel_fn and .digest.sha256 == $sha)
-     )
-     )' "${slsa_out}" >/dev/null 2>&1
+        and any($s[]; .name == $brew_fn and .digest.sha256 == $sha)
+        and any($s[]; .name == $rel_fn and .digest.sha256 == $sha)
+      )
+    )' "${slsa_out}" >/dev/null 2>&1 || slsa_jq_rc=$?
+  if [[ "${slsa_jq_rc}" -ne 0 ]]
   then
     st_slsa="failed"
     err_msg="SLSA attestation failed atomic dual-subject (${parsed_brew_filename} + ${parsed_release_filename}) check"
@@ -766,31 +772,33 @@ verify_one_formula() {
     return 1
   fi
 
-  if ! jq -e \
-     --arg san "${CERT_IDENTITY}" \
-     --arg formula "${formula}" \
-     --arg brew_fn "${parsed_brew_filename}" \
-     --arg rel_fn "${parsed_release_filename}" \
-     --arg sha "${actual_bottle_sha}" \
-     --arg spdx_sha "${actual_spdx_sha}" \
-     --arg cdx_sha "${actual_cdx_sha}" \
-        'type == "array" and any(.[];
-        .verificationResult.signature.certificate.subjectAlternativeName == $san
-        and .verificationResult.statement.predicateType == "https://github.com/artagon/homebrew-aitools/bottle-lineage/v1"
-     and (
-     .verificationResult.statement.subject as $s
+  local lineage_jq_rc=0
+  jq -e \
+    --arg san "${CERT_IDENTITY}" \
+    --arg formula "${formula}" \
+    --arg brew_fn "${parsed_brew_filename}" \
+    --arg rel_fn "${parsed_release_filename}" \
+    --arg sha "${actual_bottle_sha}" \
+    --arg spdx_sha "${actual_spdx_sha}" \
+    --arg cdx_sha "${actual_cdx_sha}" \
+    'type == "array" and any(.[];
+      .verificationResult.signature.certificate.subjectAlternativeName == $san
+      and .verificationResult.statement.predicateType == "https://github.com/artagon/homebrew-aitools/bottle-lineage/v1"
+      and (
+        .verificationResult.statement.subject as $s
         | ($s | type == "array")
-     and any($s[]; .name == $brew_fn and .digest.sha256 == $sha)
-     and any($s[]; .name == $rel_fn and .digest.sha256 == $sha)
-     )
-     and any(.verificationResult.statement.predicate.bottles[];
+        and any($s[]; .name == $brew_fn and .digest.sha256 == $sha)
+        and any($s[]; .name == $rel_fn and .digest.sha256 == $sha)
+      )
+      and any(.verificationResult.statement.predicate.bottles[];
         .formula == $formula
         and .release_filename == $rel_fn
         and .bottle_sha256 == $sha
         and .spdx_sha256 == $spdx_sha
         and .cdx_sha256 == $cdx_sha
-     )
-     )' "${lineage_out}" >/dev/null 2>&1
+      )
+    )' "${lineage_out}" >/dev/null 2>&1 || lineage_jq_rc=$?
+  if [[ "${lineage_jq_rc}" -ne 0 ]]
   then
     st_lineage="failed"
     err_msg="Signed bottle-lineage/v1 predicate or SBOM digest mismatch for ${formula}"
@@ -896,9 +904,13 @@ verify_one_formula() {
     # Authenticate detached .spdx.json directly against signed DSSE predicate.
     local dsse_spdx="${f_work}/dsse-predicate-spdx.json"
     local detached_spdx="${f_work}/detached-spdx.json"
-    if ! jq -S '.dsseEnvelope.payload | @base64d | fromjson | .predicate' "${spdx_sig_bundle}" >"${dsse_spdx}" 2>/dev/null ||
-       ! jq -S '.' "${spdx_path}" >"${detached_spdx}" 2>/dev/null ||
-       ! cmp -s "${dsse_spdx}" "${detached_spdx}"
+    local dsse_match_rc=0
+    {
+      jq -S '.dsseEnvelope.payload | @base64d | fromjson | .predicate' "${spdx_sig_bundle}" >"${dsse_spdx}" 2>/dev/null &&
+        jq -S '.' "${spdx_path}" >"${detached_spdx}" 2>/dev/null &&
+        cmp -s "${dsse_spdx}" "${detached_spdx}"
+    } || dsse_match_rc=$?
+    if [[ "${dsse_match_rc}" -ne 0 ]]
     then
       st_cosign_spdx="failed"
       err_msg="Detached SPDX JSON does not match signed cosign DSSE predicate for ${parsed_release_filename}"
@@ -926,8 +938,7 @@ verify_one_formula() {
   fi
 
   # 5. Validate SPDX 2.3 and CycloneDX JSON schemas and package counts.
-  if ! jq -e '.spdxVersion == "SPDX-2.3" and (.name | type == "string" and length > 0) and (.packages | type == "array")' \
-     "${spdx_path}" >/dev/null 2>&1
+  if ! jq -e '.spdxVersion == "SPDX-2.3" and (.name | type == "string" and length > 0) and (.packages | type == "array")' "${spdx_path}" >/dev/null 2>&1
   then
     st_spdx="failed"
     err_msg="Invalid SPDX 2.3 JSON document: ${parsed_release_filename}.spdx.json"
@@ -938,8 +949,7 @@ verify_one_formula() {
   spdx_pkg_count="$(jq '.packages | length' "${spdx_path}")"
   st_spdx="passed"
 
-  if ! jq -e '.bomFormat == "CycloneDX" and (.specVersion | type == "string" and length > 0)' \
-     "${cdx_path}" >/dev/null 2>&1
+  if ! jq -e '.bomFormat == "CycloneDX" and (.specVersion | type == "string" and length > 0)' "${cdx_path}" >/dev/null 2>&1
   then
     st_cdx="failed"
     err_msg="Invalid CycloneDX JSON document: ${parsed_release_filename}.cdx.json"

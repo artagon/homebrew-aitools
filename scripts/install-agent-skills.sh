@@ -427,6 +427,12 @@ then
   exit 0
 fi
 
+no_agent_selected() {
+  [[ "${want_claude}" -eq 0 ]] && [[ "${want_codex}" -eq 0 ]] && [[ "${want_agy}" -eq 0 ]] &&
+    [[ "${want_kimi}" -eq 0 ]] && [[ "${want_grok}" -eq 0 ]] && [[ "${want_copilot}" -eq 0 ]] &&
+    [[ "${want_opencode}" -eq 0 ]] && [[ "${want_gemini}" -eq 0 ]] && [[ "${want_qwen}" -eq 0 ]]
+}
+
 # ── Auto-Detection when no specific CLI chosen ───────────────────────────────
 if [[ "${explicit_selection}" -eq 0 ]] || [[ "${want_all}" -eq 1 ]]
 then
@@ -441,9 +447,7 @@ then
   detect_qwen && want_qwen=1
 
   # If nothing detected at all, default to cross-agent shared root
-  if [[ "${want_claude}" -eq 0 ]] && [[ "${want_codex}" -eq 0 ]] && [[ "${want_agy}" -eq 0 ]] &&
-     [[ "${want_kimi}" -eq 0 ]] && [[ "${want_grok}" -eq 0 ]] && [[ "${want_copilot}" -eq 0 ]] &&
-     [[ "${want_opencode}" -eq 0 ]] && [[ "${want_gemini}" -eq 0 ]] && [[ "${want_qwen}" -eq 0 ]]
+  if no_agent_selected
   then
     echo "No specific agent CLI detected on host. Defaulting to shared ~/.agents/skills..."
     want_shared=1
