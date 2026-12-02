@@ -1,0 +1,12 @@
+{
+  "name": "artagon-agent-beacon",
+  "displayName": "Artagon Agent Beacon",
+  "version": "0.1.0",
+  "description": "Local-first cross-harness agent telemetry, reviewed project memory, dashboard lenses, session handoff, and stdio MCP workflows for artagon/aitools/agent-beacon.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT"
+}

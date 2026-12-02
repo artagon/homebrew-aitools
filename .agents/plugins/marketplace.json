@@ -5,6 +5,18 @@
   },
   "plugins": [
     {
+      "name": "artagon-agent-beacon",
+      "source": {
+        "source": "local",
+        "path": "./plugins/artagon-agent-beacon"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "memory"
+    },
+    {
       "name": "artagon-ast-grep",
       "source": {
         "source": "local",

@@ -1,0 +1,5 @@
+This package contains original Artagon setup documentation (`beacon-setup`) and
+local-first adaptations of MIT-licensed Agent Skills from Asymptote Labs
+(`Asymptote-Labs/agent-beacon` `v1.3.68`, commit
+`bb827b99d0ef6089db2e9d6b5c959ed426cc6dd8`, Copyright (c) 2026 Asymptote Labs,
+MIT License; see `LICENSE`, `UPSTREAM.md`, and `upstream-manifest.json`).

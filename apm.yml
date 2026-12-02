@@ -20,6 +20,11 @@ marketplace:
   copilot:
     output: .github/plugin/marketplace.json
   packages:
+    - name: artagon-agent-beacon
+      source: ./plugins/artagon-agent-beacon
+      version: "0.1.0"
+      category: memory
+      description: Local-first cross-harness agent telemetry, reviewed project memory, dashboard lenses, session handoff, and stdio MCP workflows for artagon/aitools/agent-beacon.
     - name: artagon-ast-grep
       source: ./plugins/artagon-ast-grep
       version: "0.1.0"

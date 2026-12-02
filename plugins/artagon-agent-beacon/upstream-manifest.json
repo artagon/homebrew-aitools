@@ -1,0 +1,51 @@
+{
+  "upstream": "https://github.com/Asymptote-Labs/agent-beacon",
+  "tag": "v1.3.68",
+  "commit": "bb827b99d0ef6089db2e9d6b5c959ed426cc6dd8",
+  "license": "MIT",
+  "license_sha256": "083b5d7f980521a76359c5bf9892ae051e3b6c31838a86e197e20f7879100457",
+  "files": [
+    {
+      "adapted_path": "LICENSE",
+      "source_path": "LICENSE",
+      "sha256": "083b5d7f980521a76359c5bf9892ae051e3b6c31838a86e197e20f7879100457",
+      "git_blob": "7ab28593d69dc5c0d20f994a1d8502effa7c2918"
+    },
+    {
+      "adapted_path": "skills/beacon-memory-recall/SKILL.md",
+      "source_path": "agent-skills/skills/beacon-memory-recall/SKILL.md",
+      "sha256": "43a26b7f33c2e8d5eb23a4d74c4c2da0456732344b883d5f8e26f553a6a98a14",
+      "git_blob": "b41aa6e108986018dc245b157625b5b1ef35db1d"
+    },
+    {
+      "adapted_path": "skills/beacon-memory-distill/SKILL.md",
+      "source_path": "agent-skills/skills/beacon-memory-distill/SKILL.md",
+      "sha256": "16f2233610ee8713945902b055e4e1b4f11a47d6db56d316daa117631fce3509",
+      "git_blob": "957e8bb4f72ab2e4a2873aa2cc53b2caee5ef255"
+    },
+    {
+      "adapted_path": "skills/beacon-memory-distill/references/lesson-quality.md",
+      "source_path": "agent-skills/skills/beacon-memory-distill/references/lesson-quality.md",
+      "sha256": "7afca1c2eb04a8acdf4f38c31be87d56ea52f23fe433a4da6d8f5592629dcbdd",
+      "git_blob": "a49af13e26c35273c7fdb32046bfa3bdfce54b42"
+    },
+    {
+      "adapted_path": "skills/beacon-memory-promote/SKILL.md",
+      "source_path": "agent-skills/skills/beacon-memory-promote/SKILL.md",
+      "sha256": "e2e7ff2ce78f993715c1d51eb9533a26c3ca646c4e15313eefb76c414cc182c3",
+      "git_blob": "1e6aea55c5f5a225c77bd7ebd72fcd4a607ee110"
+    },
+    {
+      "adapted_path": "skills/beacon-lens-create/SKILL.md",
+      "source_path": "agent-skills/skills/beacon-lens-create/SKILL.md",
+      "sha256": "59a7125dff5ed25b9b53ac867b64987947c587d541b56985c2f0719f8f64dd03",
+      "git_blob": "ba4bfbbbd70ca80fa6851e7494481121dea602f6"
+    },
+    {
+      "adapted_path": "skills/beacon-session-handoff/SKILL.md",
+      "source_path": "agent-skills/skills/beacon-session-handoff/SKILL.md",
+      "sha256": "e75560137bb1cf1c7af66b36888b8ca180f041bd867bf4318df43436c4895900",
+      "git_blob": "e4a56f10cebddaf58ae7ac33d8a15e733db8ec4a"
+    }
+  ]
+}

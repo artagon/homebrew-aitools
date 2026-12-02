@@ -1,0 +1,22 @@
+{
+  "name": "artagon-agent-beacon",
+  "version": "0.1.0",
+  "description": "Local-first cross-harness agent telemetry, reviewed project memory, dashboard lenses, session handoff, and stdio MCP workflows for artagon/aitools/agent-beacon.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Artagon Agent Beacon",
+    "shortDescription": "Local-first cross-harness agent memory, lenses, handoff, and Beacon CLI setup",
+    "longDescription": "Portable local-first workflows for artagon/aitools/agent-beacon covering hardened endpoint setup, stdio MCP registration, offline threat-rule packs, cross-harness project memory recall, distillation, and promotion, sandboxed dashboard lenses, and session handoff.",
+    "developerName": "Artagon",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive"
+    ]
+  }
+}
