@@ -59,6 +59,15 @@ skill records the local timings, retrieval results, and profile-switch commands.
 Edit the skill text before the npm build so the CLI and both tap installers
 deliver the same guidance. [QMD formula](../../../Formula/qmd.rb)
 
+## Tap Documentation Synchronization (Hard Rule)
+
+Keep **all** tap documentation synchronized on every formula, cask, skill, or plugin change (`0` stale references):
+
+1. **Auto-generated inventories**: Keep `README.md` (`TAP_BADGES`, `TAP_INVENTORY`, `BOTTLE_PROVENANCE_TABLE`) and `ABOUT.md` (`ABOUT_INVENTORY`) in sync via `./scripts/update-tap-docs.sh` and `./scripts/update-readme-bottles.sh` (`publish.yml` refreshes fenced blocks automatically when publishing formula bottles; never edit inside `BEGIN`/`END` markers manually).
+2. **Hand-maintained `README.md` tables and sections**: Update `Quick Start`, `Domain Taxonomy` counts, `Formula Catalog by Domain`, `MCP Server Reference`, the `## Bundled Agent Skills & Plugins` `pkgshare` / `apm/<formula>/` table, and the `### Repo-Hosted OpenAPM Tool Plugins` table whenever formulae, casks, skills, `pkgshare/apm` packages, or plugins are added or changed.
+3. **Companion docs**: Keep `ABOUT.md` (capability-domain counts and plugin catalog), `docs/packages/README.md` (and `docs/packages/<name>/AGENTS.md` where applicable), and `docs/agent-context.md` aligned.
+4. **`publish.yml` compatibility rule**: Because formula PRs must remain `Formula/*.rb`-only for `publish.yml`'s `check_protected_paths` and atomic bottle publishing, land hand-written doc updates in a companion non-formula docs PR (or in plugin PR A) right alongside the formula PR so docs never drift. Verify non-formula doc/plugin/cask PRs with `./scripts/update-tap-docs.sh --check` and `bats --tap tests/tap_docs.bats` (gated by `run_tap_docs_check`, which skips `Formula/*.rb`-only PRs).
+
 ## Shell & Static Analysis Rules
 
 - Target macOS `/bin/bash` `3.2` with `set -euo pipefail`. Keep arrays non-empty before `"${arr[@]}"` expansion (or use `${arr[@]+"${arr[@]}"}`), and never use `mapfile`, `readarray`, `declare -A`, or `local -n`.
@@ -75,8 +84,10 @@ rtk brew audit --cask --strict --online artagon/aitools/<cask>
 rtk brew livecheck artagon/aitools/<name>
 rtk brew livecheck --cask artagon/aitools/<cask>
 scripts/autobump.sh rewrite Formula/<name>.rb <old_ver> <new_ver>
+./scripts/update-tap-docs.sh --check
 ast-grep test --config sgconfig.yml
 ast-grep scan --config sgconfig.yml . .github/workflows
+BATS_BASH32=/bin/bash BATS_MODERN_BASH="$(brew --prefix)/bin/bash" rtk proxy bats --tap tests/tap_docs.bats
 BATS_BASH32=/bin/bash BATS_MODERN_BASH="$(brew --prefix)/bin/bash" rtk proxy bats --tap tests/verify_provenance.bats
 BATS_BASH32=/bin/bash BATS_MODERN_BASH="$(brew --prefix)/bin/bash" rtk proxy bats --tap tests/cask_postflight_defaults.bats
 ```
