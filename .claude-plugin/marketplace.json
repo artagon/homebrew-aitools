@@ -6,6 +6,13 @@
   },
   "plugins": [
     {
+      "name": "artagon-agent-beacon",
+      "description": "Local-first cross-harness agent telemetry, reviewed project memory, dashboard lenses, session handoff, and stdio MCP workflows for artagon/aitools/agent-beacon.",
+      "version": "0.1.0",
+      "category": "memory",
+      "source": "./plugins/artagon-agent-beacon"
+    },
+    {
       "name": "artagon-ast-grep",
       "description": "Structural AST code search, declaration outlines, repository lint rules, and Valhalla Java setup for ast-grep.",
       "version": "0.1.0",

@@ -448,7 +448,7 @@ Formulae staging reusable `SKILL.md` bundles, native OpenAPM (`pkgshare/apm/<for
 
 ### Repo-Hosted OpenAPM Tool Plugins (`plugins/`)
 
-This tap also ships **11** standalone, zero-coupling 4-harness plugins under [`plugins/`](plugins) published through [`apm.yml`](apm.yml), [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json), [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json), and [`.github/plugin/marketplace.json`](.github/plugin/marketplace.json) for native **Claude Code**, **OpenAI Codex**, **Antigravity (`agy`)**, **GitHub Copilot CLI**, and **OpenAPM** (`claude`, `codex`, `copilot`, `cursor`, `gemini`, `opencode`, and `antigravity`). After `brew tap artagon/aitools` (or `brew update`), every plugin is also available offline at `$(brew --repository artagon/aitools)/plugins/artagon-<name>`:
+This tap also ships **12** standalone, zero-coupling 4-harness plugins under [`plugins/`](plugins) published through [`apm.yml`](apm.yml), [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json), [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json), and [`.github/plugin/marketplace.json`](.github/plugin/marketplace.json) for native **Claude Code**, **OpenAI Codex**, **Antigravity (`agy`)**, **GitHub Copilot CLI**, and **OpenAPM** (`claude`, `codex`, `copilot`, `cursor`, `gemini`, `opencode`, and `antigravity`). After `brew tap artagon/aitools` (or `brew update`), every plugin is also available offline at `$(brew --repository artagon/aitools)/plugins/artagon-<name>`:
 
 ```sh
 # Claude Code (native marketplace):
@@ -477,6 +477,7 @@ apm install "$(brew --repository artagon/aitools)/plugins/artagon-ck" --target c
 
 | Plugin | Paired Tap Formula(e) | Contents | Hooks / Agents |
 | :--- | :--- | :--- | :--- |
+| [`artagon-agent-beacon`](plugins/artagon-agent-beacon/README.md) | `artagon/aitools/agent-beacon` | 6 local-first skills (`beacon-setup`, `beacon-memory-{recall,distill,promote}`, `beacon-lens-create`, `beacon-session-handoff`) + `lesson-quality.md` | Skills only |
 | [`artagon-ast-grep`](plugins/artagon-ast-grep/README.md) | `artagon/aitools/ast-grep-valhalla` | 4 skills (`ast-grep`, `ast-grep-outline`, `ast-grep-rules`, `ast-grep-setup`) + read-only `ast-grep-doctor.sh` | Skills only |
 | [`artagon-basic-memory`](plugins/artagon-basic-memory/README.md) | `artagon/aitools/basic-memory` | `basic-memory` skill (local-stdio-only wrapper, `bm` CLI, `bm_*` MCP tools) | Skills only |
 | [`artagon-ck`](plugins/artagon-ck/README.md) | `artagon/aitools/ck` | 3 skills (`ck-search`, `ck-setup`, `ck-troubleshoot`) + `ck-doctor.sh` | Opt-in zero-fork `SessionStart` warm-up (`ARTAGON_CK_WARMUP=1`) |
