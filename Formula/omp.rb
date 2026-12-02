@@ -9,10 +9,10 @@ class Omp < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/omp-19.3.0"
-    sha256 arm64_tahoe:  "497d74e1f642ccfea3e28cecd2b84e917f71ab3a2016e3312dfaa8e8b9f8d5b2"
-    sha256 arm64_linux:  "4edb5d316a088080ec97b6a37fcfe2eaa09e974b54773cf5495fecf9d3cadef7"
-    sha256 x86_64_linux: "6f99120e01ac3396c563e0c16656b9de3f3a9e24aea5d24b02d6b494944db852"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/omp-19.4.0"
+    sha256 arm64_tahoe:  "1a5c06925be54b7830edccbf169f783e9d90bfe71d4a0c3f7e27ee2b4d7aed46"
+    sha256 arm64_linux:  "f0aa02f9c72da6d7ce4842af1305ba831568606a5696dbbb34c2cc282609a440"
+    sha256 x86_64_linux: "807454271813728265b617e488739d5aab6cd336f8861bae1f4b9520259b2c03"
   end
 
   on_macos do
