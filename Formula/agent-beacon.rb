@@ -14,9 +14,6 @@ class AgentBeacon < Formula
 
   depends_on "go" => :build
 
-  conflicts_with "asymptote-labs/tap/beacon",
-                 because: "both install `beacon`, `beacon-hooks`, and `beacon-otelcol` binaries"
-
   resource "artagon-plugins" do
     url "https://github.com/artagon/homebrew-aitools/archive/7a04fec41a826bba862754a81cf28a21558f38e4.tar.gz"
     sha256 "7e574c095bc34c245eaa1173ff7df479344f437f6542e878269e90794cf914cc"
