@@ -12,10 +12,10 @@ class ClaudeMem < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/claude-mem-17.1.1"
-    sha256               arm64_tahoe:  "67b321b18acbec0164cb7029ef327ae5f9b8de3d4dad230e51ba55b07d66475a"
-    sha256 cellar: :any, arm64_linux:  "87c6c2305467a849f3dc77fd53f406e1f69e015120f565288d024c3115eb5047"
-    sha256 cellar: :any, x86_64_linux: "934fa15206d038d6faece9245b7a1e746ed5af47df6554d6727fb90bbf233684"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/claude-mem-17.1.2"
+    sha256               arm64_tahoe:  "ff5b65483fb406e02bb72ec3f8b9dab53858b6ab5fde41b1d59de3ad9b9be760"
+    sha256 cellar: :any, arm64_linux:  "0200080b0cf8a994762851199df5c6d338f1fc1eea4a77c779c567e3d69377b4"
+    sha256 cellar: :any, x86_64_linux: "07d781d64290d2f33e2734d3b6c2ce1d6e7b188e2c78be7588f31f4c6267218a"
   end
 
   depends_on "bun"
