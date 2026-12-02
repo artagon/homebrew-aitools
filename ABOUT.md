@@ -29,12 +29,13 @@ Live formula and macOS cask definitions, upstream versions, SHA-256 checksums, a
 <!-- BEGIN ABOUT_INVENTORY -->
 <!-- Auto-generated from Formula/*.rb and Casks/*.rb by scripts/update-tap-docs.sh (and refreshed automatically by publish.yml). Do not edit manually. -->
 
-This tap currently packages **60** tools: **54** formulae (**54** bottled, **0** source-only) and **6** macOS casks.
+This tap currently packages **61** tools: **55** formulae (**55** bottled, **0** source-only) and **6** macOS casks.
 
 | Tool | Kind | Version | License | Bottles | Summary |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | [`adrkit`](Formula/adrkit.rb) | Formula | `0.20.0_1` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [mbeacom/adrkit](https://github.com/mbeacom/adrkit) — Architecture governance CLI and MCP server for AI coding agents |
 | [`agency-agents`](Formula/agency-agents.rb) | Formula | `2026.11.09` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) — Specialized AI agent persona catalog and multi-tool installer |
+| [`agent-beacon`](Formula/agent-beacon.rb) | Formula | `1.3.68` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [Asymptote-Labs/agent-beacon](https://github.com/Asymptote-Labs/agent-beacon) — Local-first cross-harness agent telemetry, memory, and MCP server |
 | [`agent-mail`](Formula/agent-mail.rb) | Formula | `0.3.41_1` | Custom (`LICENSE`) | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [Dicklesworthstone/mcp_agent_mail_rust](https://github.com/Dicklesworthstone/mcp_agent_mail_rust) — Asynchronous coordination MCP server and CLI for AI coding agents |
 | [`agent-skills`](Formula/agent-skills.rb) | Formula | `0.6.18_1` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) — Production-grade software engineering skills and checklists for AI agents |
 | [`agent-tincan`](Formula/agent-tincan.rb) | Formula | `0.35.0` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [agenttincan.com](https://agenttincan.com) — Tailscale-based relay and MCP bridge for AI agent collaboration |
