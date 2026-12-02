@@ -234,7 +234,7 @@ case_docs_only_pr() {
   assert_output_eq "$out_about" run_readme_check "false"
   assert_output_eq "$out_about" run_tap_docs_check "true"
 
-  # Nested Markdown doc change triggers scoped brew style (rubocop-md) without bottle builds.
+  # Nested Markdown doc change triggers scoped brew style (rubocop-md) and tap docs completeness checks without bottle builds.
   local out_other_doc="$BATS_TEST_TMPDIR/out-other-doc.txt"
   git -C "$repo" checkout -q -b other-doc-pr "$base_sha"
   mkdir -p "$repo/docs"
@@ -252,16 +252,53 @@ case_docs_only_pr() {
   assert_output_eq "$out_other_doc" run_lint_job "true"
   assert_output_eq "$out_other_doc" needs_homebrew_in_lint "true"
   assert_output_eq "$out_other_doc" run_readme_check "false"
-  assert_output_eq "$out_other_doc" run_tap_docs_check "false"
+  assert_output_eq "$out_other_doc" run_tap_docs_check "true"
   assert_output_eq "$out_other_doc" run_lock_check "false"
 
-  # Non-Markdown non-code file change skips the entire lint job and Homebrew setup.
+  # AGENTS.md change triggers scoped brew style and tap docs completeness checks without bottle builds.
+  local out_agents="$BATS_TEST_TMPDIR/out-agents.txt"
+  git -C "$repo" checkout -q -b agents-pr "$base_sha"
+  printf '# Tap rules\n' >"$repo/AGENTS.md"
+  git -C "$repo" add AGENTS.md
+  git -C "$repo" commit -q -m "docs: update AGENTS.md"
+  head_sha="$(git -C "$repo" rev-parse HEAD)"
+
+  run_plan_in_repo "$shell_bin" "$repo" "$out_agents" \
+    EVENT_NAME=pull_request BASE_SHA="$base_sha" HEAD_SHA="$head_sha"
+
+  assert_output_eq "$out_agents" has_formulae "false"
+  assert_output_eq "$out_agents" changed_style_files_json '["AGENTS.md"]'
+  assert_output_eq "$out_agents" run_brew_style "true"
+  assert_output_eq "$out_agents" run_lint_job "true"
+  assert_output_eq "$out_agents" needs_homebrew_in_lint "true"
+  assert_output_eq "$out_agents" run_readme_check "false"
+  assert_output_eq "$out_agents" run_tap_docs_check "true"
+
+  # tests/tap_docs.bats change triggers Bats lint, ast-grep, and tap docs completeness checks.
+  local out_tap_docs_test="$BATS_TEST_TMPDIR/out-tap-docs-test.txt"
+  git -C "$repo" checkout -q -b tap-docs-bats-pr "$base_sha"
+  printf '#!/usr/bin/env bats\n' >"$repo/tests/tap_docs.bats"
+  git -C "$repo" add tests/tap_docs.bats
+  git -C "$repo" commit -q -m "test: update tap_docs.bats"
+  head_sha="$(git -C "$repo" rev-parse HEAD)"
+
+  run_plan_in_repo "$shell_bin" "$repo" "$out_tap_docs_test" \
+    EVENT_NAME=pull_request BASE_SHA="$base_sha" HEAD_SHA="$head_sha"
+
+  assert_output_eq "$out_tap_docs_test" has_formulae "false"
+  assert_output_eq "$out_tap_docs_test" run_bats_lint "true"
+  assert_output_eq "$out_tap_docs_test" run_ast_grep "true"
+  assert_output_eq "$out_tap_docs_test" run_tap_docs_check "true"
+  assert_output_eq "$out_tap_docs_test" needs_homebrew_in_lint "true"
+  assert_output_eq "$out_tap_docs_test" run_lint_job "true"
+
+  # Non-Markdown non-code file change outside docs/ skips the entire lint job and Homebrew setup.
   local out_plain_txt="$BATS_TEST_TMPDIR/out-plain-txt.txt"
   git -C "$repo" checkout -q -b plain-txt-pr "$base_sha"
-  mkdir -p "$repo/docs"
-  printf 'plain notes\n' >"$repo/docs/notes.txt"
-  git -C "$repo" add docs/notes.txt
-  git -C "$repo" commit -q -m "docs: add plain text note"
+  mkdir -p "$repo/misc"
+  printf 'plain notes\n' >"$repo/misc/notes.txt"
+  git -C "$repo" add misc/notes.txt
+  git -C "$repo" commit -q -m "chore: add plain text note"
   head_sha="$(git -C "$repo" rev-parse HEAD)"
 
   run_plan_in_repo "$shell_bin" "$repo" "$out_plain_txt" \
@@ -765,6 +802,7 @@ case_plugins_and_marketplace_pr() {
   assert_output_eq "$out_hook" run_brew_readall "false"
   assert_output_eq "$out_hook" run_ast_grep "true"
   assert_output_eq "$out_hook" run_plugin_bats "true"
+  assert_output_eq "$out_hook" run_tap_docs_check "true"
   assert_output_eq "$out_hook" run_qmd_bats "false"
   assert_output_eq "$out_hook" run_provenance_bats "false"
   assert_output_eq "$out_hook" needs_homebrew_in_lint "true"
@@ -786,6 +824,7 @@ case_plugins_and_marketplace_pr() {
   assert_output_eq "$out_skill" run_brew_style "true"
   assert_output_eq "$out_skill" run_ast_grep "true"
   assert_output_eq "$out_skill" run_plugin_bats "true"
+  assert_output_eq "$out_skill" run_tap_docs_check "true"
   assert_output_eq "$out_skill" run_qmd_bats "false"
   assert_output_eq "$out_skill" needs_homebrew_in_lint "true"
   assert_output_eq "$out_skill" run_lint_job "true"

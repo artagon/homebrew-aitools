@@ -539,6 +539,7 @@ main()
       plugins/* | apm.yml | .claude-plugin/* | .agents/plugins/* | .github/plugin/*)
         touched_ast_grep="true"
         touched_plugin_bats="true"
+        touched_tap_docs="true"
         ;;
       rules/* | rule-tests/* | sgconfig.yml)
         touched_ast_grep="true"
@@ -556,6 +557,7 @@ main()
         touched_provenance="true"
         touched_plugin_bats="true"
         touched_qmd_bats="true"
+        touched_tap_docs="true"
         ;;
       versions/*)
         touched_lock="true"
@@ -564,7 +566,7 @@ main()
         touched_readme="true"
         touched_tap_docs="true"
         ;;
-      ABOUT.md)
+      ABOUT.md | AGENTS.md | docs/*)
         touched_tap_docs="true"
         ;;
       *) ;;
@@ -611,7 +613,8 @@ main()
     esac
 
     case "${path}" in
-      scripts/update-tap-docs.sh | scripts/update-readme-bottles.sh | scripts/ci/verify-patch-policy.sh)
+      scripts/update-tap-docs.sh | scripts/update-readme-bottles.sh | scripts/ci/verify-patch-policy.sh | \
+        tests/tap_docs.bats | tests/helpers/tap_docs_helper.bash)
         touched_tap_docs="true"
         ;;
       *) ;;
@@ -695,6 +698,7 @@ main()
     "${run_plugin_bats}"
     "${run_qmd_bats}"
     "${run_installer_bats_standalone}"
+    "${run_tap_docs_check}"
   )
   for flag in "${homebrew_lint_flags[@]}"
   do

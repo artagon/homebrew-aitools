@@ -185,8 +185,10 @@ version numbers so parallel formula pull requests do not conflict.
 ## Bottles
 
 - `tests.yml` gates `test-bot` on `lint` (`ubuntu-24.04`, which also runs
-  `tests/verify_provenance.bats`, `tests/ci_workflow_plan.bats`, and
-  `tests/cask_postflight_defaults.bats` with zero macOS runners) and defaults
+  `tests/verify_provenance.bats`, `tests/ci_workflow_plan.bats`,
+  `tests/update_tap_docs.bats`, `tests/plugin_apm_packaging.bats`,
+  `tests/cask_postflight_defaults.bats`, and — on docs/plugin/cask PRs and
+  `push` to `main` — `tests/tap_docs.bats` with zero macOS runners) and defaults
   pull requests and `autobump.yml` dispatches to Linux bottle builders
   (`ubuntu-24.04` for `x86_64_linux`, `ubuntu-24.04-arm` for `arm64_linux`),
   failing immediately if `skipped_or_failed_formulae` is non-empty. Opt into
@@ -283,8 +285,17 @@ version numbers so parallel formula pull requests do not conflict.
 - `publish.yml` runs `scripts/update-readme-bottles.sh` and `scripts/update-tap-docs.sh` after merging `bottle do`
   blocks so `README.md`'s fenced `TAP_BADGES`, `TAP_INVENTORY`, and `BOTTLE_PROVENANCE_TABLE` blocks and `ABOUT.md`'s
   fenced `ABOUT_INVENTORY` block stay synchronized with `Formula/*.rb` and `Casks/*.rb` without creating merge conflicts
-  across parallel formula PRs. `tests.yml` verifies `./scripts/update-tap-docs.sh --check` on pushes to `main` and on PRs
-  touching `README.md`, `ABOUT.md`, `Casks/*`, or the doc-updater scripts.
+  across parallel formula PRs. Hand-maintained tap documentation (`README.md` Quick Start, Domain Taxonomy, Formula
+  Catalog by Domain, MCP Server Reference, `## Bundled Agent Skills & Plugins` `pkgshare` table, and
+  `### Repo-Hosted OpenAPM Tool Plugins` table; `ABOUT.md` capability domains and plugin catalog;
+  `docs/packages/README.md` / `docs/packages/<name>/AGENTS.md`; and `docs/agent-context.md`) must stay synchronized on
+  every formula, cask, skill, or plugin change. Because formula PRs must remain `Formula/*.rb`-only for
+  `publish.yml`'s `check_protected_paths` and atomic bottle publishing, land hand-written doc updates in a companion
+  non-formula docs PR (or in plugin PR A) right alongside the formula PR. `tests.yml` verifies
+  `./scripts/update-tap-docs.sh --check` and `bats --tap tests/tap_docs.bats` under `run_tap_docs_check` on `push` to
+  `main` and on PRs touching `README.md`, `ABOUT.md`, `AGENTS.md`, `docs/*`, `plugins/*`, `Casks/*`,
+  `tests/tap_docs.bats`, or the doc-updater scripts (and skips `Formula/*.rb`-only PRs so formula publishing never
+  deadlocks).
 - Multi-step CI logic lives in `scripts/ci/` (`common.sh` non-executable sourced
   `ci::*` library, `build-provenance-manifest.sh`, `stage-backfill.sh`,
   `sign-and-attest.sh`, `publish-bottles.sh`, and `verify-patch-policy.sh`) with

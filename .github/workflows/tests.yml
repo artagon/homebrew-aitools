@@ -129,6 +129,7 @@ jobs:
           RUN_PLUGIN_BATS: ${{ needs.plan.outputs.run_plugin_bats }}
           RUN_PROVENANCE_BATS: ${{ needs.plan.outputs.run_provenance_bats }}
           RUN_QMD_BATS: ${{ needs.plan.outputs.run_qmd_bats }}
+          RUN_TAP_DOCS_CHECK: ${{ needs.plan.outputs.run_tap_docs_check }}
         run: |
           pkgs=()
           if [[ "${RUN_AST_GREP}" = "true" ]]; then
@@ -137,7 +138,7 @@ jobs:
           if [[ "${RUN_BATS_LINT}" = "true" ]]; then
             pkgs+=(shellcheck shfmt)
           fi
-          if [[ "${RUN_PROVENANCE_BATS}" = "true" || "${RUN_CASK_BATS}" = "true" || "${RUN_INSTALLER_BATS_STANDALONE}" = "true" || "${RUN_PLUGIN_BATS}" = "true" || "${RUN_QMD_BATS}" = "true" ]]; then
+          if [[ "${RUN_PROVENANCE_BATS}" = "true" || "${RUN_CASK_BATS}" = "true" || "${RUN_INSTALLER_BATS_STANDALONE}" = "true" || "${RUN_PLUGIN_BATS}" = "true" || "${RUN_QMD_BATS}" = "true" || "${RUN_TAP_DOCS_CHECK}" = "true" ]]; then
             pkgs+=(bats-core)
             command -v jq >/dev/null 2>&1 || pkgs+=(jq)
             command -v shellcheck >/dev/null 2>&1 || pkgs+=(shellcheck)
@@ -276,6 +277,12 @@ jobs:
       - name: Verify README and ABOUT tap tool inventories
         if: needs.plan.outputs.run_tap_docs_check == 'true'
         run: ./scripts/update-tap-docs.sh --check
+
+      - name: Run tap documentation completeness Bats suite
+        if: needs.plan.outputs.run_tap_docs_check == 'true'
+        run: |
+          BATS_BASH32=/bin/bash BATS_MODERN_BASH="$(command -v bash)" \
+            bats --tap tests/tap_docs.bats
 
       - name: Verify versions/aitools-lock.json parity
         if: needs.plan.outputs.run_lock_check == 'true'
