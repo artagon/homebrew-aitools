@@ -163,7 +163,8 @@ TGREP_LOCK_HELD=0
 
 # Invoked explicitly before run_refresh returns and as EXIT trap defense-in-depth.
 # shellcheck disable=SC2329
-release_tgrep_lock() {
+release_tgrep_lock()
+{
   if [[ "${TGREP_LOCK_HELD:-0}" -eq 1 && -n "${TGREP_LOCK_DIR:-}" ]]
   then
     rm -f -- "${TGREP_OWNER_FILE}" 2>/dev/null || true
@@ -172,7 +173,8 @@ release_tgrep_lock() {
   fi
 }
 
-run_refresh() {
+run_refresh()
+{
   local debounce="${TGREP_REFRESH_DEBOUNCE_SEC:-5}"
   local lock_dir="${tgrep_dir}/.refresh.lock"
   local reap_dir="${tgrep_dir}/.refresh.reap"

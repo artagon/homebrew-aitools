@@ -16,12 +16,14 @@ SCRIPTS_DIR="$(cd "${CI_DIR}/.." && pwd -P)"
 # shellcheck source=scripts/ci/common.sh
 source "${CI_DIR}/common.sh"
 
-list_releases_json() {
+list_releases_json()
+{
   local repo_slug="$1"
   gh api --paginate "repos/${repo_slug}/releases?per_page=100" | jq -s 'add // []'
 }
 
-check_protected_paths() {
+check_protected_paths()
+{
   local base_sha="$1"
   local head_sha="$2"
   local allow_wf="$3"
@@ -37,7 +39,8 @@ check_protected_paths() {
   fi
 }
 
-is_open_target_pr() {
+is_open_target_pr()
+{
   local pr_json="$1"
   local expected_head="$2"
   [[ "$(printf '%s\n' "${pr_json}" | jq -r .state)" = "OPEN" ]] &&

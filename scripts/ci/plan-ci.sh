@@ -29,7 +29,8 @@ readonly STYLE_FILE_RE='^(Formula/[^/]+\.rb|Casks/[^/]+\.rb|(scripts|plugins)/(.
 work_dir=""
 # Invoked indirectly via `trap cleanup EXIT`.
 # shellcheck disable=SC2329
-cleanup() {
+cleanup()
+{
   local rc=$?
   if [[ -n "${work_dir}" && -d "${work_dir}" ]]
   then
@@ -39,7 +40,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-require_formula_path() {
+require_formula_path()
+{
   local path="$1"
   if [[ "${path}" == Formula/* ]]
   then
@@ -50,14 +52,16 @@ require_formula_path() {
   fi
 }
 
-file_has_line() {
+file_has_line()
+{
   local needle="$1"
   local haystack="$2"
   [[ -s "${haystack}" ]] || return 1
   grep -Fxq -- "${needle}" "${haystack}"
 }
 
-append_unique_sorted() {
+append_unique_sorted()
+{
   local src="$1"
   local dst="$2"
   if [[ -s "${src}" ]]
@@ -70,7 +74,8 @@ append_unique_sorted() {
 
 readonly FORMULA_BODY_STOP_RE='^  (def (install|caveats|post_install)|test [d]o)$|^__END__$'
 
-parse_intra_tap_deps() {
+parse_intra_tap_deps()
+{
   local f="" src=""
   local -a formula_files=()
   shopt -s nullglob
@@ -102,7 +107,8 @@ parse_intra_tap_deps() {
   done
 }
 
-build_shards_tsv() {
+build_shards_tsv()
+{
   local changed_file="$1"
   local deps_file="$2"
   local max_shards="$3"
@@ -201,7 +207,8 @@ build_shards_tsv() {
   ' "${changed_file}" "${deps_file}"
 }
 
-main() {
+main()
+{
   local event_name="${EVENT_NAME:-}"
   local base_sha="${BASE_SHA:-}"
   local head_sha="${HEAD_SHA:-}"

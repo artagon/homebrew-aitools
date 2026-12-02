@@ -23,7 +23,8 @@ readonly CK_DOCTOR_SCRIPT_DIR="${ck_doctor_script_dir}"
 # shellcheck source=plugins/artagon-ck/skills/ck-setup/scripts/ck-probe.sh
 source "${CK_DOCTOR_SCRIPT_DIR}/ck-probe.sh"
 
-ck_doctor::main() {
+ck_doctor::main()
+{
   local root="${1:-${PWD}}" ck="" version="" embeddings="" cache="" models=0 status=null warmup=null
   case "${root}" in
     -h | --help)

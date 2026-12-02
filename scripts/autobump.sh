@@ -45,12 +45,14 @@ hash_re='^[0-9a-f]{64}$'
 commit_sha_re='^[0-9a-f]{40}$'
 plugins_url_re='^[[:space:]]*url "https://github\.com/artagon/homebrew-aitools/archive/([0-9a-f]{40})\.tar\.gz"$'
 
-die() {
+die()
+{
   printf 'autobump: %s\n' "$*" >&2
   exit 1
 }
 
-usage() {
+usage()
+{
   cat >&2 <<'EOF'
 usage: autobump.sh check [formula...]
        autobump.sh write [formula...]
@@ -62,7 +64,8 @@ EOF
   exit 2
 }
 
-sha256_of() {
+sha256_of()
+{
   if command -v shasum >/dev/null 2>&1
   then
     curl -fsSL --retry 3 --user-agent artagon-aitools-autobump "$1" | shasum -a 256 | awk '{ print $1 }'
@@ -72,7 +75,8 @@ sha256_of() {
 }
 
 # Resolve content-addressed files.pythonhosted.org URLs through the PyPI JSON API.
-resolve_pypi_url() {
+resolve_pypi_url()
+{
   local orig_url="$1" old="$2" new="$3"
   local filename="" target_filename="" dist_name="" resolved=""
   filename="${orig_url##*/}"
@@ -89,7 +93,8 @@ resolve_pypi_url() {
 }
 
 # Print FILE with every url that names OLD moved to NEW and the sha256 after it refreshed.
-bump_text() {
+bump_text()
+{
   local file="$1" old="$2" new="$3" line indent orig_url new_url pending="" changed=0 dropped=0
   local pypi_re='^https://files\.pythonhosted\.org/packages/'
   # Versions hold no glob or `&` characters, so the substitution below is literal
@@ -143,7 +148,8 @@ bump_text() {
 }
 
 # Print FILE with its revision incremented, or with `revision 1` added after its license.
-bump_revision() {
+bump_revision()
+{
   local file="$1" line done=0 had_revision=0
   if grep -Eq "${revision_re}" "${file}"
   then
@@ -168,7 +174,8 @@ bump_revision() {
 }
 
 # Print the formulae a bump of NAME changes: the formula, and its dependents for the grammar.
-affected() {
+affected()
+{
   printf '%s\n' "$1"
   if [[ "$1" = "${grammar}" ]]
   then
@@ -177,7 +184,8 @@ affected() {
 }
 
 # Run COMMAND... and write its output over FILE.
-replace_with() {
+replace_with()
+{
   local file="$1"
   shift
   "$@" >"${file}.autobump"
@@ -185,13 +193,15 @@ replace_with() {
 }
 
 # Extract (artifact_role, platform, resource, url, sha256) rows from a formula file.
-extract_formula_lock_rows() {
+extract_formula_lock_rows()
+{
   awk -f "${script_dir}/lib/extract-formula-artifacts.awk" "$1"
 }
 
 # Co-update versions/aitools-lock.json entries for a present tracked formula
 # (covers multi-platform binary formulae like br/bd/agent-mail and acli guest musl resources).
-sync_lockfile_for_formula() {
+sync_lockfile_for_formula()
+{
   local lock_path="$1" formula_file="$2" new_ver="$3" pkg="" rows_json=""
   [[ -f "${lock_path}" ]] || return 0
   [[ "${new_ver}" =~ ${version_re} ]] || die "unexpected version: ${new_ver}"
@@ -210,7 +220,8 @@ sync_lockfile_for_formula() {
 }
 
 # Print FILE with url and sha256 updated strictly inside `resource "artagon-plugins" do ... end`.
-rewrite_artagon_plugins_resource() {
+rewrite_artagon_plugins_resource()
+{
   local file="$1" new_pin_sha="$2" new_sha256="$3"
   local line="" in_block=0 saw_block=0 updated_url=0 updated_sha=0
   local target_url="https://github.com/artagon/homebrew-aitools/archive/${new_pin_sha}.tar.gz"
@@ -260,7 +271,8 @@ rewrite_artagon_plugins_resource() {
 
 # Refresh `resource "artagon-plugins"` in FILE to origin/BASE when its referenced
 # `plugins/<p>` tree drifted from the pinned commit. Caches the archive sha256 once per run.
-refresh_artagon_plugins_pin() {
+refresh_artagon_plugins_pin()
+{
   local file="$1" base="${2:-main}" require_git="${3:-0}"
   local line="" in_block=0 pin_sha="" base_sha="" formula_name="" mapped=""
   local plugin_refs_raw="" ref="" plugin_name="" pin_tree="" base_tree="" needs_refresh=0
@@ -366,7 +378,8 @@ refresh_artagon_plugins_pin() {
 }
 
 # Refresh `resource "artagon-plugins"` + bump `revision` on demand for [formula...].
-sync_plugins_cmd() {
+sync_plugins_cmd()
+{
   local base="main" f="" name=""
   local -a targets=()
   local -a formula_files=()
@@ -426,7 +439,8 @@ sync_plugins_cmd() {
 }
 
 # Write the bump for NAME into the working tree.
-apply_bump() {
+apply_bump()
+{
   local name="$1" old="$2" new="$3" base="${4:-main}" formula
   for formula in $(affected "${name}")
   do
@@ -443,7 +457,8 @@ apply_bump() {
 }
 
 # Print "name<TAB>current<TAB>latest" for each formula with a newer upstream release.
-outdated() {
+outdated()
+{
   local json name old new
   local -a targets=(--tap "${tap}")
   if [[ "$#" -gt 0 ]]
@@ -472,7 +487,8 @@ outdated() {
 
 # Open one pull request for a bump. Runs in its own process, so a failure stops
 # only this bump: `pr` restores the base branch and moves on.
-open_pull_request() {
+open_pull_request()
+{
   local name="$1" old="$2" new="$3" base="$4" branch formula formulae="" existing pr_num head_sha run_count
   local -a paths=()
   branch="bump/${name}-${new}"
@@ -534,7 +550,8 @@ EOF
   fi
 }
 
-main() {
+main()
+{
   local command base="main" name old new dirty="" failures=0
   [[ "$#" -gt 0 ]] || usage
   command="$1"

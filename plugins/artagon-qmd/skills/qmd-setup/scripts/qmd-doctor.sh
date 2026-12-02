@@ -76,7 +76,8 @@ QMD_REMEDIATIONS=()
 QMD_NORM_RESULT=""
 QMD_CANON_RESULT=""
 
-qmd_doctor::usage() {
+qmd_doctor::usage()
+{
   cat <<'EOF'
 Usage: qmd-doctor.sh [--json] [--port PORT] [-h|--help]
 
@@ -95,12 +96,14 @@ Exit codes:
 EOF
 }
 
-qmd_doctor::error() {
+qmd_doctor::error()
+{
   local op="${1}" cause="${2}" recovery="${3}"
   printf 'qmd-doctor: %s failed: %s. Recovery: %s\n' "${op}" "${cause}" "${recovery}" >&2
 }
 
-qmd_doctor::add_warning() {
+qmd_doctor::add_warning()
+{
   local msg="${1}" rec="${2:-}"
   QMD_WARNINGS+=("${msg}")
   if [[ -n "${rec}" ]]
@@ -109,14 +112,16 @@ qmd_doctor::add_warning() {
   fi
 }
 
-qmd_doctor::trim() {
+qmd_doctor::trim()
+{
   local s="${1}"
   s="${s#"${s%%[![:space:]]*}"}"
   s="${s%"${s##*[![:space:]]}"}"
   printf '%s' "${s}"
 }
 
-qmd_doctor::normalize_path() {
+qmd_doctor::normalize_path()
+{
   local raw="${1}"
   local home_dir="${HOME:-}"
   local expanded="${raw}"
@@ -212,7 +217,8 @@ qmd_doctor::normalize_path() {
   fi
 }
 
-qmd_doctor::canonicalize_path() {
+qmd_doctor::canonicalize_path()
+{
   local target="${1}"
   QMD_CANON_RESULT=""
   if [[ -z "${target}" || "${target}" != /* ]]
@@ -290,7 +296,8 @@ qmd_doctor::canonicalize_path() {
   fi
 }
 
-qmd_doctor::detect_env() {
+qmd_doctor::detect_env()
+{
   if [[ -n "${CI:-}" ]]
   then
     QMD_CI_SET="true"
@@ -326,7 +333,8 @@ qmd_doctor::detect_env() {
   fi
 }
 
-qmd_doctor::detect_ram() {
+qmd_doctor::detect_ram()
+{
   local bytes="" kb="" gib="" line="" val=""
   if [[ "${QMD_OS}" == "Darwin" ]]
   then
@@ -383,7 +391,8 @@ qmd_doctor::detect_ram() {
   fi
 }
 
-qmd_doctor::extract_yaml_path_value() {
+qmd_doctor::extract_yaml_path_value()
+{
   local raw="${1}"
   local val=""
   val="$(qmd_doctor::trim "${raw}")"
@@ -410,7 +419,8 @@ qmd_doctor::extract_yaml_path_value() {
   printf '%s' "${val}"
 }
 
-qmd_doctor::audit_index_yml() {
+qmd_doctor::audit_index_yml()
+{
   if [[ -n "${QMD_CONFIG_DIR:-}" ]]
   then
     QMD_INDEX_PATH="${QMD_CONFIG_DIR%/}/index.yml"
@@ -604,7 +614,8 @@ qmd_doctor::audit_index_yml() {
   fi
 }
 
-qmd_doctor::probe_qmd_commands() {
+qmd_doctor::probe_qmd_commands()
+{
   if [[ -z "${QMD_BIN}" ]]
   then
     QMD_STATUS_STATE="skipped"
@@ -652,7 +663,8 @@ qmd_doctor::probe_qmd_commands() {
   fi
 }
 
-qmd_doctor::probe_health() {
+qmd_doctor::probe_health()
+{
   local port="${1}"
   QMD_HEALTH_URL="http://127.0.0.1:${port}/health"
   if ! command -v curl >/dev/null 2>&1
@@ -712,7 +724,8 @@ qmd_doctor::probe_health() {
   fi
 }
 
-qmd_doctor::probe_one_launchd_service() {
+qmd_doctor::probe_one_launchd_service()
+{
   local label="${1}" uid="${2}"
   local target="gui/${uid}/${label}"
   local out="" rc=0
@@ -857,7 +870,8 @@ qmd_doctor::probe_one_launchd_service() {
   esac
 }
 
-qmd_doctor::probe_launchd() {
+qmd_doctor::probe_launchd()
+{
   if [[ "${QMD_OS}" != "Darwin" ]]
   then
     QMD_LAUNCHD_APPLICABLE="false"
@@ -883,7 +897,8 @@ qmd_doctor::probe_launchd() {
   qmd_doctor::probe_one_launchd_service "com.artagon.qmd-refresh" "${uid}"
 }
 
-qmd_doctor::json_string_array() {
+qmd_doctor::json_string_array()
+{
   if (($# == 0))
   then
     printf '[]'
@@ -892,7 +907,8 @@ qmd_doctor::json_string_array() {
   jq -nc '$ARGS.positional' --args -- "$@"
 }
 
-qmd_doctor::json_nullable_int() {
+qmd_doctor::json_nullable_int()
+{
   local val="${1:-}"
   if [[ "${val}" =~ ^(0|-?[1-9][0-9]*)$ ]]
   then
@@ -902,7 +918,8 @@ qmd_doctor::json_nullable_int() {
   fi
 }
 
-qmd_doctor::json_nullable_str() {
+qmd_doctor::json_nullable_str()
+{
   local val="${1:-}"
   if [[ -n "${val}" ]]
   then
@@ -912,7 +929,8 @@ qmd_doctor::json_nullable_str() {
   fi
 }
 
-qmd_doctor::emit_json() {
+qmd_doctor::emit_json()
+{
   local port="${1}" overall="${2}"
   local qmd_found="false" qmd_fix_json="null"
   if [[ -n "${QMD_BIN}" ]]
@@ -1097,7 +1115,8 @@ qmd_doctor::emit_json() {
     }'
 }
 
-qmd_doctor::emit_text() {
+qmd_doctor::emit_text()
+{
   local overall="${1}"
   printf 'qmd-doctor summary: overall=%s os=%s mutations=none\n' "${overall}" "${QMD_OS}"
   if [[ -n "${QMD_BIN}" ]]
@@ -1138,7 +1157,8 @@ qmd_doctor::emit_text() {
   fi
 }
 
-qmd_doctor::main() {
+qmd_doctor::main()
+{
   local json_mode=0
   local port="8181"
   local arg=""

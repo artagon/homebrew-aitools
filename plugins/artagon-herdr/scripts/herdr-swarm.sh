@@ -22,7 +22,8 @@ trap 'herdr_swarm::cleanup_handler' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-usage() {
+usage()
+{
   printf '%s\n' \
     'Usage:' \
     '  herdr-swarm.sh [--herdr-session NAME] [--state-dir DIR] [--confined] <command> [args]' \
@@ -89,13 +90,15 @@ usage() {
     '  HERDR_SWARM_INLINE_LIMIT (characters sent inline, default 1500).'
 }
 
-fail_usage() {
+fail_usage()
+{
   printf 'herdr-swarm: error: %s\n' "$*" >&2
   return 64
 }
 
 # need_value OPTION COUNT — fail when an option has no value.
-need_value() {
+need_value()
+{
   if (($2 < 2))
   then
     fail_usage "$1 requires a value"
@@ -117,7 +120,8 @@ msg_status="DONE"
 # Every option that was given, so that a command can refuse one it ignores.
 msg_seen=""
 
-parse_message_options() {
+parse_message_options()
+{
   while (($# > 0))
   do
     msg_seen="${msg_seen} $1"
@@ -188,7 +192,8 @@ parse_message_options() {
   done
 }
 
-main() {
+main()
+{
   local command swarm agent json=0 confined=0
   while (($# > 0))
   do

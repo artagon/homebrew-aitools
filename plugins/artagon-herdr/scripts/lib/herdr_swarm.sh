@@ -83,17 +83,20 @@ _HERDR_SWARM_TARGET_MODE=""
 _HERDR_SWARM_TARGET_NAME=""
 _HERDR_SWARM_TARGET_ARGS=()
 
-herdr_swarm::_err() {
+herdr_swarm::_err()
+{
   printf 'herdr-swarm: error: %s\n' "$*" >&2
 }
 
-herdr_swarm::_warn() {
+herdr_swarm::_warn()
+{
   printf 'herdr-swarm: warning: %s\n' "$*" >&2
 }
 
 # herdr_swarm::init — create the private temp directory for this process.
 # Call once from the main shell before any other function.
-herdr_swarm::init() {
+herdr_swarm::init()
+{
   umask 077
   _HERDR_SWARM_TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/herdr-swarm.XXXXXX")" || {
     herdr_swarm::_err "cannot create a temporary directory"
@@ -117,7 +120,8 @@ herdr_swarm::init() {
 }
 
 # herdr_swarm::cleanup_handler — EXIT trap: release a held lock and temp files.
-herdr_swarm::cleanup_handler() {
+herdr_swarm::cleanup_handler()
+{
   if [[ -n "${_HERDR_SWARM_HELD_LOCK}" && -d "${_HERDR_SWARM_HELD_LOCK}" ]]
   then
     rmdir -- "${_HERDR_SWARM_HELD_LOCK}" 2>/dev/null || true
@@ -132,7 +136,8 @@ herdr_swarm::cleanup_handler() {
   fi
 }
 
-herdr_swarm::_require_tools() {
+herdr_swarm::_require_tools()
+{
   local bin="${HERDR_SWARM_HERDR_BIN:-herdr}"
   if ! command -v jq >/dev/null 2>&1
   then
@@ -156,7 +161,8 @@ herdr_swarm::_require_tools() {
 # herdr_swarm::_herdr — run herdr against the selected target.
 # stdout passes through. stderr goes to a per-process file so that a caller in
 # the parent shell can read the JSON error code after a command substitution.
-herdr_swarm::_herdr() {
+herdr_swarm::_herdr()
+{
   local bin="${HERDR_SWARM_HERDR_BIN:-herdr}"
   local status=0
   : >"${_HERDR_SWARM_STDERR_FILE}"
@@ -168,7 +174,8 @@ herdr_swarm::_herdr() {
 }
 
 # herdr_swarm::_herdr_local — run a herdr command that takes no session target.
-herdr_swarm::_herdr_local() {
+herdr_swarm::_herdr_local()
+{
   local bin="${HERDR_SWARM_HERDR_BIN:-herdr}"
   local status=0
   : >"${_HERDR_SWARM_STDERR_FILE}"
@@ -177,11 +184,13 @@ herdr_swarm::_herdr_local() {
   return "${status}"
 }
 
-herdr_swarm::_last_error_code() {
+herdr_swarm::_last_error_code()
+{
   jq -r '.error.code // empty' "${_HERDR_SWARM_STDERR_FILE}" 2>/dev/null || true
 }
 
-herdr_swarm::_last_error_message() {
+herdr_swarm::_last_error_message()
+{
   local message=""
   message="$(jq -r '.error.message // empty' "${_HERDR_SWARM_STDERR_FILE}" 2>/dev/null || true)"
   if [[ -z "${message}" && -s "${_HERDR_SWARM_STDERR_FILE}" ]]
@@ -191,19 +200,23 @@ herdr_swarm::_last_error_message() {
   printf '%s\n' "${message}"
 }
 
-herdr_swarm::_hex() {
+herdr_swarm::_hex()
+{
   od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n'
 }
 
-herdr_swarm::_now() {
+herdr_swarm::_now()
+{
   date -u +%Y-%m-%dT%H:%M:%SZ
 }
 
-herdr_swarm::_stamp() {
+herdr_swarm::_stamp()
+{
   date -u +%Y%m%dT%H%M%SZ
 }
 
-herdr_swarm::_validate_swarm() {
+herdr_swarm::_validate_swarm()
+{
   if [[ ! "${1:-}" =~ ${HERDR_SWARM_NAME_RE} ]]
   then
     herdr_swarm::_err "invalid swarm name (allowed: a-z 0-9 -, starts with a letter, max 16): ${1:-}"
@@ -211,7 +224,8 @@ herdr_swarm::_validate_swarm() {
   fi
 }
 
-herdr_swarm::_validate_uint() {
+herdr_swarm::_validate_uint()
+{
   if [[ ! "${2:-}" =~ ${HERDR_SWARM_UINT_RE} ]]
   then
     herdr_swarm::_err "$1 must be a positive integer: ${2:-}"
@@ -223,7 +237,8 @@ herdr_swarm::_validate_uint() {
 
 # herdr_swarm::_set_target — select the Herdr server for every later call.
 # Modes: session (herdr --session NAME) and socket (an inherited pane socket).
-herdr_swarm::_set_target() {
+herdr_swarm::_set_target()
+{
   local mode="$1"
   local name="$2"
   case "${mode}" in
@@ -257,7 +272,8 @@ herdr_swarm::_set_target() {
 # An explicit session wins. Inside a Herdr pane the inherited socket is used.
 # Outside Herdr there is no default: the operator's own session is never
 # guessed, so the caller must name a session.
-herdr_swarm::resolve_target() {
+herdr_swarm::resolve_target()
+{
   local session="${HERDR_SWARM_SESSION:-}"
   if [[ -n "${session}" ]]
   then
@@ -274,7 +290,8 @@ herdr_swarm::resolve_target() {
 }
 
 # herdr_swarm::_target_from_record — select the server a swarm was created on.
-herdr_swarm::_target_from_record() {
+herdr_swarm::_target_from_record()
+{
   local file="$1"
   local mode name
   mode="$(jq -r '.target.mode // empty' "${file}")" || return "${HERDR_SWARM_EX_DATAERR}"
@@ -289,7 +306,8 @@ herdr_swarm::_target_from_record() {
 
 # --- State directory and run record -------------------------------------------
 
-herdr_swarm::project_root() {
+herdr_swarm::project_root()
+{
   local root="${HERDR_SWARM_PROJECT_ROOT:-}"
   if [[ -n "${root}" ]]
   then
@@ -305,7 +323,8 @@ herdr_swarm::project_root() {
   project::root
 }
 
-herdr_swarm::state_dir() {
+herdr_swarm::state_dir()
+{
   local root
   if [[ -n "${HERDR_SWARM_STATE_DIR:-}" ]]
   then
@@ -318,7 +337,8 @@ herdr_swarm::state_dir() {
 
 # herdr_swarm::ensure_state_dir — create the private state directory.
 # The directory carries its own .gitignore, so no repository file changes.
-herdr_swarm::ensure_state_dir() {
+herdr_swarm::ensure_state_dir()
+{
   local dir
   dir="$(herdr_swarm::state_dir)" || return
   if [[ -L "${dir}" ]]
@@ -342,7 +362,8 @@ herdr_swarm::ensure_state_dir() {
   printf '%s\n' "${dir}"
 }
 
-herdr_swarm::swarm_dir() {
+herdr_swarm::swarm_dir()
+{
   local dir
   herdr_swarm::_validate_swarm "${1:-}" || return
   dir="$(herdr_swarm::state_dir)" || return
@@ -359,7 +380,8 @@ herdr_swarm::swarm_dir() {
 # herdr_swarm::_write_new — write TEXT to a file that must not exist yet.
 # Args: PATH TEXT. noclobber creates the file only when nothing is at that
 # path, so a symlink left there is never written through.
-herdr_swarm::_write_new() {
+herdr_swarm::_write_new()
+{
   local path="$1"
   local text="$2"
   local write_status=0
@@ -375,7 +397,8 @@ herdr_swarm::_write_new() {
 }
 
 # herdr_swarm::_real_dir — create a state subdirectory. Refuse a symlink.
-herdr_swarm::_real_dir() {
+herdr_swarm::_real_dir()
+{
   local dir="$1"
   if [[ -L "${dir}" ]]
   then
@@ -388,14 +411,16 @@ herdr_swarm::_real_dir() {
   fi
 }
 
-herdr_swarm::record_file() {
+herdr_swarm::record_file()
+{
   local dir
   dir="$(herdr_swarm::swarm_dir "${1:-}")" || return
   printf '%s/record.json\n' "${dir}"
 }
 
 # herdr_swarm::_require_record — print the record path or fail with EX_NOINPUT.
-herdr_swarm::_require_record() {
+herdr_swarm::_require_record()
+{
   local file
   file="$(herdr_swarm::record_file "${1:-}")" || return
   if [[ ! -f "${file}" ]]
@@ -411,7 +436,8 @@ herdr_swarm::_require_record() {
   printf '%s\n' "${file}"
 }
 
-herdr_swarm::_lock() {
+herdr_swarm::_lock()
+{
   local lock="$1.lock"
   local tries=0
   while ! mkdir -- "${lock}" 2>/dev/null
@@ -427,7 +453,8 @@ herdr_swarm::_lock() {
   _HERDR_SWARM_HELD_LOCK="${lock}"
 }
 
-herdr_swarm::_unlock() {
+herdr_swarm::_unlock()
+{
   if [[ -n "${_HERDR_SWARM_HELD_LOCK}" ]]
   then
     rmdir -- "${_HERDR_SWARM_HELD_LOCK}" 2>/dev/null || true
@@ -437,7 +464,8 @@ herdr_swarm::_unlock() {
 
 # herdr_swarm::_record_update — apply a jq program to the record atomically.
 # Args: FILE then jq arguments. Do not call inside a command substitution.
-herdr_swarm::_record_update() {
+herdr_swarm::_record_update()
+{
   local file="$1"
   local tmp="${file}.tmp.$$"
   local status=0
@@ -466,7 +494,8 @@ herdr_swarm::_record_update() {
 
 # herdr_swarm::_log_event — append one JSON event to the swarm message log.
 # The log is append-only; the latest event for a message id is its state.
-herdr_swarm::_log_event() {
+herdr_swarm::_log_event()
+{
   local swarm="$1"
   local dir
   shift
@@ -484,7 +513,8 @@ herdr_swarm::_log_event() {
 
 # --- Agents spec --------------------------------------------------------------
 
-herdr_swarm::_in_list() {
+herdr_swarm::_in_list()
+{
   case " $2 " in
     *" $1 "*) return 0 ;;
     *) return 1 ;;
@@ -493,7 +523,8 @@ herdr_swarm::_in_list() {
 
 # herdr_swarm::parse_spec — validate KIND=COUNT[:MODEL][@EFFORT],...
 # Prints one line per kind: "KIND COUNT MODEL EFFORT" with "-" for none.
-herdr_swarm::parse_spec() {
+herdr_swarm::parse_spec()
+{
   local spec="${1:-}"
   local item kind rest count model effort
   local seen=" "
@@ -586,7 +617,8 @@ herdr_swarm::parse_spec() {
 
 # herdr_swarm::_native_args — print the agent CLI arguments, one per line.
 # No permission or sandbox flag is ever added: each agent keeps its own policy.
-herdr_swarm::_native_args() {
+herdr_swarm::_native_args()
+{
   local kind="$1"
   local model="$2"
   local effort="$3"
@@ -616,7 +648,8 @@ herdr_swarm::_native_args() {
 # the four variables. They change no approval and no sandbox setting.
 # Each value travels inside a quoted string on a command line that Herdr
 # builds, so only a value made of plain characters is used.
-herdr_swarm::_identity_args() {
+herdr_swarm::_identity_args()
+{
   local kind="$1"
   local pane="$2"
   local socket="$3"
@@ -643,7 +676,8 @@ herdr_swarm::_identity_args() {
 
 # herdr_swarm::_needs_identity_args — exit 0 for a kind whose commands do not
 # inherit the pane environment.
-herdr_swarm::_needs_identity_args() {
+herdr_swarm::_needs_identity_args()
+{
   [[ "$1" == "codex" ]]
 }
 
@@ -653,7 +687,8 @@ herdr_swarm::_needs_identity_args() {
 # The file adds instructions only. It grants no permission.
 # The path travels on a command line that Herdr builds, so only a path made
 # of plain characters is used.
-herdr_swarm::_briefing_args() {
+herdr_swarm::_briefing_args()
+{
   local kind="$1"
   local file="$2"
   if [[ ! "${file}" =~ ^[A-Za-z0-9_@%+=:,./-]+$ ]]
@@ -677,7 +712,8 @@ herdr_swarm::_briefing_args() {
 # rule that ends in a star also matches a second command chained after the
 # first. This rule therefore names one front door path, one state directory,
 # and four subcommands, and it accepts arguments of plain characters only.
-herdr_swarm::permission_rule() {
+herdr_swarm::permission_rule()
+{
   local kind="${1:-}"
   local front state value front_dir tree project
   case "${kind}" in
@@ -782,7 +818,8 @@ herdr_swarm::permission_rule() {
 
 # --- Doctor -------------------------------------------------------------------
 
-herdr_swarm::_version_at_least() {
+herdr_swarm::_version_at_least()
+{
   local have="$1"
   local want="$2"
   local old_ifs="${IFS}"
@@ -805,7 +842,8 @@ herdr_swarm::_version_at_least() {
 
 # herdr_swarm::doctor — report prerequisites. Args: optional agents spec.
 # Read-only. Exit 69 when a required tool or the selected server is missing.
-herdr_swarm::doctor() {
+herdr_swarm::doctor()
+{
   local spec="${1:-}"
   local bin="${HERDR_SWARM_HERDR_BIN:-herdr}"
   local failed=0
@@ -895,7 +933,8 @@ herdr_swarm::doctor() {
 # herdr_swarm::_prepare_eval_descriptor — validate a harness-eval trial
 # descriptor, create rc-free pane-home dotfiles, and emit non-secret KEY=VAL
 # lines for Herdr pane creation.
-herdr_swarm::_prepare_eval_descriptor() {
+herdr_swarm::_prepare_eval_descriptor()
+{
   local raw_path="$1"
   local desc_parent="."
   local desc_dir=""
@@ -1029,7 +1068,8 @@ herdr_swarm::_prepare_eval_descriptor() {
 # Args: SWARM SPEC [LAYOUT tabs|tiled] [CWD] [START_TIMEOUT_MS] [BRIEF 1|0] [EVAL_DESCRIPTOR]
 # Exit 0 when every agent is ready (and briefed, unless BRIEF is 0), 7 when at
 # least one is blocked or failed or could not be briefed.
-herdr_swarm::spawn() {
+herdr_swarm::spawn()
+{
   local swarm="${1:-}"
   local spec="${2:-}"
   local layout="${3:-tabs}"
@@ -1101,7 +1141,8 @@ herdr_swarm::spawn() {
 
 # herdr_swarm::_spawn_locked — the part of spawn that runs under the spawn lock.
 # Args: SWARM SPEC LAYOUT CWD START_TIMEOUT_MS PLAN ROOT STATE_DIR SHELL_TRIES BRIEF [EVAL_ENV_LINES]
-herdr_swarm::_spawn_locked() {
+herdr_swarm::_spawn_locked()
+{
   local swarm="$1"
   local spec="$2"
   local layout="$3"
@@ -1492,7 +1533,8 @@ herdr_swarm::_spawn_locked() {
 # Args: SWARM RECORD_FILE TIMEOUT_MS. Returns 1 when an agent is not confirmed.
 # For each agent the record gets briefing_settled true or false. An agent that
 # stopped at a dialog gets the status blocked.
-herdr_swarm::_settle_briefed() {
+herdr_swarm::_settle_briefed()
+{
   local swarm="$1"
   local file="$2"
   local timeout_ms="$3"
@@ -1564,7 +1606,8 @@ herdr_swarm::_settle_briefed() {
 
 # herdr_swarm::resolve_agent — map an identifier to one recorded agent name.
 # Accepts the full name, the pane id, KIND-N, or a kind that occurs once.
-herdr_swarm::resolve_agent() {
+herdr_swarm::resolve_agent()
+{
   local file="$1"
   local ident="${2:-}"
   local name
@@ -1594,14 +1637,16 @@ herdr_swarm::resolve_agent() {
 }
 
 # herdr_swarm::_agent_pane — print the recorded pane id of an agent.
-herdr_swarm::_agent_pane() {
+herdr_swarm::_agent_pane()
+{
   jq -r --arg name "$2" '[.agents[] | select(.name == $name) | .pane_id][0] // empty' "$1"
 }
 
 # herdr_swarm::verify_agent — prove that a live agent is the recorded one.
 # Prints the live agent JSON. Exit 3 when the terminal id does not match.
 # After this proof, every control call addresses the agent by its pane id.
-herdr_swarm::verify_agent() {
+herdr_swarm::verify_agent()
+{
   local file="$1"
   local name="$2"
   local recorded pane out live_terminal
@@ -1629,7 +1674,8 @@ herdr_swarm::verify_agent() {
 # alone proves nothing. A swarm agent cannot claim another name.
 # The name is advisory. It rests on the caller's environment, which any local
 # process can set; it prevents accidents, not forgery.
-herdr_swarm::_sender() {
+herdr_swarm::_sender()
+{
   local file="$1"
   local claimed="${2:-}"
   local pane_agent=""
@@ -1674,19 +1720,22 @@ herdr_swarm::_sender() {
 # The option only takes abilities away, so any caller may pass it.
 
 # herdr_swarm::confine — make this process a confined call.
-herdr_swarm::confine() {
+herdr_swarm::confine()
+{
   _HERDR_SWARM_CONFINED=1
 }
 
 # herdr_swarm::_confined_kind — exit 0 for an agent kind whose CLI asks before
 # each command, so that its swarm commands are printed in the confined form.
-herdr_swarm::_confined_kind() {
+herdr_swarm::_confined_kind()
+{
   [[ "$1" == "kimi" ]]
 }
 
 # herdr_swarm::_confined_swarm — print SWARM for a confined call, and nothing
 # for any other call. Args: SWARM
-herdr_swarm::_confined_swarm() {
+herdr_swarm::_confined_swarm()
+{
   if [[ "${_HERDR_SWARM_CONFINED}" == "1" ]]
   then
     printf '%s\n' "$1"
@@ -1697,7 +1746,8 @@ herdr_swarm::_confined_swarm() {
 # no link, or of standard input when no path is given. The type is r for a
 # regular file and x for anything else. Prints nothing on failure.
 # BSD stat and GNU stat take different options.
-herdr_swarm::_file_id() {
+herdr_swarm::_file_id()
+{
   local out
   out="$(stat -f '%d:%i:%l:%HT' "$@" 2>/dev/null)" || out=""
   if [[ ! "${out}" =~ ^[0-9]+:[0-9]+:[0-9]+:[A-Za-z\ ]+$ ]]
@@ -1730,7 +1780,8 @@ herdr_swarm::_file_id() {
 # then (same device and inode). So a file that is swapped for a link or a
 # pipe during the check is not read, and neither is a hard link to a file
 # elsewhere.
-herdr_swarm::_read_outbox_file() {
+herdr_swarm::_read_outbox_file()
+{
   local file="$1"
   local swarm="$2"
   local state real_state real_outbox parent base
@@ -1778,7 +1829,8 @@ herdr_swarm::_read_outbox_file() {
 # herdr_swarm::_confined_caller — require that a confined call comes from a
 # proven agent of this swarm. Args: RECORD_FILE. Exit 3 otherwise.
 # Nothing is printed and nothing is checked for a call that is not confined.
-herdr_swarm::_confined_caller() {
+herdr_swarm::_confined_caller()
+{
   local file="$1"
   local name
   if [[ "${_HERDR_SWARM_CONFINED}" != "1" ]]
@@ -1802,7 +1854,8 @@ herdr_swarm::_confined_caller() {
 # Args: SOURCE_KIND (file|text|stdin) VALUE [CONFINED_SWARM]
 # With CONFINED_SWARM, a file is read only from the outbox of that swarm, and
 # standard input is refused.
-herdr_swarm::_read_body() {
+herdr_swarm::_read_body()
+{
   local kind="$1"
   local value="${2:-}"
   local confined_swarm="${3:-}"
@@ -1860,7 +1913,8 @@ herdr_swarm::_read_body() {
 # herdr_swarm::_compose — build the prompt text for one message.
 # A long body stays in its file and the prompt carries only a pointer, so a
 # prompt never depends on the terminal paste size.
-herdr_swarm::_compose() {
+herdr_swarm::_compose()
+{
   local swarm="$1"
   local id="$2"
   local nonce="$3"
@@ -1923,7 +1977,8 @@ herdr_swarm::_compose() {
 # herdr_swarm::send — deliver one message to an agent or to the operator.
 # Args: SWARM TO BODY_KIND BODY_VALUE FROM SUBJECT REPLY_TO WAIT TIMEOUT_MS ALLOW_BUSY DRY_RUN
 # Exit 0 submitted or settled, 3 identity, 4 blocked, 5 busy, 6 stalled or timeout.
-herdr_swarm::send() {
+herdr_swarm::send()
+{
   local swarm="${1:-}"
   local to_ident="${2:-}"
   local body_kind="${3:-}"
@@ -2142,7 +2197,8 @@ herdr_swarm::send() {
 
 # herdr_swarm::broadcast — send one message to every agent, or to one kind.
 # Args: SWARM KIND_FILTER then the send arguments from BODY_KIND onward.
-herdr_swarm::broadcast() {
+herdr_swarm::broadcast()
+{
   local swarm="${1:-}"
   local kind_filter="${2:-}"
   local file names name status body failures=0 sent=0
@@ -2180,7 +2236,8 @@ herdr_swarm::broadcast() {
 # sender field does and does not prove. It gives no sender more standing than
 # its request earns: the agent judges every request on its content.
 # The same text serves as a launch-time instruction file and as a notice.
-herdr_swarm::_briefing_text() {
+herdr_swarm::_briefing_text()
+{
   local swarm="$1"
   local name="$2"
   local peers="$3"
@@ -2225,7 +2282,8 @@ herdr_swarm::_briefing_text() {
 # This shows that the front door logged the message. It does not prove who
 # sent it: the id and nonce are readable by every agent of the swarm, and any
 # process of the user can write the log.
-herdr_swarm::verify() {
+herdr_swarm::verify()
+{
   local swarm="${1:-}"
   local id="${2:-}"
   local nonce="${3:-}"
@@ -2282,7 +2340,8 @@ herdr_swarm::verify() {
 # Only the operator can brief. Exit 7 when an agent could not be briefed.
 # A notice arrives as pasted text. An agent may read it and still not take it
 # as the operator's word; the launch-time briefing does not have that limit.
-herdr_swarm::brief() {
+herdr_swarm::brief()
+{
   local swarm="${1:-}"
   local ident="${2:-}"
   local wait_flag="${3:-0}"
@@ -2355,7 +2414,8 @@ herdr_swarm::brief() {
 # herdr_swarm::ask — send a message, wait for the agent to settle, then require
 # completion evidence. Args: the send arguments; WAIT is forced on.
 # Exit 0 only with a DONE or CHANGES answer for this message.
-herdr_swarm::ask() {
+herdr_swarm::ask()
+{
   local swarm="${1:-}"
   local to_ident="${2:-}"
   local timeout_ms="${9:-600000}"
@@ -2380,7 +2440,8 @@ herdr_swarm::ask() {
 }
 
 # herdr_swarm::_message_field — print one field of the first event of a message.
-herdr_swarm::_message_field() {
+herdr_swarm::_message_field()
+{
   local dir="$1"
   local id="$2"
   local field="$3"
@@ -2395,7 +2456,8 @@ herdr_swarm::_message_field() {
 
 # herdr_swarm::reply — record a written answer to a message and notify its sender.
 # Args: SWARM MESSAGE_ID STATUS BODY_KIND BODY_VALUE
-herdr_swarm::reply() {
+herdr_swarm::reply()
+{
   local swarm="${1:-}"
   local id="${2:-}"
   local status_word="${3:-DONE}"
@@ -2511,7 +2573,8 @@ herdr_swarm::reply() {
 
 # herdr_swarm::inbox — list messages for one agent, or for the whole swarm.
 # Args: SWARM [AGENT] [JSON 0|1]
-herdr_swarm::inbox() {
+herdr_swarm::inbox()
+{
   local swarm="${1:-}"
   local ident="${2:-}"
   local json="${3:-0}"
@@ -2558,7 +2621,8 @@ herdr_swarm::inbox() {
 # line (observed with Grok: "12:00 AM"). Text such as "do not write DONE:ID
 # yet", "NOT_DONE:ID", or "PONG DONE:ID" does not match. The last matching
 # line wins.
-herdr_swarm::_completion_token() {
+herdr_swarm::_completion_token()
+{
   local text="$1"
   local id="$2"
   local line
@@ -2578,7 +2642,8 @@ herdr_swarm::_completion_token() {
 # anything shaped like a message id, anywhere in a line. This is wider than a
 # completion line on purpose: an agent UI may wrap an echoed prompt so that
 # the marker lands on a line of its own.
-herdr_swarm::_has_completion_marker() {
+herdr_swarm::_has_completion_marker()
+{
   local pattern='(DONE|BLOCKED|CHANGES):[[:space:]]*m[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}'
   [[ "$1" =~ ${pattern} ]]
 }
@@ -2587,7 +2652,8 @@ herdr_swarm::_has_completion_marker() {
 # Args: SWARM AGENT TIMEOUT_MS MESSAGE_ID then zero or more --until states.
 # With a message id, exit 0 needs fresh evidence: a recorded reply, or a
 # completion line the agent wrote. A settled agent alone is not completion.
-herdr_swarm::wait() {
+herdr_swarm::wait()
+{
   local swarm="${1:-}"
   local ident="${2:-}"
   local timeout_ms="${3:-600000}"
@@ -2685,7 +2751,8 @@ herdr_swarm::wait() {
 
 # herdr_swarm::read — print recent output of one agent.
 # Args: SWARM AGENT [LINES] [SOURCE]
-herdr_swarm::read() {
+herdr_swarm::read()
+{
   local swarm="${1:-}"
   local ident="${2:-}"
   local lines="${3:-120}"
@@ -2714,7 +2781,8 @@ herdr_swarm::read() {
 # --- Tracking -----------------------------------------------------------------
 
 # herdr_swarm::_status_json — merge the run record with live Herdr state.
-herdr_swarm::_status_json() {
+herdr_swarm::_status_json()
+{
   local file="$1"
   local live='{"result":{"agents":[]}}'
   local reachable="true"
@@ -2750,19 +2818,20 @@ herdr_swarm::_status_json() {
                          completion_seq: ($match.completion_seq // null),
                          agent_session: ($match.agent_session // $rec.agent_session),
                          last_message_id: $rec.last_message_id}]}' "${file}"
-                         }
-                         
-                         # herdr_swarm::status — show one swarm. Args: SWARM [JSON 0|1]
-                         herdr_swarm::status() {
-                         local swarm="${1:-}"
-                         local json="${2:-0}"
-                         local file merged
-                         file="$(herdr_swarm::_require_record "${swarm}")" || return
-                         herdr_swarm::_require_tools || return
-                         herdr_swarm::_target_from_record "${file}" || return
-                         merged="$(herdr_swarm::_status_json "${file}")" || return "${HERDR_SWARM_EX_DATAERR}"
-                         if [[ "${json}" == "1" ]]
-                    then
+}
+
+# herdr_swarm::status — show one swarm. Args: SWARM [JSON 0|1]
+herdr_swarm::status()
+{
+  local swarm="${1:-}"
+  local json="${2:-0}"
+  local file merged
+  file="$(herdr_swarm::_require_record "${swarm}")" || return
+  herdr_swarm::_require_tools || return
+  herdr_swarm::_target_from_record "${file}" || return
+  merged="$(herdr_swarm::_status_json "${file}")" || return "${HERDR_SWARM_EX_DATAERR}"
+  if [[ "${json}" == "1" ]]
+  then
     printf '%s\n' "${merged}"
     return 0
   fi
@@ -2773,7 +2842,8 @@ herdr_swarm::_status_json() {
 }
 
 # herdr_swarm::list — list the swarms recorded for this project. Args: [JSON 0|1]
-herdr_swarm::list() {
+herdr_swarm::list()
+{
   local json="${1:-0}"
   local dir record
   local first=1
@@ -2796,7 +2866,8 @@ herdr_swarm::list() {
 
 # herdr_swarm::sessions — list Herdr sessions and the swarms that use them.
 # Args: [JSON 0|1]. Read-only.
-herdr_swarm::sessions() {
+herdr_swarm::sessions()
+{
   local json="${1:-0}"
   local out swarms
   herdr_swarm::_require_tools || return
@@ -2821,7 +2892,8 @@ herdr_swarm::sessions() {
 # Args: SWARM [LINES]. Prints the snapshot directory.
 # An agent is read only after its pane is proven, and by its pane id. An agent
 # that is gone is skipped. Exit 3 when a recorded pane holds another identity.
-herdr_swarm::snapshot() {
+herdr_swarm::snapshot()
+{
   local swarm="${1:-}"
   local lines="${2:-400}"
   local file dir out_dir rows name live state pane merged text
@@ -2884,7 +2956,8 @@ herdr_swarm::snapshot() {
 # id, and gives the pane a new terminal id. An agent is rebound only when all
 # three kept values match the record. An agent with no native session
 # reference cannot be rebound. Exit 3 when any agent stays unproven.
-herdr_swarm::rebind() {
+herdr_swarm::rebind()
+{
   local swarm="${1:-}"
   local dry_run="${2:-0}"
   local file out plan rebound unproven line
@@ -2945,7 +3018,8 @@ herdr_swarm::rebind() {
 # Exit 3 when ownership cannot be proven, 5 when an agent is still active.
 # FORGET marks the record stopped and changes nothing in Herdr; use it after a
 # server restart, when the recorded ids can no longer be proven.
-herdr_swarm::cleanup() {
+herdr_swarm::cleanup()
+{
   local swarm="${1:-}"
   local dry_run="${2:-0}"
   local force="${3:-0}"

@@ -239,7 +239,8 @@ command -v ck >/dev/null 2>&1 || exit 0
   ck_lock_held=1
   # Invoked directly and as EXIT trap defense-in-depth (top-level subshell vars only).
   # shellcheck disable=SC2329
-  cleanup_ck_lock() {
+  cleanup_ck_lock()
+  {
     if [[ "${ck_lock_held:-0}" -eq 1 && -n "${lock_dir:-}" ]]
     then
       rm -f -- "${lock_dir}/pid" "${lock_dir}/owner" "${lock_dir}/ready" 2>/dev/null || true
