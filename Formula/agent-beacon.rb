@@ -12,6 +12,13 @@ class AgentBeacon < Formula
     strategy :github_releases
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/agent-beacon-1.3.68"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "da4ca437b2226fb41d48944e5bf2c54aa9636c08b0bb94705f8564ad6fca47be"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "869cc0eda46cdf5e65913a80c82c63b6202de24f97c054d221d257c3e37c2488"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "f4fce98dc0426e274c2ae9cb9a3fc55a6e12379546d8099f0c1dcd825d9bb2d5"
+  end
+
   depends_on "go" => :build
 
   resource "artagon-plugins" do
