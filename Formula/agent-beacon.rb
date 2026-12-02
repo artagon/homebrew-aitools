@@ -14,6 +14,9 @@ class AgentBeacon < Formula
 
   depends_on "go" => :build
 
+  conflicts_with "asymptote-labs/tap/beacon",
+                 because: "both install `beacon`, `beacon-hooks`, and `beacon-otelcol` binaries"
+
   resource "artagon-plugins" do
     url "https://github.com/artagon/homebrew-aitools/archive/7a04fec41a826bba862754a81cf28a21558f38e4.tar.gz"
     sha256 "7e574c095bc34c245eaa1173ff7df479344f437f6542e878269e90794cf914cc"
@@ -100,10 +103,34 @@ class AgentBeacon < Formula
               ].join("\n")
     end
 
-    # 4. Keep interactive onboarding and Beacon Cloud preselection opt-in
-    #    (BEACON_ONBOARDING=1 / BEACON_MANAGED_INGEST=1) so `beacon endpoint install`
-    #    stays local-only without sign-in prompts or automatic Cloud MCP/skill writes.
+    # 4. Keep interactive onboarding, legacy signup retries, and Beacon Cloud preselection
+    #    opt-in (BEACON_ONBOARDING=1 / BEACON_MANAGED_INGEST=1) so `beacon endpoint install`
+    #    and `beacon endpoint repair` stay local-only without sign-in prompts, background
+    #    signup retries, or automatic Cloud MCP/skill writes.
     inreplace "cli/beacon/cmd/endpoint_onboarding.go" do |s|
+      s.gsub! [
+        "\tif profile.Prompted() {",
+        "\t\t// Legacy pending attribution remains retryable, but new interactive installs use",
+        "\t\t// the signed-in account and never create another email/usage submission.",
+        "\t\tresendPendingOnboarding(&profile)",
+      ].join("\n"),
+              [
+                "\tif profile.Prompted() {",
+                "\t\tif onboardingEnabledByEnv() {",
+                "\t\t\tresendPendingOnboarding(&profile)",
+                "\t\t}",
+              ].join("\n")
+      s.gsub! [
+        "func retryPendingOnboarding() {",
+        "\tprofile := onboardingLoad()",
+      ].join("\n"),
+              [
+                "func retryPendingOnboarding() {",
+                "\tif !onboardingEnabledByEnv() {",
+                "\t\treturn",
+                "\t}",
+                "\tprofile := onboardingLoad()",
+              ].join("\n")
       s.gsub! [
         "func managedIngestEnabledByEnv() bool {",
         "\tswitch strings.ToLower(strings.TrimSpace(os.Getenv(managedIngestEnvEnabled))) {",
