@@ -1,8 +1,8 @@
 class Codesearch < Formula
   desc "Multi-repo semantic code search CLI and MCP server"
   homepage "https://github.com/flupkede/codesearch"
-  url "https://github.com/flupkede/codesearch/archive/refs/tags/v1.8.11.tar.gz"
-  sha256 "51859f7e8e238236d6690b9afe0c55299d6c5333e96d360d102ecb8d14ad88f5"
+  url "https://github.com/flupkede/codesearch/archive/refs/tags/v1.9.0.tar.gz"
+  sha256 "1e1e41ff83114268ee180c756c033e8e2e3c02b7e8cba9baedc44c4d3c58ba88"
   license "Apache-2.0"
 
   livecheck do
