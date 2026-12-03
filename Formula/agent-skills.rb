@@ -1,10 +1,9 @@
 class AgentSkills < Formula
   desc "Production-grade software engineering skills and checklists for AI agents"
   homepage "https://github.com/addyosmani/agent-skills"
-  url "https://github.com/addyosmani/agent-skills/archive/refs/tags/0.6.18.tar.gz"
-  sha256 "68d94627bffa6cc0689ba26d4bcf833ac1c6b0049c2abec1a7261faca440819d"
+  url "https://github.com/addyosmani/agent-skills/archive/refs/tags/0.6.19.tar.gz"
+  sha256 "0df9582f29a364c1b3fcdd956c788c6bac233a871a60f38db399e95502c8e60a"
   license "MIT"
-  revision 1
   head "https://github.com/addyosmani/agent-skills.git", branch: "main"
 
   livecheck do
