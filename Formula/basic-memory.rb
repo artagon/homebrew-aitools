@@ -1,10 +1,9 @@
 class BasicMemory < Formula
   desc "Local-first knowledge graph and stdio MCP server for AI agents"
   homepage "https://github.com/basicmachines-co/basic-memory"
-  url "https://github.com/basicmachines-co/basic-memory/archive/refs/tags/v1.0.0.tar.gz"
-  sha256 "712c6e19fe6b05da6db706d22bb92436486a789805d2202dee1c32cfc688391a"
+  url "https://github.com/basicmachines-co/basic-memory/archive/refs/tags/v1.1.0.tar.gz"
+  sha256 "1095af6fed433a8ca94a4045f270748d8284e13943e1c76d3f2534eeb5bcc167"
   license "AGPL-3.0-or-later"
-  revision 1
   head "https://github.com/basicmachines-co/basic-memory.git", branch: "main"
 
   livecheck do
@@ -30,8 +29,8 @@ class BasicMemory < Formula
   preserve_rpath
 
   resource "artagon-plugins" do
-    url "https://github.com/artagon/homebrew-aitools/archive/a5991662d1904fae839527a0f184222967280c71.tar.gz"
-    sha256 "295342f5e14cdb13f3d7827f6a819d689622d902fe71213e4370d15d5609b9ca"
+    url "https://github.com/artagon/homebrew-aitools/archive/c48d0106353de40a61a9263d1663a45419db9ea0.tar.gz"
+    sha256 "a369649125343a940d115be472356aacc90af775794480c2675114e81abfa997"
   end
 
   def install
