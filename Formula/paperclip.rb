@@ -1,8 +1,8 @@
 class Paperclip < Formula
   desc "Open-source orchestration platform and CLI for teams of AI agents"
   homepage "https://paperclip.ing"
-  url "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1117.0.tgz"
-  sha256 "1e4600b2c6b0ae360a152cac0be734122e2b6a00bed633db93b9eae990adc6fc"
+  url "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1207.0.tgz"
+  sha256 "4ba1ae682b37194076e34f36dfa07f9e424aca4d8ae9a0bbb3662175d1c7537a"
   license "MIT"
 
   livecheck do
