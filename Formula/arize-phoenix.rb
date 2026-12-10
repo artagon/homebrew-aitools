@@ -1,8 +1,8 @@
 class ArizePhoenix < Formula
   desc "Local-first OpenTelemetry AI observability and evaluation server"
   homepage "https://arize.com/docs/phoenix"
-  url "https://github.com/Arize-ai/phoenix/archive/refs/tags/arize-phoenix-v22.1.0.tar.gz"
-  sha256 "e92ec0d734cd6143342c131829678ef222c68c0360d39c2b0b80d6d2f303c786"
+  url "https://github.com/Arize-ai/phoenix/archive/refs/tags/arize-phoenix-v22.3.0.tar.gz"
+  sha256 "4b7f287c6ccdc0608a2c37fa60e75289b888b6e3569a597ccbe61d7cb10178e4"
   license "Elastic-2.0"
   head "https://github.com/Arize-ai/phoenix.git", branch: "main"
 
