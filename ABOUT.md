@@ -22,14 +22,14 @@ Live formula and macOS cask definitions, upstream versions, SHA-256 checksums, a
 5. **Evaluation Harnesses & OpenTelemetry Observability** (`8` formulae) — live coding-agent trial runners, workflow/skill benchmarkers, versioned skill registries, and local OTLP trace collectors, cross-harness telemetry & memory, and workbenches
 6. **Coding Agents, Subscription Gateways & AI Companions** (`4` formulae) — subscription-first OAuth routers, terminal coding agents without API-key spend, and agent-native learning companions
 7. **Governance, Security Hooks, Templating & Build Speed** (`6` formulae) — ADR governance, credential-guarding hooks, sandboxed MiniJinja CLI and Python 3 template engines, content-addressed build caches, and statistical CLI benchmarking
-8. **macOS Native Desktop Casks** (`6` casks) — signed and notarized native macOS terminals, automation tools, Markdown previewers, persona managers, learning apps, and collaborative design workspaces with local-first updater/telemetry controls
+8. **macOS Native Desktop Casks** (`7` casks) — signed and notarized macOS apps for terminals, automation, Markdown, personas, learning, design, and AI usage monitoring
 
 ## Packaged Tools
 
 <!-- BEGIN ABOUT_INVENTORY -->
 <!-- Auto-generated from Formula/*.rb and Casks/*.rb by scripts/update-tap-docs.sh (and refreshed automatically by publish.yml). Do not edit manually. -->
 
-This tap currently packages **61** tools: **55** formulae (**55** bottled, **0** source-only) and **6** macOS casks.
+This tap currently packages **62** tools: **55** formulae (**55** bottled, **0** source-only) and **7** macOS casks.
 
 | Tool | Kind | Version | License | Bottles | Summary |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -92,6 +92,7 @@ This tap currently packages **61** tools: **55** formulae (**55** bottled, **0**
 | [`deeptutor`](Casks/deeptutor.rb) | Cask | `1.7.4` | — | macOS cask | [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) — Agent-native intelligent learning companion desktop app |
 | [`ghostty`](Casks/ghostty.rb) | Cask | `1.4.0` | — | macOS cask | [ghostty.org](https://ghostty.org/) — Terminal emulator that uses platform-native UI and GPU acceleration |
 | [`hammerspoon`](Casks/hammerspoon.rb) | Cask | `1.1.1` | — | macOS cask | [www.hammerspoon.org](https://www.hammerspoon.org/) — Desktop automation application |
+| [`headroom-zantos`](Casks/headroom-zantos.rb) | Cask | `1.8.5,52` | — | macOS cask | [headroom.zantos.co](https://headroom.zantos.co/) — Menu bar monitor for AI usage limits and API spend |
 | [`markdown-preview`](Casks/markdown-preview.rb) | Cask | `0.0.74` | — | macOS cask | [markdownpreview.app](https://markdownpreview.app/) — Markdown previewer with bundled Quick Look extension |
 | [`open-design`](Casks/open-design.rb) | Cask | `0.27.2` | — | macOS cask | [open-design.ai](https://open-design.ai/) — Collaborative AI design agent workspace |
 <!-- END ABOUT_INVENTORY -->

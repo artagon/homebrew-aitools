@@ -143,6 +143,10 @@ version numbers so parallel formula pull requests do not conflict.
   `bats --tap tests/cask_postflight_defaults.bats` across `/bin/bash` 3.2 and
   Bash 5+ (extracting each cask's inline script against stubbed `defaults` and
   `duti` binaries in `$BATS_TEST_TMPDIR`).
+- **Headroom**: `headroom-zantos` uses the upstream Sparkle feed for livecheck.
+  It tracks both the short version and build number because the GitHub DMG
+  filename contains both. See the [package guide](packages/headroom-zantos/AGENTS.md)
+  for the cask’s install flags.
 
 ## Java grammar patch
 
