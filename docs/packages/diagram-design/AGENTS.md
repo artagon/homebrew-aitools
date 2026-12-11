@@ -4,7 +4,7 @@
 - **Upstream:** `https://github.com/cathrynlavery/diagram-design` (`MIT`, untagged commit-pinned)
 - **Binary:** `diagram-design` (`self-check`, `--list`, `--path`, `--skill-path`, `--apm-path`, `--version`)
 - **Passive assets:** `$(brew --prefix diagram-design)/share/diagram-design/`
-  - `skills/diagram-design/` (52 diagram type references + stdlib Python helper scripts)
+  - `skills/diagram-design/` (54 diagram type references + stdlib Python helper scripts)
   - `apm/diagram-design/` (self-contained, symlink-free OpenAPM package: `apm.yml` + `skills/diagram-design/`)
   - `commands/`, `prompts/`, `assets/`, `.claude-plugin/`, `.codex-plugin/`, `.factory-plugin/`, `.qoder-plugin/`, `.agents/`
 
@@ -31,7 +31,7 @@
    ```sh
    diagram-design self-check --offline path/to/diagram.html
    ```
-2. **Inspect bundled diagram types (52 types), commands, and scripts:**
+2. **Inspect the 54 bundled diagram types, commands, and scripts.**
    ```sh
    diagram-design --list
    ```

@@ -33,12 +33,12 @@ to evaluate `ir`, GrooveSeek, Meme, and QRST alongside QMD.
 <!-- BEGIN ABOUT_INVENTORY -->
 <!-- Auto-generated from Formula/*.rb and Casks/*.rb by scripts/update-tap-docs.sh (and refreshed automatically by publish.yml). Do not edit manually. -->
 
-This tap currently packages **77** tools: **71** formulae (**30** bottled, **41** source-only) and **6** macOS casks.
+This tap currently packages **77** tools: **71** formulae (**28** bottled, **43** source-only) and **6** macOS casks.
 
 | Tool | Kind | Version | License | Bottles | Summary |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | [`adrkit`](Formula/adrkit.rb) | Formula | `0.20.0_1` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [mbeacom/adrkit](https://github.com/mbeacom/adrkit) — Architecture governance CLI and MCP server for AI coding agents |
-| [`agency-agents`](Formula/agency-agents.rb) | Formula | `2026.11.09` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) — Specialized AI agent persona catalog and multi-tool installer |
+| [`agency-agents`](Formula/agency-agents.rb) | Formula | `2026.12.03` | `MIT` | source | [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) — Specialized AI agent persona catalog and multi-tool installer |
 | [`agent-beacon`](Formula/agent-beacon.rb) | Formula | `1.4.1` | `MIT` | source | [Asymptote-Labs/agent-beacon](https://github.com/Asymptote-Labs/agent-beacon) — Local-first cross-harness agent telemetry, memory, and MCP server |
 | [`agent-mail`](Formula/agent-mail.rb) | Formula | `0.3.41_1` | Custom (`LICENSE`) | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [Dicklesworthstone/mcp_agent_mail_rust](https://github.com/Dicklesworthstone/mcp_agent_mail_rust) — Asynchronous coordination MCP server and CLI for AI coding agents |
 | [`agent-skills`](Formula/agent-skills.rb) | Formula | `0.6.19` | `MIT` | source | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) — Production-grade software engineering skills and checklists for AI agents |
@@ -58,7 +58,7 @@ This tap currently packages **77** tools: **71** formulae (**30** bottled, **41*
 | [`claude-mem`](Formula/claude-mem.rb) | Formula | `17.3.6` | `Apache-2.0` | source | [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem) — Persistent cross-session memory CLI and local MCP server for coding agents |
 | [`codesearch`](Formula/codesearch.rb) | Formula | `1.9.9` | `Apache-2.0` | source | [flupkede/codesearch](https://github.com/flupkede/codesearch) — Multi-repo semantic code search CLI and MCP server |
 | [`deeptutor`](Formula/deeptutor.rb) | Formula | `1.7.6` | `Apache-2.0` | source | [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) — Agent-native intelligent learning companion CLI and SDK |
-| [`diagram-design`](Formula/diagram-design.rb) | Formula | `2.6.178_1` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) — Editorial HTML and SVG diagram skill across 52 types for AI coding agents |
+| [`diagram-design`](Formula/diagram-design.rb) | Formula | `2.6.233` | `MIT` | source | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) — Editorial HTML and SVG diagram skill across 54 types for AI coding agents |
 | [`entire-graph`](Formula/entire-graph.rb) | Formula | `0.6.0_1` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [entireio/entire-graph](https://github.com/entireio/entire-graph) — Deterministic local code graph for coding agents |
 | [`fff-mcp`](Formula/fff-mcp.rb) | Formula | `0.11.0_1` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [dmtrKovalenko/fff](https://github.com/dmtrKovalenko/fff) — Fast, frecency-ranked file search MCP server for AI agents |
 | [`gopls`](Formula/gopls.rb) | Formula | `0.25.0` | `BSD-3-Clause` | source | [go.dev/gopls](https://go.dev/gopls/) — Official Go language server and stdio MCP server |
