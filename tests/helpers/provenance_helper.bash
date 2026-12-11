@@ -539,9 +539,25 @@ prov_build_fixture_repo() {
 
   local -a rb_files=()
   if [[ "$#" -gt 0 ]]; then
-    local fn=""
+    local fn="" source_rb=""
     for fn in "$@"; do
-      rb_files+=("$PROV_REPO_ROOT/Formula/$fn.rb")
+      source_rb="$PROV_REPO_ROOT/Formula/$fn.rb"
+      if [[ "$fn" = "ripwire" ]]; then
+        # Named cases exercise a fixed bottle even while Ripwire awaits publication.
+        source_rb="$root_dir/ripwire.rb"
+        cat >"$source_rb" <<'RUBY'
+class Ripwire < Formula
+  url "https://github.com/redhat-et/ripwire/archive/refs/tags/v0.7.1.tar.gz"
+  sha256 "e6610a89058111305dcdd4527fcea7386a4e0d818bf6167205dfbb713b068297"
+
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/ripwire-0.7.1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  end
+end
+RUBY
+      fi
+      rb_files+=("$source_rb")
     done
   else
     local cand=""
