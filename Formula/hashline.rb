@@ -1,8 +1,8 @@
 class Hashline < Formula
   desc "Hash-anchored line editing for AI coding agents"
   homepage "https://github.com/quangdang46/hashline"
-  url "https://github.com/quangdang46/hashline/archive/refs/tags/v0.9.26.tar.gz"
-  sha256 "7df4abbccfad832a0de41261e61ef319c82da4d872a5d01b591e80c94b8060e5"
+  url "https://github.com/quangdang46/hashline/archive/refs/tags/v0.9.27.tar.gz"
+  sha256 "2523641ba3c2235d35effa88acdf865d23317ce073e7eaa05b8bb3da4d70c27f"
   license any_of: ["MIT", "Apache-2.0"]
   head "https://github.com/quangdang46/hashline.git", branch: "main"
 
