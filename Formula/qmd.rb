@@ -16,8 +16,8 @@ class Qmd < Formula
   depends_on "node"
 
   resource "artagon-plugins" do
-    url "https://github.com/artagon/homebrew-aitools/archive/a5991662d1904fae839527a0f184222967280c71.tar.gz"
-    sha256 "295342f5e14cdb13f3d7827f6a819d689622d902fe71213e4370d15d5609b9ca"
+    url "https://github.com/artagon/homebrew-aitools/archive/c48d0106353de40a61a9263d1663a45419db9ea0.tar.gz"
+    sha256 "a369649125343a940d115be472356aacc90af775794480c2675114e81abfa997"
   end
 
   def install
