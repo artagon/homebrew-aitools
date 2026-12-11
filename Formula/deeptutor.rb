@@ -1,22 +1,14 @@
 class Deeptutor < Formula
   desc "Agent-native intelligent learning companion CLI and SDK"
   homepage "https://github.com/HKUDS/DeepTutor"
-  url "https://github.com/HKUDS/DeepTutor/archive/refs/tags/v1.7.4.tar.gz"
-  sha256 "2dd44ba5e9f1da3c13d81dd1cfe6b876f03b47e5d133b41c3bcd71d4b32f4207"
+  url "https://github.com/HKUDS/DeepTutor/archive/refs/tags/v1.7.6.tar.gz"
+  sha256 "20fce230917d83899a06da5f8d86bc2a023f226bff824b856db4426b8b466051"
   license "Apache-2.0"
-  revision 1
   head "https://github.com/HKUDS/DeepTutor.git", branch: "main"
 
   livecheck do
     url :stable
     strategy :github_latest
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/deeptutor-1.7.4_1"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "264044c994c6071fba788c966bec7cb95684a16d6c5e5d428c6bb5501d9c0fc8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "57dd04810d9a480ef307936bfdd6ca9765072b1bde8dcb9e01bfd1db1faf3f49"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "38c576d20b7ba2afc2d63cdec844d2fa61323c3d5f6104e95b8e6d799a8aac2e"
   end
 
   depends_on "uv" => :build

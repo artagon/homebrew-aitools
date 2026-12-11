@@ -1,21 +1,14 @@
 class InspectAi < Formula
   desc "Agentic LLM evaluation harness bundling Inspect SWE and MLflow hooks"
   homepage "https://inspect.aisi.org.uk/"
-  url "https://github.com/UKGovernmentBEIS/inspect_ai/archive/refs/tags/0.3.292.tar.gz"
-  sha256 "2bffe107ca61f0482bd2afd34b8d7abe7cad8b040ffa086db165d1a787b737c9"
+  url "https://github.com/UKGovernmentBEIS/inspect_ai/archive/refs/tags/0.3.297.tar.gz"
+  sha256 "1b7f64598fc31ad637ac4fc93f0e7d95e8d57bc15a240f02696d32cb793cf6c3"
   license "MIT"
   head "https://github.com/UKGovernmentBEIS/inspect_ai.git", branch: "main"
 
   livecheck do
     url :stable
     strategy :github_latest
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/inspect-ai-0.3.292"
-    sha256 cellar: :any, arm64_tahoe:  "b83e180ee2c743ea1532108bfa5de15b7b7f993c74c1721faabb8a5e014e417d"
-    sha256 cellar: :any, arm64_linux:  "dc8745674956495c1585cd5ed6cd5ded664e5beb7e4a53987845dfc5c1fc297c"
-    sha256 cellar: :any, x86_64_linux: "5072928a754c9fdc840f3e26b925d127fd7f0746aa7a968b96e98161b6fe55a9"
   end
 
   depends_on "uv" => :build

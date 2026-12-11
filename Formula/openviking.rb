@@ -1,7 +1,7 @@
 class Openviking < Formula
   desc "Agent-native context database for AI memory, RAG, and skills"
   homepage "https://github.com/volcengine/OpenViking"
-  version "0.5.6"
+  version "0.5.8"
   license "AGPL-3.0-only"
 
   livecheck do
@@ -10,26 +10,18 @@ class Openviking < Formula
     strategy :github_releases
   end
 
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/openviking-0.5.6"
-    rebuild 1
-    sha256 cellar: :any, arm64_tahoe:  "f9bef78c0a38a507cce2e59b20215fc3d04214d58ca11473bd0bb8b0e199104d"
-    sha256 cellar: :any, arm64_linux:  "d4d4aea0e2b5a7a7c685e1f73eb16c1d4603246e9a01ff8adabb0f07db6b78dc"
-    sha256 cellar: :any, x86_64_linux: "b0e39afd77bb14c810847cf61eefe973ba4ffe59cb9a8da9067b2ca4ebaa0e27"
-  end
-
   depends_on "uv" => :build
 
   # SHA-256-pinned official platform cp310-abi3 wheels (bundling native Rust ov CLI,
   # ragfs_python, C++ vectordb SIMD engine, and prebuilt Web Studio SPA).
   on_macos do
     on_arm do
-      url "https://files.pythonhosted.org/packages/7b/72/d5b42340d7f0b238004198d6ee4be2643049d51eebabe1d526a6f19c066c/openviking-0.5.6-cp310-abi3-macosx_14_0_arm64.whl"
-      sha256 "051e409cc42657b98ac3b8b49e1a55f6684c54c73f21042ef65a7f106b4b6c88"
+      url "https://files.pythonhosted.org/packages/29/a7/c21b3b10e786c9e3f36aac3756451b1285ca75ce037eed4a3405cddf4923/openviking-0.5.8-cp310-abi3-macosx_14_0_arm64.whl"
+      sha256 "a048f2698bc3fb712bcc7a39bf4c37559b6306507438a3e4bf52be4a84c30ecf"
     end
     on_intel do
-      url "https://files.pythonhosted.org/packages/57/a1/263fa24b9ed1d96f3ba34de22f1ba41f60fa381c5a4a1fb612b52afb85bf/openviking-0.5.6-cp310-abi3-macosx_15_0_x86_64.whl"
-      sha256 "260f55bf34c9a596e385018ac8bacde037a4e7b8ebe056700b3d6b6b28392846"
+      url "https://files.pythonhosted.org/packages/37/47/c527dfbafb4961579f2f9a5e29d09e3310c81defccb9a10b726a6fd2736a/openviking-0.5.8-cp310-abi3-macosx_15_0_x86_64.whl"
+      sha256 "db1b92cb5b3ebae6a0888d3f18f081b3c46780cbe3e687e836dba23ccd3349c4"
     end
   end
 
@@ -39,12 +31,12 @@ class Openviking < Formula
     depends_on "zlib-ng-compat"
 
     on_arm do
-      url "https://files.pythonhosted.org/packages/82/7f/cf06d6bf02d5d6a4e400ba6a0c17881974c90049326448876af8eac96d6c/openviking-0.5.6-cp310-abi3-manylinux_2_31_aarch64.whl"
-      sha256 "fdaa808cf5c55411f9b33f8b1c607eb5675163f7c27e73c637a1e7075bcfd458"
+      url "https://files.pythonhosted.org/packages/3a/33/79722d6fd1c33bc444a3de52ed8de4e8614d44032df8d2c460d286a11fd2/openviking-0.5.8-cp310-abi3-manylinux_2_31_aarch64.whl"
+      sha256 "575934e7feb76dfc38bfeaf89d9dc547c46ee7f0401a17b2409e8a31961b4dd3"
     end
     on_intel do
-      url "https://files.pythonhosted.org/packages/ad/93/4879a222a198edc2524ba5629b92a83649ce94868e21d9af65284fccf3a1/openviking-0.5.6-cp310-abi3-manylinux_2_31_x86_64.whl"
-      sha256 "9f6651d96116d932341be3a6cb0f34c1d019c17159a8288fef6d1912247e67a6"
+      url "https://files.pythonhosted.org/packages/6b/55/7957c6f9c1e3a1f275478325f01658bdee9651dcd860c3801a8978badddd/openviking-0.5.8-cp310-abi3-manylinux_2_31_x86_64.whl"
+      sha256 "c0d1c84678416b20e8ee69555371c0bb987ff193fc74c8bf3ea9e7d454833830"
     end
   end
 
@@ -53,8 +45,8 @@ class Openviking < Formula
   preserve_rpath
 
   resource "openviking-source" do
-    url "https://github.com/volcengine/OpenViking/archive/refs/tags/v0.5.6.tar.gz"
-    sha256 "667483b482abb0f04af24cf10daa991efaecc72897266604c1fe9a30cc718ed3"
+    url "https://github.com/volcengine/OpenViking/archive/refs/tags/v0.5.8.tar.gz"
+    sha256 "28a321994b19b987149b23585a8fa1902699e5422341ea675303984efd1eda6b"
   end
 
   resource "openviking-sdk" do
@@ -83,13 +75,14 @@ class Openviking < Formula
       whl = Pathname.pwd.glob("openviking_sdk-*.whl").fetch(0)
       cp whl, wheelhouse/whl.basename
     end
+    sdk_wheel = wheelhouse.glob("openviking_sdk-*.whl").fetch(0)
 
     # Install the SHA-256-pinned platform wheel and SDK while pinning transitive
     # PyPI dependencies to a fixed cutoff timestamp.
-    exclude_newer = "2026-11-25T00:00:00Z"
+    exclude_newer = "2026-12-11T00:00:00Z"
     system "uv", "tool", "install", ov_wheel,
            "--python", python_arg,
-           "--find-links", wheelhouse,
+           "--with", sdk_wheel,
            "--exclude-newer", exclude_newer,
            "--no-cache"
 

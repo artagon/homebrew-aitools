@@ -1,8 +1,8 @@
 class Waza < Formula
   desc "Evaluate and benchmark AI agent workflows, custom agents, and skills"
   homepage "https://microsoft.github.io/waza/"
-  url "https://github.com/microsoft/waza/archive/refs/tags/v0.42.1.tar.gz"
-  sha256 "9af23a168bed2e0d24095632fa0042935a4b2471972063d78cc9f69a4f0e1eff"
+  url "https://github.com/microsoft/waza/archive/refs/tags/v0.42.5.tar.gz"
+  sha256 "7e74b4fce1e1e3d70202f811923db1d59c08355cbb20217eb469456158812fc3"
   license "MIT"
   head "https://github.com/microsoft/waza.git", branch: "main"
 
@@ -10,13 +10,6 @@ class Waza < Formula
     url :stable
     regex(/^v?(\d+(?:\.\d+)+)$/i)
     strategy :github_releases
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/waza-0.42.1"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "6c65c76a757fcf15e74577066c7d05934ce7bab709f93a83e11f64b334e9dee7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "c3edc603e7f9f6521dcad734ea62fce804b19c2b2e3d08a6d683c9465254e19c"
-    sha256 cellar: :any,                 x86_64_linux: "283a1d9760f2a18181d043ff3413e52e9418a3599a47e460f8db3890b9f2f4cd"
   end
 
   depends_on "go" => :build

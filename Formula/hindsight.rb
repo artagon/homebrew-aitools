@@ -1,22 +1,14 @@
 class Hindsight < Formula
   desc "Semantic agent memory CLI and local MCP server"
   homepage "https://github.com/vectorize-io/hindsight"
-  url "https://github.com/vectorize-io/hindsight/archive/refs/tags/v1.3.0.tar.gz"
-  sha256 "9da37c0180d0ad86bbb457f981ec8a82e7ae535f1affc6068319e63889b145f1"
+  url "https://github.com/vectorize-io/hindsight/archive/refs/tags/v1.3.2.tar.gz"
+  sha256 "1df035594cb5e659605885e7f5cc80f05fc7d86d04dce8cd7c7c359f3b90ae4f"
   license "MIT"
-  revision 1
   head "https://github.com/vectorize-io/hindsight.git", branch: "main"
 
   livecheck do
     url :stable
     strategy :github_latest
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/hindsight-1.3.0_1"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "81994305abcdee3d7a4280d816b03b0964c5192bbac9542b176ddcd2c73f5649"
-    sha256 cellar: :any,                 arm64_linux:  "e67174e3d09f91ce0570438c359b74fd96dc5a2b303d9173d3845ffb1ee051fb"
-    sha256 cellar: :any,                 x86_64_linux: "cf1ff2b01e875661699dccc4b96c828f86d18d32afdc68b43c8a77e2062dd0a2"
   end
 
   depends_on "rust" => :build
@@ -71,10 +63,7 @@ class Hindsight < Formula
               // Daemon mode resolves the URL HERE rather than at each call site: every entry point already
               // builds its client from cfg.apiUrl, so collapsing the mode into that one field means the
               // daemon needs no plumbing through eight separate constructors.
-              apiUrl:
-                serverMode === "daemon"
-                  ? `http://127.0.0.1:${apiPort}`
-                  : (raw.apiUrl ?? "https://api.hindsight.vectorize.io"),
+              apiUrl: serverMode === "daemon" ? `http://127.0.0.1:${apiPort}` : (raw.apiUrl ?? CLOUD_URL),
         TS_OLD
           export function assertLoopbackUrl(candidate: string): string {
             let parsed: URL;

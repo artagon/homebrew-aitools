@@ -1,21 +1,14 @@
 class ClaudeMem < Formula
   desc "Persistent cross-session memory CLI and local MCP server for coding agents"
   homepage "https://github.com/thedotmack/claude-mem"
-  url "https://github.com/thedotmack/claude-mem/archive/refs/tags/v17.1.2.tar.gz"
-  sha256 "f838032b996bae5e6c078b6efb3ebd0eca9950b31721b3f8b076e1e578fc9c52"
+  url "https://github.com/thedotmack/claude-mem/archive/refs/tags/v17.3.6.tar.gz"
+  sha256 "82c4d64ce2d2ac1a6af2f35159712be2f839f8d4b58d89bf11258bd324e93d55"
   license "Apache-2.0"
   head "https://github.com/thedotmack/claude-mem.git", branch: "main"
 
   livecheck do
     url :stable
     strategy :github_latest
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/claude-mem-17.1.2"
-    sha256               arm64_tahoe:  "ff5b65483fb406e02bb72ec3f8b9dab53858b6ab5fde41b1d59de3ad9b9be760"
-    sha256 cellar: :any, arm64_linux:  "0200080b0cf8a994762851199df5c6d338f1fc1eea4a77c779c567e3d69377b4"
-    sha256 cellar: :any, x86_64_linux: "07d781d64290d2f33e2734d3b6c2ce1d6e7b188e2c78be7588f31f4c6267218a"
   end
 
   depends_on "bun"
@@ -176,10 +169,12 @@ class ClaudeMem < Formula
     inreplace "src/launcher/install-launcher.ts", <<~TS_OLD.chomp, <<~TS_NEW.chomp
       }): LauncherEnsureResult {
         const { logger, invocationContext } = options;
+        const probeLauncher = options.probeLauncher ?? probeLauncherVersion;
         const host = options.host ?? currentLauncherHostEnvironment();
     TS_OLD
       }): LauncherEnsureResult {
         const { logger, invocationContext } = options;
+        const probeLauncher = options.probeLauncher ?? probeLauncherVersion;
         const host = options.host ?? currentLauncherHostEnvironment();
         const existingOnPath = findExecutableOnPath('claude-mem', host.environmentVariables.PATH ?? '', host.platform);
         if (existingOnPath) {
@@ -187,56 +182,17 @@ class ClaudeMem < Formula
         }
     TS_NEW
 
-    inreplace "src/npx-cli/commands/doctor.ts", <<~TS_OLD.chomp.b, <<~TS_NEW.chomp.b
-      export function hookLauncherCheck(
-        host: LauncherHostEnvironment = currentLauncherHostEnvironment(),
-        runningCliPath: string | undefined = process.argv[1],
-        verifySignature: LauncherCodesignRunner = verifyLauncherSignature,
-        bunVersion: string | null = null,
-      ): CheckResult {
-        const name = 'Hook launcher';
-        const reinstallHint = 'run `npx claude-mem install`';
-        const searchPath = pathWithoutRunningCli(host.environmentVariables.PATH ?? '', host.platform, runningCliPath);
-        const launcherOnPath = findExecutableOnPath('claude-mem', searchPath, host.platform);
-        if (!launcherOnPath) {
-          const placedBinaryPath = resolveLauncherBinaryPath(host);
-          return {
-            name,
-            status: 'fail',
-            detail: existsSync(placedBinaryPath)
-              ? `installed at ${placedBinaryPath} but its directory is not on PATH — open a new terminal, or ${reinstallHint}`
-              : `claude-mem not on PATH — hooks fail with 'Executable not found in $PATH: "claude-mem"'; ${reinstallHint}`,
-            required: true,
-          };
-        }
-        const probeStartedAt = performance.now();
-    TS_OLD
-      export function hookLauncherCheck(
-        host: LauncherHostEnvironment = currentLauncherHostEnvironment(),
-        runningCliPath: string | undefined = process.argv[1],
-        verifySignature: LauncherCodesignRunner = verifyLauncherSignature,
-        bunVersion: string | null = null,
-      ): CheckResult {
-        const name = 'Hook launcher';
-        const reinstallHint = 'run `npx claude-mem install`';
-        const searchPath = pathWithoutRunningCli(host.environmentVariables.PATH ?? '', host.platform, runningCliPath);
-        const launcherOnPath = findExecutableOnPath('claude-mem', searchPath, host.platform);
-        if (!launcherOnPath) {
-          const placedBinaryPath = resolveLauncherBinaryPath(host);
-          return {
-            name,
-            status: 'fail',
-            detail: existsSync(placedBinaryPath)
-              ? `installed at ${placedBinaryPath} but its directory is not on PATH — open a new terminal, or ${reinstallHint}`
-              : `claude-mem not on PATH — hooks fail with 'Executable not found in $PATH: "claude-mem"'; ${reinstallHint}`,
-            required: true,
-          };
-        }
-        if (host.environmentVariables.CLAUDE_MEM_HOMEBREW_WRAPPER === '1') {
-          return { name, status: 'ok', detail: `${launcherOnPath} (Homebrew wrapper)`, required: true };
-        }
-        const probeStartedAt = performance.now();
-    TS_NEW
+    doctor_probe = <<~TS.chomp
+      const probeStartedAt = performance.now();
+      const { protocol: printedProtocol, failure: probeFailure, signal } = probeLauncherVersion(launcherOnPath);
+    TS
+    doctor_guard = <<~TS.chomp
+      if (host.environmentVariables.CLAUDE_MEM_HOMEBREW_WRAPPER === '1') {
+        return { name, status: 'ok', detail: `${launcherOnPath} (Homebrew wrapper)`, required: true };
+      }
+      #{doctor_probe}
+    TS
+    inreplace "src/npx-cli/commands/doctor.ts", doctor_probe.gsub(/^(?=.)/, "  "), doctor_guard.gsub(/^(?=.)/, "  ")
 
     inreplace "src/servers/mcp-server.ts", <<~TS_OLD.chomp.b, <<~TS_NEW.chomp.b
       start().catch((error) => {
