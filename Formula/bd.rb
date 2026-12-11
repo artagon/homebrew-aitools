@@ -2,7 +2,6 @@ class Bd < Formula
   desc "Git-backed graph issue tracker for AI coding agents"
   homepage "https://github.com/gastownhall/beads"
   license "MIT"
-  revision 2
 
   livecheck do
     url :stable
@@ -19,23 +18,23 @@ class Bd < Formula
   # Upstream release binaries embed the Dolt engine and link only system libraries.
   on_macos do
     on_arm do
-      url "https://github.com/gastownhall/beads/releases/download/v1.3.4/beads_1.3.4_darwin_arm64.tar.gz"
-      sha256 "b08a9c15bff80c42235f32946f94a6566a7d90944fe8afe45f3fd2f350596cdb"
+      url "https://github.com/gastownhall/beads/releases/download/v1.4.0/beads_1.4.0_darwin_arm64.tar.gz"
+      sha256 "2bb68c65ba44767c92c8958ad75faab36b0586da00825430c7fb0af252720039"
     end
     on_intel do
-      url "https://github.com/gastownhall/beads/releases/download/v1.3.4/beads_1.3.4_darwin_amd64.tar.gz"
-      sha256 "05e713a2da8eeaba40b924184735d9a34d2da8669e4d3ac50cc716605ba10640"
+      url "https://github.com/gastownhall/beads/releases/download/v1.4.0/beads_1.4.0_darwin_amd64.tar.gz"
+      sha256 "bbf73cc13c9c40ab5a298c47ad61166e36855b331689021ff25a10d4b22944d5"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/gastownhall/beads/releases/download/v1.3.4/beads_1.3.4_linux_arm64.tar.gz"
-      sha256 "f4ee6eb3ec79bb2d7eb9d717c73efbcb6fa763cc70f726b4d055b72afdd68ad5"
+      url "https://github.com/gastownhall/beads/releases/download/v1.4.0/beads_1.4.0_linux_arm64.tar.gz"
+      sha256 "aeeb3adf3bec5d6d85a682d6e45db42f674d0f874e4dd17b8cc75047dd233ad0"
     end
     on_intel do
-      url "https://github.com/gastownhall/beads/releases/download/v1.3.4/beads_1.3.4_linux_amd64.tar.gz"
-      sha256 "175c26904bde3ff9168d2282ff6b56f17b17f60c22fa5acb3dacc9fb3465303a"
+      url "https://github.com/gastownhall/beads/releases/download/v1.4.0/beads_1.4.0_linux_amd64.tar.gz"
+      sha256 "aa15ed0645ad56ccccfb152d636c88877a3b8715c5c0c4a517da72dab0b81c5d"
     end
   end
 
