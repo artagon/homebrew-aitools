@@ -4,7 +4,7 @@ class Qmd < Formula
   url "https://github.com/tobi/qmd/archive/refs/tags/v2.9.0.tar.gz"
   sha256 "e4319774537584cf566ea7e4da424716013a8fb136f76a0775fa4830e8337ea1"
   license "MIT"
-  revision 2
+  revision 3
   head "https://github.com/tobi/qmd.git", branch: "main"
 
   livecheck do
@@ -12,19 +12,12 @@ class Qmd < Formula
     strategy :github_latest
   end
 
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/qmd-2.9.0_2"
-    sha256 cellar: :any, arm64_tahoe:  "3ccef1e3a7a3a454227ff0e2b51ab71dacd86e77bc270fb5b1e570300fe8be21"
-    sha256 cellar: :any, arm64_linux:  "534cb3b5359858684ff18a181986031141ada295bb87deebaab252d26071d2b2"
-    sha256 cellar: :any, x86_64_linux: "a33a1fa2db2d470d8e42993e414e830f8328b192ddd8755103cb4caa699ddb0e"
-  end
-
   depends_on "python@3.13" => :build
   depends_on "node"
 
   resource "artagon-plugins" do
-    url "https://github.com/artagon/homebrew-aitools/archive/a5991662d1904fae839527a0f184222967280c71.tar.gz"
-    sha256 "295342f5e14cdb13f3d7827f6a819d689622d902fe71213e4370d15d5609b9ca"
+    url "https://github.com/artagon/homebrew-aitools/archive/c48d0106353de40a61a9263d1663a45419db9ea0.tar.gz"
+    sha256 "a369649125343a940d115be472356aacc90af775794480c2675114e81abfa997"
   end
 
   def install
@@ -276,7 +269,7 @@ class Qmd < Formula
         while [[ "${i}" -lt "${len}" ]]
         do
           ch="${input:${i}:1}"
-          if [[ "${ch}" = "'" ]]
+          if [[ "${ch}" == "'" ]]
           then
             out="${out}'\"'\"'"
           else
@@ -352,15 +345,24 @@ class Qmd < Formula
         echo "Detected Agent CLIs:"
         printf "  %-12s %-12s %s\n" "CLI" "Status" "Skills Target Path"
         printf "  %-12s %-12s %s\n" "---" "------" "------------------"
-        printf "  %-12s %-12s %s\n" "claude" "$(detect_claude && echo 'installed' || echo 'not found')" "${HOME}/.claude/skills"
-        printf "  %-12s %-12s %s\n" "codex" "$(detect_codex && echo 'installed' || echo 'not found')" "${AGENTS_HOME:-${HOME}/.agents}/skills"
-        printf "  %-12s %-12s %s\n" "agy" "$(detect_agy && echo 'installed' || echo 'not found')" "${AGY_SKILLS_DIR:-${HOME}/.gemini/antigravity-cli/skills}"
-        printf "  %-12s %-12s %s\n" "kimi" "$(detect_kimi && echo 'installed' || echo 'not found')" "${KIMI_CODE_HOME:-${HOME}/.kimi-code}/skills"
-        printf "  %-12s %-12s %s\n" "grok" "$(detect_grok && echo 'installed' || echo 'not found')" "${GROK_HOME:-${HOME}/.grok}/skills"
-        printf "  %-12s %-12s %s\n" "copilot" "$(detect_copilot && echo 'installed' || echo 'not found')" "${COPILOT_HOME:-${HOME}/.copilot}/skills"
-        printf "  %-12s %-12s %s\n" "opencode" "$(detect_opencode && echo 'installed' || echo 'not found')" "${OPENCODE_SKILLS_DIR:-${XDG_CONFIG_HOME:-${HOME}/.config}/opencode/skills}"
-        printf "  %-12s %-12s %s\n" "gemini" "$(detect_gemini && echo 'installed' || echo 'not found')" "${GEMINI_SKILLS_DIR:-${GEMINI_HOME:-${HOME}/.gemini}/skills}"
-        printf "  %-12s %-12s %s\n" "qwen" "$(detect_qwen && echo 'installed' || echo 'not found')" "${QWEN_HOME:-${HOME}/.qwen}/skills"
+        printf "  %-12s %-12s %s\n" "claude" \
+          "$(set -e; detect_claude && echo 'installed' || echo 'not found')" "${HOME}/.claude/skills"
+        printf "  %-12s %-12s %s\n" "codex" \
+          "$(set -e; detect_codex && echo 'installed' || echo 'not found')" "${AGENTS_HOME:-${HOME}/.agents}/skills"
+        printf "  %-12s %-12s %s\n" "agy" \
+          "$(set -e; detect_agy && echo 'installed' || echo 'not found')" "${AGY_SKILLS_DIR:-${HOME}/.gemini/antigravity-cli/skills}"
+        printf "  %-12s %-12s %s\n" "kimi" \
+          "$(set -e; detect_kimi && echo 'installed' || echo 'not found')" "${KIMI_CODE_HOME:-${HOME}/.kimi-code}/skills"
+        printf "  %-12s %-12s %s\n" "grok" \
+          "$(set -e; detect_grok && echo 'installed' || echo 'not found')" "${GROK_HOME:-${HOME}/.grok}/skills"
+        printf "  %-12s %-12s %s\n" "copilot" \
+          "$(set -e; detect_copilot && echo 'installed' || echo 'not found')" "${COPILOT_HOME:-${HOME}/.copilot}/skills"
+        printf "  %-12s %-12s %s\n" "opencode" \
+          "$(set -e; detect_opencode && echo 'installed' || echo 'not found')" "${OPENCODE_SKILLS_DIR:-${XDG_CONFIG_HOME:-${HOME}/.config}/opencode/skills}"
+        printf "  %-12s %-12s %s\n" "gemini" \
+          "$(set -e; detect_gemini && echo 'installed' || echo 'not found')" "${GEMINI_SKILLS_DIR:-${GEMINI_HOME:-${HOME}/.gemini}/skills}"
+        printf "  %-12s %-12s %s\n" "qwen" \
+          "$(set -e; detect_qwen && echo 'installed' || echo 'not found')" "${QWEN_HOME:-${HOME}/.qwen}/skills"
       }
 
       # ── Manifest-Tracked Skill Installation ─────────────────────────────────
@@ -376,7 +378,7 @@ class Qmd < Formula
         fi
 
         local canonical_pkgshare=""
-        canonical_pkgshare="$(canonicalize_dir "${QMD_PKGSHARE}")"
+        canonical_pkgshare="$(set -e; canonicalize_dir "${QMD_PKGSHARE}")"
         local skills_root="${canonical_pkgshare}/skills"
 
         local -a skill_dirs=()
@@ -463,7 +465,7 @@ class Qmd < Formula
             still_present=0
             for cur_dir in "${skill_dirs[@]}"
             do
-              if [[ "$(basename "${cur_dir}")" = "${old_skill}" ]]
+              if [[ "$(basename "${cur_dir}")" == "${old_skill}" ]]
               then
                 still_present=1
                 break
@@ -500,7 +502,7 @@ class Qmd < Formula
         esac
 
         local config_dir=""
-        config_dir="$(qmd_config_dir)"
+        config_dir="$(set -e; qmd_config_dir)"
         local config_file="${config_dir}/index.yml"
         local pkg_json="${QMD_LIBEXEC}/lib/node_modules/@tobilu/qmd/package.json"
 
@@ -623,7 +625,7 @@ class Qmd < Formula
       NODE
         else
           local ruby_bin=""
-          ruby_bin="$(find_cmd ruby /usr/bin/ruby || true)"
+          ruby_bin="$(set -e; find_cmd ruby /usr/bin/ruby || true)"
           if [[ -z "${ruby_bin}" ]]
           then
             echo "Error: Neither QMD's Node runtime/yaml package nor ruby is available to update ${config_file}." >&2
@@ -826,7 +828,7 @@ class Qmd < Formula
         fi
 
         local ruby_bin=""
-        ruby_bin="$(find_cmd ruby /usr/bin/ruby || true)"
+        ruby_bin="$(set -e; find_cmd ruby /usr/bin/ruby || true)"
         if [[ -z "${ruby_bin}" ]]
         then
           echo "Error: Neither QMD's Node runtime/yaml package nor ruby is available to inspect ${config_file} for macOS TCC paths." >&2
@@ -913,7 +915,7 @@ class Qmd < Formula
       # ── RAM Auto-Sizing & LaunchAgents ──────────────────────────────────────
       detect_embed_parallelism() {
         local sysctl_bin="" mem_bytes="" mem_gib=0
-        sysctl_bin="$(find_cmd sysctl /usr/sbin/sysctl || true)"
+        sysctl_bin="$(set -e; find_cmd sysctl /usr/sbin/sysctl || true)"
         if [[ -n "${sysctl_bin}" ]]
         then
           mem_bytes="$("${sysctl_bin}" -n hw.memsize 2>/dev/null || true)"
@@ -979,14 +981,14 @@ class Qmd < Formula
         fi
 
         local config_dir=""
-        config_dir="$(qmd_config_dir)"
+        config_dir="$(set -e; qmd_config_dir)"
         local config_file="${config_dir}/index.yml"
 
         # macOS TCC guard runs before writing any plist unless --skip-refresh or --allow-tcc-paths is given.
         if [[ "${skip_refresh}" -eq 0 ]] && [[ "${allow_tcc_paths}" -eq 0 ]]
         then
           local tcc_hits="" tcc_rc=0
-          tcc_hits="$(check_tcc_paths "${config_file}")" || tcc_rc=$?
+          tcc_hits="$(set -e; check_tcc_paths "${config_file}")" || tcc_rc=$?
           if [[ "${tcc_rc}" -eq 3 ]]
           then
             cat >&2 <<EOF
@@ -1033,7 +1035,7 @@ class Qmd < Formula
         fi
 
         local plutil_bin=""
-        plutil_bin="$(find_cmd plutil /usr/bin/plutil || true)"
+        plutil_bin="$(set -e; find_cmd plutil /usr/bin/plutil || true)"
         if [[ -z "${plutil_bin}" ]]
         then
           echo "Error: plutil not found; cannot validate generated LaunchAgent plists." >&2
@@ -1043,7 +1045,7 @@ class Qmd < Formula
         local launchctl_bin=""
         if [[ "${no_load}" -eq 0 ]]
         then
-          launchctl_bin="$(find_cmd launchctl /bin/launchctl || true)"
+          launchctl_bin="$(set -e; find_cmd launchctl /bin/launchctl || true)"
           if [[ -z "${launchctl_bin}" ]]
           then
             echo "Error: launchctl not found; pass --no-load to generate plists without loading." >&2
@@ -1055,18 +1057,18 @@ class Qmd < Formula
 
         local x_qmd_bin="" x_home="" x_path="" x_cfg="" x_cache="" x_data="" x_state="" x_state_dir=""
         local qmd_config_dir_xml=""
-        x_qmd_bin="$(xml_escape "${QMD_BIN}")"
-        x_home="$(xml_escape "${HOME}")"
-        x_path="$(xml_escape "${launch_path}")"
-        x_cfg="$(xml_escape "${xdg_config}")"
-        x_cache="$(xml_escape "${xdg_cache}")"
-        x_data="$(xml_escape "${xdg_data}")"
-        x_state="$(xml_escape "${xdg_state}")"
-        x_state_dir="$(xml_escape "${state_dir}")"
+        x_qmd_bin="$(set -e; xml_escape "${QMD_BIN}")"
+        x_home="$(set -e; xml_escape "${HOME}")"
+        x_path="$(set -e; xml_escape "${launch_path}")"
+        x_cfg="$(set -e; xml_escape "${xdg_config}")"
+        x_cache="$(set -e; xml_escape "${xdg_cache}")"
+        x_data="$(set -e; xml_escape "${xdg_data}")"
+        x_state="$(set -e; xml_escape "${xdg_state}")"
+        x_state_dir="$(set -e; xml_escape "${state_dir}")"
         if [[ -n "${QMD_CONFIG_DIR:-}" ]]
         then
           local x_qmd_config_dir=""
-          x_qmd_config_dir="$(xml_escape "${QMD_CONFIG_DIR}")"
+          x_qmd_config_dir="$(set -e; xml_escape "${QMD_CONFIG_DIR}")"
           qmd_config_dir_xml="$(printf '\n        <key>QMD_CONFIG_DIR</key>\n        <string>%s</string>' "${x_qmd_config_dir}")"
         fi
 
@@ -1157,9 +1159,9 @@ class Qmd < Formula
         if [[ "${skip_refresh}" -eq 0 ]]
         then
           local sq_qmd_bin="" refresh_cmd="" x_refresh_cmd=""
-          sq_qmd_bin="$(sh_single_quote "${QMD_BIN}")"
+          sq_qmd_bin="$(set -e; sh_single_quote "${QMD_BIN}")"
           refresh_cmd="unset CI QMD_METAL_KEEP_RESIDENCY; ${sq_qmd_bin} update && ${sq_qmd_bin} embed --chunk-strategy auto"
-          x_refresh_cmd="$(xml_escape "${refresh_cmd}")"
+          x_refresh_cmd="$(set -e; xml_escape "${refresh_cmd}")"
 
           local refresh_xml=""
           refresh_xml="$(
@@ -1277,7 +1279,7 @@ class Qmd < Formula
         if [[ "${no_load}" -eq 0 ]]
         then
           local launchctl_bin=""
-          launchctl_bin="$(find_cmd launchctl /bin/launchctl || true)"
+          launchctl_bin="$(set -e; find_cmd launchctl /bin/launchctl || true)"
           if [[ -n "${launchctl_bin}" ]]
           then
             local uid=""
@@ -1660,7 +1662,7 @@ class Qmd < Formula
         resolved_parallelism="${parallelism}"
         if [[ -z "${resolved_parallelism}" ]]
         then
-          resolved_parallelism="$(detect_embed_parallelism)"
+          resolved_parallelism="$(set -e; detect_embed_parallelism)"
         fi
         install_launchagents "${port}" "${refresh_interval}" "${resolved_parallelism}" "${skip_refresh}" "${no_load}" "${allow_tcc_paths}" "${dry_run}"
       fi

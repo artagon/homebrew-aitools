@@ -213,7 +213,7 @@ jobs:
         if: needs.plan.outputs.run_bats_lint == 'true'
         run: |
           shellcheck --shell=bash --severity=info -x tests/helpers/*.bash
-          shellcheck --shell=bats --severity=info -x tests/*.bats
+          shellcheck --severity=info -x tests/*.bats
           shfmt -ln bats -i 2 -d tests/*.bats
 
       - name: Run ast-grep structural rule tests and repository scan
