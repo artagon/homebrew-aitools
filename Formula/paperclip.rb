@@ -1,21 +1,13 @@
 class Paperclip < Formula
   desc "Open-source orchestration platform and CLI for teams of AI agents"
   homepage "https://paperclip.ing"
-  url "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1117.0.tgz"
-  sha256 "1e4600b2c6b0ae360a152cac0be734122e2b6a00bed633db93b9eae990adc6fc"
+  url "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1207.0.tgz"
+  sha256 "4ba1ae682b37194076e34f36dfa07f9e424aca4d8ae9a0bbb3662175d1c7537a"
   license "MIT"
 
   livecheck do
     url :stable
     strategy :npm
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/paperclip-2026.1117.0"
-    rebuild 1
-    sha256               arm64_tahoe:  "2b79696a5d59732965189682bda120c053337098dcb1ac7abf49cbd5d8ca88a7"
-    sha256 cellar: :any, arm64_linux:  "e13ca16f4ef519dae33120eccd363aa52e3c08547d915fd2c4ed9513c1579a8b"
-    sha256 cellar: :any, x86_64_linux: "43da94749d2f8a6666614dcefa4e0a03a67431fcac7be4dc99876d57d44f72d3"
   end
 
   depends_on "node"

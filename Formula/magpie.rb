@@ -1,21 +1,14 @@
 class Magpie < Formula
   desc "Subscription-first local gateway and router for AI coding agents"
   homepage "https://usemagpie.ai"
-  url "https://github.com/yetone/magpie/archive/refs/tags/v0.1.5255.tar.gz"
-  sha256 "a0df78e011d8e4bbea7e082312685aec42a66aac213a3b7baa2b4542e248077a"
+  url "https://github.com/yetone/magpie/archive/refs/tags/v0.1.6264.tar.gz"
+  sha256 "8bc47bd64172c0a83e1cff41b832eeed6fde155ee6e825db49b6e05dcae0ffe6"
   license "MIT"
   head "https://github.com/yetone/magpie.git", branch: "main"
 
   livecheck do
     url :stable
     strategy :github_latest
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/magpie-0.1.5255"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "d82bd265e239332b851ff324a97798e4eaeee397461d06aa1aeb24f94d717155"
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "6bcbc1f38a1ea6740efecf53cbe3d1f12cf64eba4ba6446312a05d580d7e01f6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "d3948f0f52162f96052d97205b8de631c564e4736e60fef468949b520c3ecb70"
   end
 
   depends_on "go" => :build
@@ -36,11 +29,8 @@ class Magpie < Formula
     # 2. Disable telemetry, background update checks/downloads, unsolicited local PII
     #    model downloads, and Claude extra-usage billing out of the box.
     inreplace "internal/settings/settings.go" do |s|
-      s.gsub! "\t\tif os.IsNotExist(err) {\n" \
-              "\t\t\t// a new install: With window is its default\n" \
-              "\t\t\ts.DockSettled = true",
-              "\t\tif os.IsNotExist(err) {\n\t\t\ts.DockSettled = true\n" \
-              "\t\t\ts.RedactModelOff = true\n\t\t\ts.ClaudeNoExtraUsage = true"
+      s.gsub! "s := Settings{DockSettled: true}.normal()",
+              "s := Settings{DockSettled: true, RedactModelOff: true, ClaudeNoExtraUsage: true}.normal()"
       s.gsub! "func Defaults() Settings {\n\treturn Settings{DockSettled: true}.normal()\n}",
               "func Defaults() Settings {\n" \
               "\treturn Settings{DockSettled: true, RedactModelOff: true, ClaudeNoExtraUsage: true}.normal()\n}"

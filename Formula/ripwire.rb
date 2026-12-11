@@ -1,21 +1,13 @@
 class Ripwire < Formula
   desc "Codebase symbol maps and call graphs for AI agents"
   homepage "https://github.com/redhat-et/ripwire"
-  url "https://github.com/redhat-et/ripwire/archive/refs/tags/v0.7.0.tar.gz"
-  sha256 "3bfde747a792dc8c811fc45aa06394bfac28b8c5b003e1d037b69b402619606b"
+  url "https://github.com/redhat-et/ripwire/archive/refs/tags/v0.7.1.tar.gz"
+  sha256 "e6610a89058111305dcdd4527fcea7386a4e0d818bf6167205dfbb713b068297"
   license "Apache-2.0"
-  revision 1
 
   livecheck do
     url :stable
     strategy :github_latest
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/ripwire-0.7.0_1"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "3fa9f386676402b5d984ca418507365e02a4985a775118ea0b086a182629186e"
-    sha256 cellar: :any,                 arm64_linux:  "5573a864e22b2236d351623375f426dbb3eb7a0812aad18fee6d907271d306a3"
-    sha256 cellar: :any,                 x86_64_linux: "e756380411fa655dc6a50c8c821f73a0f9e75eae57809ac2ef8813788e479289"
   end
 
   depends_on "artagon/aitools/tree-sitter-java-valhalla" => :build

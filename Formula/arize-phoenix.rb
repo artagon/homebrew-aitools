@@ -1,8 +1,8 @@
 class ArizePhoenix < Formula
   desc "Local-first OpenTelemetry AI observability and evaluation server"
   homepage "https://arize.com/docs/phoenix"
-  url "https://github.com/Arize-ai/phoenix/archive/refs/tags/arize-phoenix-v22.1.0.tar.gz"
-  sha256 "e92ec0d734cd6143342c131829678ef222c68c0360d39c2b0b80d6d2f303c786"
+  url "https://github.com/Arize-ai/phoenix/archive/refs/tags/arize-phoenix-v23.0.0.tar.gz"
+  sha256 "0e701145377b7ce679ec85b65e82f566c75b966ad2aeef5be95813f497fac0ea"
   license "Elastic-2.0"
   head "https://github.com/Arize-ai/phoenix.git", branch: "main"
 
@@ -10,13 +10,6 @@ class ArizePhoenix < Formula
     url :stable
     regex(/^arize-phoenix[._-]v?(\d+(?:\.\d+)+)$/i)
     strategy :github_releases
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/arize-phoenix-22.1.0"
-    sha256 cellar: :any, arm64_tahoe:  "a294c689e737a330112e8fee5369f13afbf72370f509a65245758b46a0d14c6b"
-    sha256 cellar: :any, arm64_linux:  "6bf2a69028d8c28e4bc2eeda8a8f575c8baeae68dfabda32f6a528ce9f7230ec"
-    sha256 cellar: :any, x86_64_linux: "c5b79d0b5851525d795b6d6d368d9a731f94d17d0156077e69fa3fa9639a4d28"
   end
 
   depends_on "node" => :build
@@ -58,7 +51,7 @@ class ArizePhoenix < Formula
     ENV["UV_TOOL_DIR"] = libexec/"tools"
     ENV["UV_TOOL_BIN_DIR"] = libexec/"bin"
 
-    uv_cutoff = "2026-11-23T00:00:00Z"
+    uv_cutoff = "2026-12-11T22:05:00Z"
     wheels_dir = buildpath/"wheels"
     %w[packages/phoenix-client packages/phoenix-evals packages/phoenix-otel .].each do |pkg_dir|
       rm(Pathname(pkg_dir)/".python-version") if (Pathname(pkg_dir)/".python-version").exist?
