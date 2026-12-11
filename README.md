@@ -6,7 +6,7 @@
 <!-- BEGIN TAP_BADGES -->
 <!-- Auto-generated from Formula/*.rb and Casks/*.rb by scripts/update-tap-docs.sh (and refreshed automatically by publish.yml). Do not edit manually. -->
 [![Formulae: 71](https://img.shields.io/badge/formulae-71-8250df)](#complete-formula--cask-inventory)
-[![Casks: 6](https://img.shields.io/badge/casks-6-bf3989)](#complete-formula--cask-inventory)
+[![Casks: 7](https://img.shields.io/badge/casks-7-bf3989)](#complete-formula--cask-inventory)
 <!-- END TAP_BADGES -->
 [![License: MIT](https://img.shields.io/badge/tap%20license-MIT-57606a)](ABOUT.md#authors--license)
 
@@ -71,6 +71,9 @@ brew install artagon/aitools/adrkit artagon/aitools/agenthooks artagon/aitools/m
 # 8. macOS native desktop casks (override postflight defaults with HOMEBREW_* flags where supported):
 brew install --cask artagon/aitools/ghostty artagon/aitools/hammerspoon artagon/aitools/markdown-preview \
   artagon/aitools/agency-agents artagon/aitools/deeptutor artagon/aitools/open-design
+
+# Headroom requires Apple silicon and macOS 15 or later.
+brew install --cask artagon/aitools/headroom-zantos
 ```
 
 > [!NOTE]
@@ -119,7 +122,7 @@ additional parsers. See the [Vale skills](plugins/artagon-vale/README.md) and
 
 ## Domain Taxonomy
 
-The tap organizes **77** tools (**71** formulae + **6** macOS casks) into **8** capability domains.
+The tap organizes **78** tools (**71** formulae + **7** macOS casks) into **8** capability domains.
 
 ```mermaid
 flowchart LR
@@ -129,7 +132,7 @@ flowchart LR
   D3 --> D6["6. Coding Agents & Companions (4)"]
   D7["7. Governance, Hooks & Build (7)"] --> D6
   D6 --> D5["5. Eval & OTel Observability (8)"]
-  D8["8. macOS Desktop Casks (6)"] -.-> D6
+  D8["8. macOS Desktop Casks (7)"] -.-> D6
 ```
 
 | Layer | Domain | Kind & Count | Primary Role |
@@ -141,7 +144,7 @@ flowchart LR
 | **5** | [Evaluation Harnesses & OpenTelemetry Observability](#5-evaluation-harnesses--opentelemetry-observability) | 8 formulae | Live agent eval harnesses, workflow benchmarks, versioned skill registries, local OTLP trace collectors, cross-harness telemetry & memory |
 | **6** | [Coding Agents, Subscription Gateways & AI Companions](#6-coding-agents-subscription-gateways--ai-companions) | 4 formulae | Subscription-only OAuth routers, terminal coding agents without API-key spend, agent-native learning companions |
 | **7** | [Governance, Security Hooks, Templating & Build Speed](#7-governance-security-hooks-templating--build-speed) | 7 formulae | ADR governance, prose linting, secret-guarding hooks, sandboxed MiniJinja CLI/Python engines, content-addressed build caching, micro-benchmarking |
-| **8** | [macOS Native Desktop Casks](#8-macos-native-desktop-casks) | 6 casks | Signed & notarized macOS terminals, automation engines, Markdown viewers, persona managers, learning apps & design workspaces |
+| **8** | [macOS Native Desktop Casks](#8-macos-native-desktop-casks) | 7 casks | Signed and notarized macOS apps for terminals, automation, Markdown, personas, learning, design, and AI usage monitoring |
 
 ---
 
@@ -318,6 +321,7 @@ magpie oh-my-pi group/sub-coder
 | :--- | :--- | :--- | :--- |
 | [`ghostty`](Casks/ghostty.rb) | [ghostty-org/ghostty](https://github.com/ghostty-org/ghostty) (`MIT`) | `Ghostty.app` (`1.4.0`, macOS 13+), `ghostty(1)`/`ghostty(5)`, `bash`/`zsh`/`fish` completions | SHA-256-pinned universal `.dmg` (`conflicts_with cask: "ghostty@tip"`); `postflight_steps` disables Sparkle auto-updates (`SUEnableAutomaticChecks`/`SUAutomaticallyUpdate`/`SUSendProfileInfo = false`); never edits `~/.config/ghostty` or shell profiles |
 | [`hammerspoon`](Casks/hammerspoon.rb) | [Hammerspoon/hammerspoon](https://github.com/Hammerspoon/hammerspoon) (`MIT`) | `Hammerspoon.app` (`1.1.1`, macOS 13+), `hs` CLI (`Contents/Frameworks/hs/hs`) | SHA-256-pinned `.zip`; `postflight_steps` disables Sparkle auto-updates (`SUEnableAutomaticChecks`/`SUAutomaticallyUpdate`/`SUSendProfileInfo = false`); never edits `~/.hammerspoon`, coding-agent configs, or shell profiles |
+| [`headroom-zantos`](Casks/headroom-zantos.rb) | [kylezantos/headroom](https://github.com/kylezantos/headroom) (`GPL-3.0`) | `Headroom.app` (Apple silicon, macOS 15+) | SHA-256-pinned, signed and notarized `.dmg`. The cask disables Sparkle automatic updates and profile reporting by default. [Package guide](docs/packages/headroom-zantos/AGENTS.md) |
 | [`markdown-preview`](Casks/markdown-preview.rb) | [pluk-inc/markdown-preview](https://github.com/pluk-inc/markdown-preview) (`MIT`) | `Markdown Preview.app` (macOS 15+), `mdp`, `md-preview`, `markdown-preview` | SHA-256-pinned `.dmg` depending on `duti`; `postflight_steps` disables Sparkle auto-updates, PostHog usage analytics, and Sentry crash reports on `sh.pluk.md-preview`, and registers `net.daringfireball.markdown` via `duti` once (skipped when already set or when `CI` is truthy); overridable via `HOMEBREW_MARKDOWN_PREVIEW_*` / `HOMEBREW_AITOOLS_*` |
 | [`agency-agents`](Casks/agency-agents.rb) | [msitarzewski/agency-agents-app](https://github.com/msitarzewski/agency-agents-app) (`MIT`) | `Agency Agents.app` (`0.3.2`, Apple Silicon & Intel, macOS 13+) | Signed & notarized dual-arch Tauri `.dmg`; omits `auto_updates true`; upstream ships with `updateAutoCheck: false` and zero telemetry/crash reporting (no macOS `UserDefaults` keys); never edits `~/.claude*`, `~/.codex*`, or `~/.config/*` |
 | [`deeptutor`](Casks/deeptutor.rb) | [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) (`Apache-2.0`) | `Open DeepTutor.app` (`1.7.6`, Apple Silicon & Intel, macOS 13+) | Signed & notarized dual-arch Electron `.dmg` bundling an Ed25519-signed local Python/Node runtime bound to `127.0.0.1` (`NEXT_TELEMETRY_DISABLED=1`); omits `auto_updates true`; no automatic update discovery or app telemetry; never edits agent dotfiles |
@@ -328,7 +332,7 @@ magpie oh-my-pi group/sub-coder
 
 Homebrew filters all custom environment variables unless they start with `HOMEBREW_`. Per-cask flags override tap-wide `HOMEBREW_AITOOLS_*` flags; accepted values are `1`/`true`/`yes`/`on` (truthy) and `0`/`false`/`no`/`off` (falsy), and invalid values warn on stderr and fail closed (`false`). `agency-agents`, `deeptutor`, and `open-design` do not use macOS `UserDefaults` or `postflight_steps`, so these flags do not apply to them:
 
-| Tap-Wide Flag | Per-Cask Flag (`<CASK>` = `GHOSTTY` \| `HAMMERSPOON` \| `MARKDOWN_PREVIEW`) | Default | Effect |
+| Tap-Wide Flag | Per-Cask Flag (`<CASK>` = `GHOSTTY` \| `HAMMERSPOON` \| `HEADROOM_ZANTOS` \| `MARKDOWN_PREVIEW`) | Default | Effect |
 | :--- | :--- | :--- | :--- |
 | `HOMEBREW_AITOOLS_SKIP_DEFAULTS` | `HOMEBREW_<CASK>_SKIP_DEFAULTS` | `0` | Skip all `postflight_steps` `defaults` and `duti` writes |
 | `HOMEBREW_AITOOLS_AUTO_UPDATES` | `HOMEBREW_<CASK>_AUTO_UPDATES` | `0` | Keep Sparkle automatic update checks enabled (`SUEnableAutomaticChecks=true`) |
@@ -350,7 +354,7 @@ HOMEBREW_MARKDOWN_PREVIEW_SET_DEFAULT=0 \
 <!-- BEGIN TAP_INVENTORY -->
 <!-- Auto-generated from Formula/*.rb and Casks/*.rb by scripts/update-tap-docs.sh (and refreshed automatically by publish.yml). Do not edit manually. -->
 
-Total packaged tools: **77** (**71** formulae: **28** bottled, **43** source-only; **6** macOS casks).
+Total packaged tools: **78** (**71** formulae: **28** bottled, **43** source-only; **7** macOS casks).
 
 ### Formulae (71)
 
@@ -428,7 +432,7 @@ Total packaged tools: **77** (**71** formulae: **28** bottled, **43** source-onl
 | [`waza`](Formula/waza.rb) | `0.42.5` | `MIT` | source | [microsoft.github.io/waza](https://microsoft.github.io/waza/) — Evaluate and benchmark AI agent workflows, custom agents, and skills |
 | [`worktrunk`](Formula/worktrunk.rb) | `0.84.0` | `Apache-2.0 OR MIT` | source | [worktrunk.dev](https://worktrunk.dev) — CLI for Git worktree management, designed for parallel AI agent workflows |
 
-### macOS Casks (6)
+### macOS Casks (7)
 
 | Cask | Version | Description |
 | :--- | :--- | :--- |
@@ -436,6 +440,7 @@ Total packaged tools: **77** (**71** formulae: **28** bottled, **43** source-onl
 | [`deeptutor`](Casks/deeptutor.rb) | `1.7.6` | [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) — Agent-native intelligent learning companion desktop app |
 | [`ghostty`](Casks/ghostty.rb) | `1.4.0` | [ghostty.org](https://ghostty.org/) — Terminal emulator that uses platform-native UI and GPU acceleration |
 | [`hammerspoon`](Casks/hammerspoon.rb) | `1.1.1` | [www.hammerspoon.org](https://www.hammerspoon.org/) — Desktop automation application |
+| [`headroom-zantos`](Casks/headroom-zantos.rb) | `1.8.5,52` | [headroom.zantos.co](https://headroom.zantos.co/) — Menu bar monitor for AI usage limits and API spend |
 | [`markdown-preview`](Casks/markdown-preview.rb) | `0.0.77` | [markdownpreview.app](https://markdownpreview.app/) — Markdown previewer with bundled Quick Look extension |
 | [`open-design`](Casks/open-design.rb) | `0.27.4` | [open-design.ai](https://open-design.ai/) — Collaborative AI design agent workspace |
 <!-- END TAP_INVENTORY -->
