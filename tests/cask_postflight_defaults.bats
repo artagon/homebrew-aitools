@@ -156,14 +156,14 @@ case_markdown_preview_defaults() {
   local expected
   expected="$(
     cat <<'EOF'
-defaults write doc.md-preview SUEnableAutomaticChecks -bool false
-defaults write doc.md-preview SUAutomaticallyUpdate -bool false
-defaults write doc.md-preview SUSendProfileInfo -bool false
-defaults write doc.md-preview SUHasLaunchedBefore -bool true
-defaults write doc.md-preview MarkdownPreview.shareAnonymousUsageAnalytics -bool false
-defaults write doc.md-preview MarkdownPreview.sendAnonymousCrashReports -bool false
+defaults write sh.pluk.md-preview SUEnableAutomaticChecks -bool false
+defaults write sh.pluk.md-preview SUAutomaticallyUpdate -bool false
+defaults write sh.pluk.md-preview SUSendProfileInfo -bool false
+defaults write sh.pluk.md-preview SUHasLaunchedBefore -bool true
+defaults write sh.pluk.md-preview MarkdownPreview.shareAnonymousUsageAnalytics -bool false
+defaults write sh.pluk.md-preview MarkdownPreview.sendAnonymousCrashReports -bool false
 duti -d net.daringfireball.markdown
-duti -s doc.md-preview net.daringfireball.markdown all
+duti -s sh.pluk.md-preview net.daringfireball.markdown all
 EOF
   )"
   [ "$(cat "${TEST_LOG}")" = "${expected}" ]
@@ -172,11 +172,16 @@ EOF
 case_markdown_preview_duti_and_ci() {
   local bash_bin="$1"
 
-  # Idempotent when duti -d already returns doc.md-preview (including trailing whitespace/CR).
-  run run_cask_postflight markdown-preview "${bash_bin}" "FAKE_DUTI_CURRENT=  doc.md-preview  "
+  # An existing registration for the current bundle ID needs no update.
+  run run_cask_postflight markdown-preview "${bash_bin}" "FAKE_DUTI_CURRENT=  sh.pluk.md-preview  "
   [ "${status}" -eq 0 ]
   run -1 grep -q '^duti -s ' "${TEST_LOG}"
   grep -q '^duti -d net.daringfireball.markdown$' "${TEST_LOG}"
+
+  # An upgrade from the legacy bundle ID registers the current ID once.
+  run run_cask_postflight markdown-preview "${bash_bin}" FAKE_DUTI_CURRENT=doc.md-preview
+  [ "${status}" -eq 0 ]
+  [ "$(grep '^duti ' "${TEST_LOG}")" = $'duti -d net.daringfireball.markdown\nduti -s sh.pluk.md-preview net.daringfireball.markdown all' ]
 
   # CI=true skips duti; falsy CI values (0, false, blank) do NOT skip duti.
   run run_cask_postflight markdown-preview "${bash_bin}" CI=true FAKE_DUTI_CURRENT=com.microsoft.VSCode
@@ -185,16 +190,16 @@ case_markdown_preview_duti_and_ci() {
 
   run run_cask_postflight markdown-preview "${bash_bin}" CI=0 FAKE_DUTI_CURRENT=com.microsoft.VSCode
   [ "${status}" -eq 0 ]
-  grep -q '^duti -s doc.md-preview net.daringfireball.markdown all$' "${TEST_LOG}"
+  grep -q '^duti -s sh.pluk.md-preview net.daringfireball.markdown all$' "${TEST_LOG}"
 
   run run_cask_postflight markdown-preview "${bash_bin}" "CI=   " FAKE_DUTI_CURRENT=com.microsoft.VSCode
   [ "${status}" -eq 0 ]
-  grep -q '^duti -s doc.md-preview net.daringfireball.markdown all$' "${TEST_LOG}"
+  grep -q '^duti -s sh.pluk.md-preview net.daringfireball.markdown all$' "${TEST_LOG}"
 
   # Explicit per-cask override wins over CI=true.
   run run_cask_postflight markdown-preview "${bash_bin}" CI=true HOMEBREW_MARKDOWN_PREVIEW_SET_DEFAULT=1 FAKE_DUTI_CURRENT=com.microsoft.VSCode
   [ "${status}" -eq 0 ]
-  grep -q '^duti -s doc.md-preview net.daringfireball.markdown all$' "${TEST_LOG}"
+  grep -q '^duti -s sh.pluk.md-preview net.daringfireball.markdown all$' "${TEST_LOG}"
 }
 
 case_markdown_preview_flags_and_fail_closed() {
@@ -212,12 +217,12 @@ case_markdown_preview_flags_and_fail_closed() {
   local expected
   expected="$(
     cat <<'EOF'
-defaults write doc.md-preview SUEnableAutomaticChecks -bool false
-defaults write doc.md-preview SUAutomaticallyUpdate -bool false
-defaults write doc.md-preview SUSendProfileInfo -bool false
-defaults write doc.md-preview SUHasLaunchedBefore -bool true
-defaults write doc.md-preview MarkdownPreview.shareAnonymousUsageAnalytics -bool true
-defaults write doc.md-preview MarkdownPreview.sendAnonymousCrashReports -bool true
+defaults write sh.pluk.md-preview SUEnableAutomaticChecks -bool false
+defaults write sh.pluk.md-preview SUAutomaticallyUpdate -bool false
+defaults write sh.pluk.md-preview SUSendProfileInfo -bool false
+defaults write sh.pluk.md-preview SUHasLaunchedBefore -bool true
+defaults write sh.pluk.md-preview MarkdownPreview.shareAnonymousUsageAnalytics -bool true
+defaults write sh.pluk.md-preview MarkdownPreview.sendAnonymousCrashReports -bool true
 EOF
   )"
   [ "$(cat "${TEST_LOG}")" = "${expected}" ]
@@ -230,8 +235,8 @@ EOF
     HOMEBREW_MARKDOWN_PREVIEW_SET_DEFAULT=flase
   [ "${status}" -eq 0 ]
   [[ "${output}" == *"ignoring invalid boolean flag value"* ]]
-  grep -q '^defaults write doc.md-preview SUEnableAutomaticChecks -bool false$' "${TEST_LOG}"
-  grep -q '^defaults write doc.md-preview MarkdownPreview.shareAnonymousUsageAnalytics -bool false$' "${TEST_LOG}"
+  grep -q '^defaults write sh.pluk.md-preview SUEnableAutomaticChecks -bool false$' "${TEST_LOG}"
+  grep -q '^defaults write sh.pluk.md-preview MarkdownPreview.shareAnonymousUsageAnalytics -bool false$' "${TEST_LOG}"
   run -1 grep -q '^duti ' "${TEST_LOG}"
 
   # SKIP_DEFAULTS=1 performs zero writes; per-cask SKIP_DEFAULTS=0 overrides tap-wide SKIP_DEFAULTS=1.
@@ -244,7 +249,7 @@ EOF
     HOMEBREW_MARKDOWN_PREVIEW_SKIP_DEFAULTS=0 \
     HOMEBREW_MARKDOWN_PREVIEW_SET_DEFAULT=0
   [ "${status}" -eq 0 ]
-  grep -q '^defaults write doc.md-preview SUEnableAutomaticChecks -bool false$' "${TEST_LOG}"
+  grep -q '^defaults write sh.pluk.md-preview SUEnableAutomaticChecks -bool false$' "${TEST_LOG}"
 }
 
 case_markdown_preview_failure_paths() {
@@ -255,13 +260,13 @@ case_markdown_preview_failure_paths() {
     FAKE_DEFAULTS_FAIL_KEY=SUEnableAutomaticChecks \
     HOMEBREW_MARKDOWN_PREVIEW_SET_DEFAULT=0
   [ "${status}" -eq 1 ]
-  grep -q '^defaults write doc.md-preview SUAutomaticallyUpdate -bool false$' "${TEST_LOG}"
-  grep -q '^defaults write doc.md-preview MarkdownPreview.sendAnonymousCrashReports -bool false$' "${TEST_LOG}"
+  grep -q '^defaults write sh.pluk.md-preview SUAutomaticallyUpdate -bool false$' "${TEST_LOG}"
+  grep -q '^defaults write sh.pluk.md-preview MarkdownPreview.sendAnonymousCrashReports -bool false$' "${TEST_LOG}"
 
   # duti -d exit 1 (no handler set) proceeds to duti -s.
   run run_cask_postflight markdown-preview "${bash_bin}" FAKE_DUTI_GET_STATUS=1
   [ "${status}" -eq 0 ]
-  grep -q '^duti -s doc.md-preview net.daringfireball.markdown all$' "${TEST_LOG}"
+  grep -q '^duti -s sh.pluk.md-preview net.daringfireball.markdown all$' "${TEST_LOG}"
 
   # duti -d exit 2 (error) skips duti -s and exits non-zero.
   run run_cask_postflight markdown-preview "${bash_bin}" FAKE_DUTI_GET_STATUS=2
@@ -277,7 +282,7 @@ case_markdown_preview_failure_paths() {
   run run_cask_postflight markdown-preview "${bash_bin}" "--prefix=${BATS_TEST_TMPDIR}/no-duti"
   [ "${status}" -eq 1 ]
   [[ "${output}" == *"duti not found"* ]]
-  grep -q '^defaults write doc.md-preview MarkdownPreview.sendAnonymousCrashReports -bool false$' "${TEST_LOG}"
+  grep -q '^defaults write sh.pluk.md-preview MarkdownPreview.sendAnonymousCrashReports -bool false$' "${TEST_LOG}"
 }
 
 case_sparkle_cask() {

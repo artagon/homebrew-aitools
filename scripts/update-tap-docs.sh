@@ -173,7 +173,7 @@ extract_version_from_url()
   local formula="$1"
   local raw_url="$2"
   local dl_re='releases/download/([^/]+)/'
-  local archive_re='archive/(refs/tags/)?([^/]+)\.(tar\.gz|tar\.xz|tgz|zip)$'
+  local archive_re='archive/(refs/tags/)?([^/]+/)*([^/]+)\.(tar\.gz|tar\.xz|tgz|zip)$'
   local npm_re='^https://registry\.npmjs\.org/(@[^/]+/)?([^/]+)/-/([^/]+)\.(tgz|tar\.gz)$'
   local npm_ver_re='^[0-9][0-9A-Za-z.+_-]*$'
   local tag_part=""
@@ -183,7 +183,7 @@ extract_version_from_url()
     tag_part="${BASH_REMATCH[1]}"
   elif [[ "${raw_url}" =~ ${archive_re} ]]
   then
-    tag_part="${BASH_REMATCH[2]}"
+    tag_part="${BASH_REMATCH[3]}"
   elif [[ "${raw_url}" =~ ${npm_re} ]]
   then
     local npm_pkg="${BASH_REMATCH[2]}"

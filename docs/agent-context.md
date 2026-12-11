@@ -144,6 +144,32 @@ version numbers so parallel formula pull requests do not conflict.
   Bash 5+ (extracting each cask's inline script against stubbed `defaults` and
   `duti` binaries in `$BATS_TEST_TMPDIR`).
 
+## Language servers and document search
+
+The [language server reference](../README.md#language-server-reference) lists
+stdio entry points. The `gopls` source build removes startup Go telemetry.
+TypeScript packages the native compiler with its adjacent declaration files.
+Java-index uses a native relay and a JVM daemon on a Unix socket. Give each
+JDT LS worktree a separate `-data` directory.
+
+The [Markdown search pilot](../README.md#markdown-search-pilot) uses a separate
+`IR_CONFIG_DIR`. The `ir` source build binds its MCP HTTP listener to
+`127.0.0.1`. GrooveSeek and Meme's Linux release binaries require glibc 2.39.
+QRST uses the Apple Silicon release and exposes terminal search commands.
+
+Projections compares repository-defined structures across Git revisions. The
+[Projections review skill](../plugins/artagon-projections/skills/projections-review/SKILL.md)
+starts without `--trust` and uses project-scoped stdio MCP only when requested.
+The viewer listens on `127.0.0.1`.
+
+Vale stages its pinned [official agent marketplace](../README.md#vale-agent-plugins)
+under `pkgshare/plugins/agent-tools`. Register it explicitly to enable its
+hooks or modules. Vale LS uses the tap's Vale binary. The separate
+[`artagon-vale`](../plugins/artagon-vale/README.md) bundle contains two skills.
+
+The [skill cases](../tests/skill-cases.md) cover routing, near misses, and
+expected behavior. Keep them outside the distributed plugin directories.
+
 ## Java grammar patch
 
 - The patch is the `__END__` section of `Formula/tree-sitter-java-valhalla.rb`. It

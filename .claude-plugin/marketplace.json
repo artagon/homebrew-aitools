@@ -34,6 +34,13 @@
       "source": "./plugins/artagon-ck"
     },
     {
+      "name": "artagon-document-search",
+      "description": "Portable skills for local document retrieval with ir, GrooveSeek, Meme, and QRST.",
+      "version": "0.1.0",
+      "category": "memory",
+      "source": "./plugins/artagon-document-search"
+    },
+    {
       "name": "artagon-entire-graph",
       "description": "Portable Entire Graph workflows: ranked code search, symbol relations, blast-radius impact, semantic Git diffs, opt-in setup, and session token-savings analytics with pinned v0.6.0 references.",
       "version": "0.1.0",
@@ -62,11 +69,25 @@
       "source": "./plugins/artagon-hindsight"
     },
     {
+      "name": "artagon-language-servers",
+      "description": "Portable skills for Rust, Python, Go, TypeScript, and Java language servers in artagon/aitools.",
+      "version": "0.1.0",
+      "category": "code-intelligence",
+      "source": "./plugins/artagon-language-servers"
+    },
+    {
       "name": "artagon-minijinja",
       "description": "Portable MiniJinja 3.1 and Jinja2 3.1.6 workflows: Rust crates and 3.0 migration, minijinja-cli rendering and CI flags, and Python minijinja/jinja2 template authoring, sandboxing, and LLM chat templates.",
       "version": "0.1.0",
       "category": "templating",
       "source": "./plugins/artagon-minijinja"
+    },
+    {
+      "name": "artagon-projections",
+      "description": "Review codebase structure across Git revisions with the GitHub Next Projections CLI and local MCP server.",
+      "version": "0.1.0",
+      "category": "code-intelligence",
+      "source": "./plugins/artagon-projections"
     },
     {
       "name": "artagon-qmd",
@@ -88,6 +109,13 @@
       "version": "0.1.0",
       "category": "code-intelligence",
       "source": "./plugins/artagon-tgrep"
+    },
+    {
+      "name": "artagon-vale",
+      "description": "Lint documentation and interpret local prose diagnostics with Vale.",
+      "version": "0.1.0",
+      "category": "productivity",
+      "source": "./plugins/artagon-vale"
     }
   ]
 }

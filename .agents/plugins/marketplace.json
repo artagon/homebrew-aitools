@@ -53,6 +53,18 @@
       "category": "code-intelligence"
     },
     {
+      "name": "artagon-document-search",
+      "source": {
+        "source": "local",
+        "path": "./plugins/artagon-document-search"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "memory"
+    },
+    {
       "name": "artagon-entire-graph",
       "source": {
         "source": "local",
@@ -101,6 +113,18 @@
       "category": "memory"
     },
     {
+      "name": "artagon-language-servers",
+      "source": {
+        "source": "local",
+        "path": "./plugins/artagon-language-servers"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "code-intelligence"
+    },
+    {
       "name": "artagon-minijinja",
       "source": {
         "source": "local",
@@ -111,6 +135,18 @@
         "authentication": "ON_INSTALL"
       },
       "category": "templating"
+    },
+    {
+      "name": "artagon-projections",
+      "source": {
+        "source": "local",
+        "path": "./plugins/artagon-projections"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "code-intelligence"
     },
     {
       "name": "artagon-qmd",
@@ -147,6 +183,18 @@
         "authentication": "ON_INSTALL"
       },
       "category": "code-intelligence"
+    },
+    {
+      "name": "artagon-vale",
+      "source": {
+        "source": "local",
+        "path": "./plugins/artagon-vale"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "productivity"
     }
   ]
 }

@@ -40,6 +40,11 @@ marketplace:
       version: "0.1.0"
       category: code-intelligence
       description: "Local semantic, hybrid, lexical, and regex code search with ck: search discipline, setup, optional session warm-up hook, and troubleshooting."
+    - name: artagon-document-search
+      source: ./plugins/artagon-document-search
+      version: "0.1.0"
+      category: memory
+      description: Portable skills for local document retrieval with ir, GrooveSeek, Meme, and QRST.
     - name: artagon-entire-graph
       source: ./plugins/artagon-entire-graph
       version: "0.1.0"
@@ -60,11 +65,21 @@ marketplace:
       version: "0.1.0"
       category: memory
       description: Loopback-only semantic agent memory workflows, hindsight CLI commands, and harness-scoped stdio MCP setup for hindsight.
+    - name: artagon-language-servers
+      source: ./plugins/artagon-language-servers
+      version: "0.1.0"
+      category: code-intelligence
+      description: Portable skills for Rust, Python, Go, TypeScript, and Java language servers in artagon/aitools.
     - name: artagon-minijinja
       source: ./plugins/artagon-minijinja
       version: "0.1.0"
       category: templating
       description: "Portable MiniJinja 3.1 and Jinja2 3.1.6 workflows: Rust crates and 3.0 migration, minijinja-cli rendering and CI flags, and Python minijinja/jinja2 template authoring, sandboxing, and LLM chat templates."
+    - name: artagon-projections
+      source: ./plugins/artagon-projections
+      version: "0.1.0"
+      category: code-intelligence
+      description: Review codebase structure across Git revisions with the GitHub Next Projections CLI and local MCP server.
     - name: artagon-qmd
       source: ./plugins/artagon-qmd
       version: "0.1.0"
@@ -80,3 +95,8 @@ marketplace:
       version: "0.1.0"
       category: code-intelligence
       description: "Indexed trigram regex search with tgrep: search scoping, setup, zero-fork index refresh hooks, and troubleshooting."
+    - name: artagon-vale
+      source: ./plugins/artagon-vale
+      version: "0.1.0"
+      category: productivity
+      description: Lint documentation and interpret local prose diagnostics with Vale.

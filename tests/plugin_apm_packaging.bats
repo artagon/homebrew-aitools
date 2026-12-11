@@ -106,14 +106,18 @@ expected_plugins() {
     artagon-ast-grep \
     artagon-basic-memory \
     artagon-ck \
+    artagon-document-search \
     artagon-entire-graph \
     artagon-fff \
     artagon-herdr \
     artagon-hindsight \
+    artagon-language-servers \
     artagon-minijinja \
+    artagon-projections \
     artagon-qmd \
     artagon-squeez \
-    artagon-tgrep
+    artagon-tgrep \
+    artagon-vale
 }
 
 require_apm_or_skip() {
@@ -768,7 +772,7 @@ case_tgrep_and_ck_hooks_functional() {
   [ -z "$(find "${XDG_STATE_HOME}/artagon-ck" -name lock -type d 2>/dev/null || true)" ]
 }
 
-@test "plugins inventory matches expected 12 standalone tool plugins with zero symlinks or legacy bloat" {
+@test "plugins inventory matches the expected standalone tool plugins with zero symlinks or legacy bloat" {
   local plugins_root="${PLUGIN_REPO_ROOT}/plugins"
   [ -d "${plugins_root}" ]
 
@@ -970,7 +974,7 @@ case_tgrep_and_ck_hooks_functional() {
   fi
 
   # Run live `agy plugin validate --json` when Antigravity CLI is available:
-  # assert 0 errors on all 12 plugins, 0 warnings on the 9 non-hooked plugins, and
+  # assert 0 errors on all plugins, 0 warnings on the non-hooked plugins, and
   # only the 1 expected `hooks/hooks.json` multi-tool warning on the 3 hooked plugins.
   if command -v agy >/dev/null 2>&1; then
     while IFS= read -r pkg; do
@@ -1020,7 +1024,7 @@ case_tgrep_and_ck_hooks_functional() {
     and (has("targets") | not)
     and (has("dependencies") | not)
     and (.marketplace.outputs | has("claude") and has("codex") and has("copilot"))
-    and (.marketplace.packages | type == "array" and length == 12)
+    and (.marketplace.packages | type == "array" and length == 16)
   ' <<<"${apm_json}" >/dev/null
 
   local plugins_canonical="" apm_canonical="" claude_canonical="" codex_canonical="" copilot_canonical="" plugins_no_ver=""
@@ -1038,7 +1042,7 @@ case_tgrep_and_ck_hooks_functional() {
   )"
   jq -e '
     .name == "artagon-aitools"
-    and (.plugins | type == "array" and length == 12)
+    and (.plugins | type == "array" and length == 16)
     and ([.plugins[].source.source] | all(. == "local"))
   ' "${codex_mp}" >/dev/null
   codex_canonical="$(
@@ -1047,7 +1051,7 @@ case_tgrep_and_ck_hooks_functional() {
   )"
   jq -e '
     .name == "artagon-aitools"
-    and (.plugins | type == "array" and length == 12)
+    and (.plugins | type == "array" and length == 16)
   ' "${copilot_mp}" >/dev/null
   copilot_canonical="$(
     jq '.plugins | map({name: .name, source: .source, version: .version}) | sort_by(.name)' \
@@ -1521,7 +1525,7 @@ EOF
   run_apm marketplace validate aitools
 }
 
-@test "apm installs, audits, and uninstalls all 12 plugins across 7 targets plus global scope" {
+@test "apm installs, audits, and uninstalls marketplace plugins across 7 targets plus global scope" {
   require_apm_or_skip
 
   local pkg=""
@@ -1534,6 +1538,18 @@ EOF
       run_apm install --no-policy "${PLUGIN_REPO_ROOT}/plugins/${pkg}" \
         --target claude,codex,copilot,cursor,gemini,opencode,antigravity
       run_apm audit --ci --no-policy
+
+      case "${pkg}" in
+      artagon-document-search | artagon-language-servers | artagon-projections | artagon-vale)
+        local skill="" skill_name=""
+        for skill in "${PLUGIN_REPO_ROOT}/plugins/${pkg}/skills"/*/SKILL.md; do
+          skill_name="${skill%/SKILL.md}"
+          skill_name="${skill_name##*/}"
+          cmp "${skill}" "${proj_dir}/.agents/skills/${skill_name}/SKILL.md"
+        done
+        ;;
+      *) ;;
+      esac
 
       # Assert zero hook double-loads when M2b root hooks.json coexists with hooks/hooks.json.
       case "${pkg}" in

@@ -19,6 +19,16 @@ Formula packages also install a local copy at `$(brew --prefix <formula>)/share/
 
 For offline inspection after installing any formula that installs a package guide (including `aitools-skills`), read `$(brew --prefix <formula>)/share/doc/<formula>/AGENTS.md` or run `brew info artagon/aitools/<formula>`.
 
-For the 12 repo-hosted OpenAPM tool plugins (including [`artagon-agent-beacon`](../../plugins/artagon-agent-beacon/README.md) and [`artagon-squeez`](../../plugins/artagon-squeez/README.md)) and all passively staged `pkgshare` / `apm/<formula>/` skill bundles, see [`plugins/`](../../plugins) and [`README.md` — Bundled Agent Skills & Plugins](../../README.md#bundled-agent-skills--plugins).
+See the [language server reference](../../README.md#language-server-reference)
+for editor launch commands and the [Markdown search pilot](../../README.md#markdown-search-pilot)
+for the QMD alternatives.
+
+See [Bundled Agent Skills & Plugins](../../README.md#bundled-agent-skills--plugins)
+for the 16 repo-hosted OpenAPM plugins and passive `pkgshare` bundles.
+The [language server](../../plugins/artagon-language-servers/README.md),
+[document search](../../plugins/artagon-document-search/README.md),
+[Projections](../../plugins/artagon-projections/README.md), and
+[Vale](../../plugins/artagon-vale/README.md) plugins provide tool-specific
+skills. Vale also stages the [official agent marketplace](../../README.md#vale-agent-plugins).
 
 For tap-wide hardening, bottle provenance, and maintenance invariants, see [`docs/agent-context.md`](../agent-context.md).

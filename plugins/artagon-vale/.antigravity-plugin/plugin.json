@@ -1,0 +1,12 @@
+{
+  "name": "artagon-vale",
+  "displayName": "Artagon Vale",
+  "version": "0.1.0",
+  "description": "Lint documentation and interpret local prose diagnostics with Vale.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT"
+}
