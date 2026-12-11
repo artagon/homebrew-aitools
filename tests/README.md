@@ -48,7 +48,7 @@ Coverage across both target shells (`/bin/bash` 3.2 and Bash 5+) includes:
 
 ## 3. Cask `postflight_steps` defaults suite (`tests/cask_postflight_defaults.bats`)
 
-Requires `bats-core`, Ruby, a modern Bash 5+ (`BATS_MODERN_BASH`), and stock macOS `/bin/bash` 3.2 (`BATS_BASH32`) on Darwin (skipped on Linux where `/bin/bash` is 5.x). Extracts the exact inline `postflight_steps` script from `Casks/markdown-preview.rb`, `Casks/ghostty.rb`, and `Casks/hammerspoon.rb` and runs each script in an isolated `$BATS_TEST_TMPDIR` against stubbed `defaults` and `duti` binaries, verifying default hardening, `HOMEBREW_AITOOLS_*` vs per-cask `HOMEBREW_<CASK>_*` flag precedence, `CI` gating, and `duti` idempotency with zero live preference writes.
+Requires `bats-core`, Ruby, a modern Bash 5+ (`BATS_MODERN_BASH`), and stock macOS `/bin/bash` 3.2 (`BATS_BASH32`) on Darwin (skipped on Linux where `/bin/bash` is 5.x). Extracts the inline `postflight_steps` scripts from the `markdown-preview`, `ghostty`, `hammerspoon`, and `headroom-zantos` casks. Tests run each script in `$BATS_TEST_TMPDIR` with stubbed `defaults` and `duti` binaries. They verify default hardening, precedence for `HOMEBREW_<CASK>_*` over `HOMEBREW_AITOOLS_*`, `CI` gating, and `duti` idempotency.
 
 ## 4. Tap docs inventory, completeness, & CI planner suites (`tests/update_tap_docs.bats`, `tests/tap_docs.bats`, `tests/ci_workflow_plan.bats`)
 

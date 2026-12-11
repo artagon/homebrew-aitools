@@ -1,7 +1,7 @@
 #!/usr/bin/env bats
 # Bats behavior and compatibility suite for artagon/aitools macOS cask
 # `postflight_steps` defaults and `HOMEBREW_*` environment-flag overrides
-# (`Casks/markdown-preview.rb`, `Casks/ghostty.rb`, `Casks/hammerspoon.rb`).
+# (`markdown-preview`, `ghostty`, `hammerspoon`, and `headroom-zantos`).
 #
 # Extracts the exact inline `postflight_steps` script from each cask and runs
 # every scenario under stock macOS Bash 3.2 (`BATS_BASH32`) and modern Bash 5+
@@ -376,4 +376,12 @@ EOF
 
 @test "hammerspoon (bash 5+): Sparkle defaults, env precedence, fail-closed, and failure propagation" {
   case_sparkle_cask hammerspoon org.hammerspoon.Hammerspoon HOMEBREW_HAMMERSPOON "${CASK_MODERN_BASH}"
+}
+
+@test "headroom-zantos (bash 3.2): Sparkle defaults, env precedence, fail-closed, and failure propagation" {
+  case_sparkle_cask headroom-zantos com.kylezantos.headroom HOMEBREW_HEADROOM_ZANTOS "${CASK_BASH32}"
+}
+
+@test "headroom-zantos (bash 5+): Sparkle defaults, env precedence, fail-closed, and failure propagation" {
+  case_sparkle_cask headroom-zantos com.kylezantos.headroom HOMEBREW_HEADROOM_ZANTOS "${CASK_MODERN_BASH}"
 }

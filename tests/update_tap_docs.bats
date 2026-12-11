@@ -96,7 +96,7 @@ case_fixture_rendering_edge_cases() {
 class AlphaBottled < Formula
   desc "Alpha tool | pipes escaped"
   homepage "https://github.com/example/alpha"
-  url "https://github.com/example/alpha/archive/refs/tags/v1.2.3.tar.gz"
+  url "https://github.com/example/alpha/archive/refs/tags/cli/v1.2.3.tar.gz"
   sha256 "${sha}"
   license any_of: ["MIT", "Apache-2.0"]
   revision 2
