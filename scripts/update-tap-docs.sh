@@ -115,7 +115,10 @@ format_homepage_link()
     label="${label#http://}"
     label="${label%/}"
   fi
-  label="$(set -e; escape_md_cell "${label}")"
+  label="$(
+    set -e
+    escape_md_cell "${label}"
+  )"
   printf '[%s](%s)' "${label}" "${url}"
 }
 
@@ -136,7 +139,10 @@ normalize_license()
   if [[ "${raw}" =~ ${quoted_re} ]]
   then
     # shellcheck disable=SC2016
-    printf '`%s`' "$(set -e; escape_md_cell "${BASH_REMATCH[1]}")"
+    printf '`%s`' "$(
+      set -e
+      escape_md_cell "${BASH_REMATCH[1]}"
+    )"
     return 0
   fi
 
@@ -159,13 +165,19 @@ normalize_license()
     if [[ -n "${joined}" ]]
     then
       # shellcheck disable=SC2016
-      printf '`%s`' "$(set -e; escape_md_cell "${joined}")"
+      printf '`%s`' "$(
+        set -e
+        escape_md_cell "${joined}"
+      )"
       return 0
     fi
   fi
 
   # shellcheck disable=SC2016
-  printf '`%s`' "$(set -e; escape_md_cell "${raw}")"
+  printf '`%s`' "$(
+    set -e
+    escape_md_cell "${raw}"
+  )"
 }
 
 extract_version_from_url()
@@ -240,7 +252,10 @@ format_bottle_tags()
   local tag="" rank=""
   for tag in ${raw_tags}
   do
-    rank="$(set -e; ci::bottle_tag_sort_rank "${tag}")"
+    rank="$(
+      set -e
+      ci::bottle_tag_sort_rank "${tag}"
+    )"
     printf '%s\t%s\n' "${rank}" "${tag}" >>"${rank_file}"
   done
 
@@ -362,7 +377,10 @@ parse_formula_file()
     version="${explicit_version}"
   elif [[ -n "${primary_url}" ]]
   then
-    version="$(set -e; extract_version_from_url "${formula}" "${primary_url}" || true)"
+    version="$(
+      set -e
+      extract_version_from_url "${formula}" "${primary_url}" || true
+    )"
   fi
 
   [[ -n "${version}" ]] || die "Could not determine version for ${rb_file}"
@@ -378,11 +396,17 @@ parse_formula_file()
   local license_md="—"
   if [[ -n "${license_raw}" ]]
   then
-    license_md="$(set -e; normalize_license "${license_raw}")"
+    license_md="$(
+      set -e
+      normalize_license "${license_raw}"
+    )"
   fi
 
   local bottles_md=""
-  bottles_md="$(set -e; format_bottle_tags "${bottle_tags}")"
+  bottles_md="$(
+    set -e
+    format_bottle_tags "${bottle_tags}"
+  )"
   local is_bottled="0"
   if [[ -n "${bottle_tags}" ]]
   then
@@ -390,8 +414,14 @@ parse_formula_file()
   fi
 
   local hp_md="" desc_md=""
-  hp_md="$(set -e; format_homepage_link "${homepage}")"
-  desc_md="$(set -e; escape_md_cell "${desc}")"
+  hp_md="$(
+    set -e
+    format_homepage_link "${homepage}"
+  )"
+  desc_md="$(
+    set -e
+    escape_md_cell "${desc}"
+  )"
 
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
     "${formula}" "${pkg_version}" "${license_md}" "${bottles_md}" "${is_bottled}" "${hp_md}" "${desc_md}"
@@ -455,8 +485,14 @@ parse_cask_file()
   [[ -n "${homepage}" ]] || die "Missing homepage in ${rb_file}"
 
   local hp_md="" desc_md=""
-  hp_md="$(set -e; format_homepage_link "${homepage}")"
-  desc_md="$(set -e; escape_md_cell "${desc}")"
+  hp_md="$(
+    set -e
+    format_homepage_link "${homepage}"
+  )"
+  desc_md="$(
+    set -e
+    escape_md_cell "${desc}"
+  )"
 
   printf '%s\t%s\t%s\t%s\n' "${cask}" "${version}" "${hp_md}" "${desc_md}"
 }
@@ -484,7 +520,10 @@ then
     while IFS= read -r rb_file
     do
       [[ -f "${rb_file}" ]] || continue
-      row="$(set -e; parse_formula_file "${rb_file}")"
+      row="$(
+        set -e
+        parse_formula_file "${rb_file}"
+      )"
       printf '%s\n' "${row}" >>"${formulae_tsv}"
       formula_count=$((formula_count + 1))
       is_bottled="$(printf '%s\n' "${row}" | awk -F '\t' '{ print $5 }')"
@@ -517,9 +556,18 @@ then
 fi
 
 total_count=$((formula_count + cask_count))
-formula_word="$(set -e; plural_word "${formula_count}" "formula" "formulae")"
-cask_word="$(set -e; plural_word "${cask_count}" "cask" "casks")"
-tool_word="$(set -e; plural_word "${total_count}" "tool" "tools")"
+formula_word="$(
+  set -e
+  plural_word "${formula_count}" "formula" "formulae"
+)"
+cask_word="$(
+  set -e
+  plural_word "${cask_count}" "cask" "casks"
+)"
+tool_word="$(
+  set -e
+  plural_word "${total_count}" "tool" "tools"
+)"
 
 render_readme_badges()
 {
