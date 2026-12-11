@@ -1,22 +1,14 @@
 class AgencyAgents < Formula
   desc "Specialized AI agent persona catalog and multi-tool installer"
   homepage "https://github.com/msitarzewski/agency-agents"
-  url "https://github.com/msitarzewski/agency-agents/archive/8ae6164602c95ca78828b148b9052460ee426885.tar.gz"
-  version "2026.11.09"
-  sha256 "2e1b4675c3612595c8aaca808e0c2e3291464f305db9d98828dea402997a6c88"
+  url "https://github.com/msitarzewski/agency-agents/archive/dca2ec4dfad654e7e0b355786aa79566ecdeb7d1.tar.gz"
+  version "2026.12.03"
+  sha256 "99d1084ef7f364e2802b8d504c3b1ed92e85953e04173722d79aaa462b158e60"
   license "MIT"
   head "https://github.com/msitarzewski/agency-agents.git", branch: "main"
 
   livecheck do
     skip "Upstream repository does not publish versioned release tags"
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/agency-agents-2026.11.09"
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "c28f9ba022839675f91fc02ad796e0ec30800547d4c3b0169ad9ce02d275c3f4"
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "eb9f6dc466112a40a57cd7b261e9a902ef9905ae9d6d762efdfc34b641289062"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "486e650db593430caafe7c672adeb9dbd22b01c10ca72429ad4b4aaa73faac6a"
   end
 
   def install
