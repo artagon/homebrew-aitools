@@ -1,6 +1,8 @@
 class JavaIndex < Formula
   desc "Shared Java code index with LSP and MCP servers"
   homepage "https://github.com/slgobinath/java-index"
+  url "https://github.com/slgobinath/java-index/releases/download/v0.1.4/java-index-0.1.4-macos-arm64.tar.gz"
+  sha256 "17645982ad4b141e10cce6dc2637d75bb769d41de99c1172c62626973383288b"
   license "Apache-2.0"
 
   livecheck do
@@ -12,10 +14,6 @@ class JavaIndex < Formula
 
   on_macos do
     depends_on arch: :arm64
-    on_arm do
-      url "https://github.com/slgobinath/java-index/releases/download/v0.1.4/java-index-0.1.4-macos-arm64.tar.gz"
-      sha256 "17645982ad4b141e10cce6dc2637d75bb769d41de99c1172c62626973383288b"
-    end
   end
 
   on_linux do

@@ -1,6 +1,8 @@
 class Meme < Formula
   desc "Local Markdown retrieval CLI and MCP server ported from QMD"
   homepage "https://github.com/qntx/meme"
+  url "https://github.com/qntx/meme/releases/download/v1.0.0/meme-1.0.0-aarch64-apple-darwin.tar.gz"
+  sha256 "800a3e98f9e3970087fa0fba567efad78ace4d46e552562239b6750d23a35fba"
   license any_of: ["MIT", "Apache-2.0"]
 
   livecheck do
@@ -10,10 +12,6 @@ class Meme < Formula
 
   on_macos do
     depends_on arch: :arm64
-    on_arm do
-      url "https://github.com/qntx/meme/releases/download/v1.0.0/meme-1.0.0-aarch64-apple-darwin.tar.gz"
-      sha256 "800a3e98f9e3970087fa0fba567efad78ace4d46e552562239b6750d23a35fba"
-    end
   end
 
   on_linux do
