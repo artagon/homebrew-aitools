@@ -60,19 +60,19 @@ while [[ "$#" -gt 0 ]]
 do
   case "$1" in
     --check)
-      [[ "${mode}" = "write" ]] || usage
+      [[ "${mode}" == "write" ]] || usage
       mode="check"
       ;;
     --stdout)
-      [[ "${mode}" = "write" ]] || usage
+      [[ "${mode}" == "write" ]] || usage
       mode="stdout"
       ;;
     --readme-only)
-      [[ "${scope}" = "all" ]] || usage
+      [[ "${scope}" == "all" ]] || usage
       scope="readme"
       ;;
     --about-only)
-      [[ "${scope}" = "all" ]] || usage
+      [[ "${scope}" == "all" ]] || usage
       scope="about"
       ;;
     -h | --help)
@@ -115,7 +115,10 @@ format_homepage_link()
     label="${label#http://}"
     label="${label%/}"
   fi
-  label="$(escape_md_cell "${label}")"
+  label="$(
+    set -e
+    escape_md_cell "${label}"
+  )"
   printf '[%s](%s)' "${label}" "${url}"
 }
 
@@ -126,7 +129,7 @@ normalize_license()
   local compound_re='^(any_of|all_of):[[:space:]]*\[(.+)\]$'
   local op="" list="" item="" joined="" sep="" dq='"'
 
-  if [[ "${raw}" = ":cannot_represent" ]]
+  if [[ "${raw}" == ":cannot_represent" ]]
   then
     # shellcheck disable=SC2016
     printf 'Custom (`LICENSE`)'
@@ -136,13 +139,16 @@ normalize_license()
   if [[ "${raw}" =~ ${quoted_re} ]]
   then
     # shellcheck disable=SC2016
-    printf '`%s`' "$(escape_md_cell "${BASH_REMATCH[1]}")"
+    printf '`%s`' "$(
+      set -e
+      escape_md_cell "${BASH_REMATCH[1]}"
+    )"
     return 0
   fi
 
   if [[ "${raw}" =~ ${compound_re} ]]
   then
-    if [[ "${BASH_REMATCH[1]}" = "any_of" ]]
+    if [[ "${BASH_REMATCH[1]}" == "any_of" ]]
     then
       op=" OR "
     else
@@ -159,13 +165,19 @@ normalize_license()
     if [[ -n "${joined}" ]]
     then
       # shellcheck disable=SC2016
-      printf '`%s`' "$(escape_md_cell "${joined}")"
+      printf '`%s`' "$(
+        set -e
+        escape_md_cell "${joined}"
+      )"
       return 0
     fi
   fi
 
   # shellcheck disable=SC2016
-  printf '`%s`' "$(escape_md_cell "${raw}")"
+  printf '`%s`' "$(
+    set -e
+    escape_md_cell "${raw}"
+  )"
 }
 
 extract_version_from_url()
@@ -173,7 +185,7 @@ extract_version_from_url()
   local formula="$1"
   local raw_url="$2"
   local dl_re='releases/download/([^/]+)/'
-  local archive_re='archive/(refs/tags/)?([^/]+)\.(tar\.gz|tar\.xz|tgz|zip)$'
+  local archive_re='archive/(refs/tags/)?([^/]+/)*([^/]+)\.(tar\.gz|tar\.xz|tgz|zip)$'
   local npm_re='^https://registry\.npmjs\.org/(@[^/]+/)?([^/]+)/-/([^/]+)\.(tgz|tar\.gz)$'
   local npm_ver_re='^[0-9][0-9A-Za-z.+_-]*$'
   local tag_part=""
@@ -183,7 +195,7 @@ extract_version_from_url()
     tag_part="${BASH_REMATCH[1]}"
   elif [[ "${raw_url}" =~ ${archive_re} ]]
   then
-    tag_part="${BASH_REMATCH[2]}"
+    tag_part="${BASH_REMATCH[3]}"
   elif [[ "${raw_url}" =~ ${npm_re} ]]
   then
     local npm_pkg="${BASH_REMATCH[2]}"
@@ -240,7 +252,10 @@ format_bottle_tags()
   local tag="" rank=""
   for tag in ${raw_tags}
   do
-    rank="$(ci::bottle_tag_sort_rank "${tag}")"
+    rank="$(
+      set -e
+      ci::bottle_tag_sort_rank "${tag}"
+    )"
     printf '%s\t%s\n' "${rank}" "${tag}" >>"${rank_file}"
   done
 
@@ -362,7 +377,10 @@ parse_formula_file()
     version="${explicit_version}"
   elif [[ -n "${primary_url}" ]]
   then
-    version="$(extract_version_from_url "${formula}" "${primary_url}" || true)"
+    version="$(
+      set -e
+      extract_version_from_url "${formula}" "${primary_url}" || true
+    )"
   fi
 
   [[ -n "${version}" ]] || die "Could not determine version for ${rb_file}"
@@ -378,11 +396,17 @@ parse_formula_file()
   local license_md="—"
   if [[ -n "${license_raw}" ]]
   then
-    license_md="$(normalize_license "${license_raw}")"
+    license_md="$(
+      set -e
+      normalize_license "${license_raw}"
+    )"
   fi
 
   local bottles_md=""
-  bottles_md="$(format_bottle_tags "${bottle_tags}")"
+  bottles_md="$(
+    set -e
+    format_bottle_tags "${bottle_tags}"
+  )"
   local is_bottled="0"
   if [[ -n "${bottle_tags}" ]]
   then
@@ -390,8 +414,14 @@ parse_formula_file()
   fi
 
   local hp_md="" desc_md=""
-  hp_md="$(format_homepage_link "${homepage}")"
-  desc_md="$(escape_md_cell "${desc}")"
+  hp_md="$(
+    set -e
+    format_homepage_link "${homepage}"
+  )"
+  desc_md="$(
+    set -e
+    escape_md_cell "${desc}"
+  )"
 
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
     "${formula}" "${pkg_version}" "${license_md}" "${bottles_md}" "${is_bottled}" "${hp_md}" "${desc_md}"
@@ -455,8 +485,14 @@ parse_cask_file()
   [[ -n "${homepage}" ]] || die "Missing homepage in ${rb_file}"
 
   local hp_md="" desc_md=""
-  hp_md="$(format_homepage_link "${homepage}")"
-  desc_md="$(escape_md_cell "${desc}")"
+  hp_md="$(
+    set -e
+    format_homepage_link "${homepage}"
+  )"
+  desc_md="$(
+    set -e
+    escape_md_cell "${desc}"
+  )"
 
   printf '%s\t%s\t%s\t%s\n' "${cask}" "${version}" "${hp_md}" "${desc_md}"
 }
@@ -484,11 +520,14 @@ then
     while IFS= read -r rb_file
     do
       [[ -f "${rb_file}" ]] || continue
-      row="$(parse_formula_file "${rb_file}")"
+      row="$(
+        set -e
+        parse_formula_file "${rb_file}"
+      )"
       printf '%s\n' "${row}" >>"${formulae_tsv}"
       formula_count=$((formula_count + 1))
       is_bottled="$(printf '%s\n' "${row}" | awk -F '\t' '{ print $5 }')"
-      if [[ "${is_bottled}" = "1" ]]
+      if [[ "${is_bottled}" == "1" ]]
       then
         bottled_count=$((bottled_count + 1))
       else
@@ -517,9 +556,18 @@ then
 fi
 
 total_count=$((formula_count + cask_count))
-formula_word="$(plural_word "${formula_count}" "formula" "formulae")"
-cask_word="$(plural_word "${cask_count}" "cask" "casks")"
-tool_word="$(plural_word "${total_count}" "tool" "tools")"
+formula_word="$(
+  set -e
+  plural_word "${formula_count}" "formula" "formulae"
+)"
+cask_word="$(
+  set -e
+  plural_word "${cask_count}" "cask" "casks"
+)"
+tool_word="$(
+  set -e
+  plural_word "${total_count}" "tool" "tools"
+)"
 
 render_readme_badges()
 {
@@ -601,19 +649,19 @@ render_about_inventory()
   printf '%s\n' "<!-- END ABOUT_INVENTORY -->"
 }
 
-if [[ "${mode}" = "stdout" ]]
+if [[ "${mode}" == "stdout" ]]
 then
-  if [[ "${scope}" = "all" || "${scope}" = "readme" ]]
+  if [[ "${scope}" == "all" || "${scope}" == "readme" ]]
   then
     render_readme_badges
     printf '\n'
     render_readme_inventory
   fi
-  if [[ "${scope}" = "all" ]]
+  if [[ "${scope}" == "all" ]]
   then
     printf '\n'
   fi
-  if [[ "${scope}" = "all" || "${scope}" = "about" ]]
+  if [[ "${scope}" == "all" || "${scope}" == "about" ]]
   then
     render_about_inventory
   fi
@@ -627,7 +675,7 @@ apply_or_check_file()
   local label="$3"
   local target_dir="" target_base="" tmp_dest=""
 
-  if [[ "${mode}" = "check" ]]
+  if [[ "${mode}" == "check" ]]
   then
     if ! cmp -s "${target_path}" "${candidate_path}"
     then
@@ -647,7 +695,7 @@ apply_or_check_file()
   fi
 }
 
-if [[ "${scope}" = "all" || "${scope}" = "readme" ]]
+if [[ "${scope}" == "all" || "${scope}" == "readme" ]]
 then
   [[ -f "${readme_path}" ]] || die "README not found: ${readme_path}"
   badges_block="${work_dir}/tap-badges.md"
@@ -666,7 +714,7 @@ then
   apply_or_check_file "${readme_path}" "${readme_step2}" "README tap inventory"
 fi
 
-if [[ "${scope}" = "all" || "${scope}" = "about" ]]
+if [[ "${scope}" == "all" || "${scope}" == "about" ]]
 then
   [[ -f "${about_path}" ]] || die "ABOUT not found: ${about_path}"
   about_block="${work_dir}/about-inventory.md"
