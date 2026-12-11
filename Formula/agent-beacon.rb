@@ -1,8 +1,8 @@
 class AgentBeacon < Formula
   desc "Local-first cross-harness agent telemetry, memory, and MCP server"
   homepage "https://github.com/Asymptote-Labs/agent-beacon"
-  url "https://github.com/Asymptote-Labs/agent-beacon/archive/refs/tags/v1.3.68.tar.gz"
-  sha256 "7b3b61ad710164683466847caacde7869cb0c1f2223a3e96fb0bb9fd41d93e47"
+  url "https://github.com/Asymptote-Labs/agent-beacon/archive/refs/tags/v1.4.0.tar.gz"
+  sha256 "2d8f19d057b09d050413afc8d16871cef51f7399f450c1e016ddcd5b7b48f934"
   license "MIT"
   head "https://github.com/Asymptote-Labs/agent-beacon.git", branch: "main"
 
