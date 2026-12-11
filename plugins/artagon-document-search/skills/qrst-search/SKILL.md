@@ -1,8 +1,8 @@
 ---
 name: qrst-search
-description: "Searches local Markdown with QRST for offline BM25 or local ONNX vector and hybrid search. Use when querying a QRST index from the CLI on Apple Silicon. Do not use for MCP or QMD workflows."
+description: "Searches local Markdown with QRST for offline BM25 or local ONNX vector and hybrid search. Use when querying a QRST index from the CLI. Do not use for MCP or QMD workflows."
 license: MIT
-compatibility: "Requires the qrst v0.1.0 CLI. The tap package supports Apple Silicon macOS. Optional vector and hybrid search require local ONNX model and tokenizer files."
+compatibility: "Requires the qrst v0.1.0 CLI. The tap uses the Apple Silicon macOS release and builds Linux from source. Optional vector and hybrid search require local ONNX model and tokenizer files."
 metadata:
   owner: artagon
   version: "0.1.0"

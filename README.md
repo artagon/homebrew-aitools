@@ -91,7 +91,7 @@ brew install artagon/aitools/rust-glancer artagon/aitools/pyrefly artagon/aitool
 
 # Apple Silicon macOS or supported Linux
 brew install artagon/aitools/java-index artagon/aitools/grooveseek artagon/aitools/meme
-# Apple Silicon macOS only
+# Apple Silicon macOS or Linux
 brew install artagon/aitools/qrst
 ```
 
@@ -210,7 +210,7 @@ ripwire-agent-install --claude --hook                               # opt-in Pre
 | [`ir`](Formula/ir.rb) | [vlwkaos/ir](https://github.com/vlwkaos/ir) (`MIT`) | `ir`, `ir mcp` | Locked Rust build with Metal on macOS and OpenMP on Linux. HTTP binds to loopback. |
 | [`grooveseek`](Formula/grooveseek.rb) | [alphabet-h/grooveseek](https://github.com/alphabet-h/grooveseek) (`MIT OR Apache-2.0`) | `groove`, `groove serve` | Pinned native release. Linux requires glibc 2.39 or later and OpenSSL 3. |
 | [`meme`](Formula/meme.rb) | [qntx/meme](https://github.com/qntx/meme) (`MIT OR Apache-2.0`) | `meme`, `meme mcp` | Pinned native release. Linux requires glibc 2.39 or later. |
-| [`qrst`](Formula/qrst.rb) | [vectorian-rs/qrst](https://github.com/vectorian-rs/qrst) (`MIT`) | `qrst` | Pinned Apple Silicon macOS release for CLI indexing and search. |
+| [`qrst`](Formula/qrst.rb) | [vectorian-rs/qrst](https://github.com/vectorian-rs/qrst) (`MIT`) | `qrst` | Pinned Apple Silicon macOS release and locked Linux source build with a checksummed static ONNX Runtime dependency. |
 
 ### 3. Multi-Agent Orchestration, Messaging & Workspaces
 
@@ -495,7 +495,7 @@ keywords. `ir sync` generates embeddings and can download local models.
 | [ir](plugins/artagon-document-search/skills/ir-search/SKILL.md) | Fast keyword lookup, incremental updates, and local CLI and MCP search. | Vector retrieval needs embeddings. Benchmark relevance and latency with the same settings as QMD. |
 | [GrooveSeek](plugins/artagon-document-search/skills/grooveseek-search/SKILL.md) | Hybrid retrieval across Markdown, PDF, and Office documents with an optional file watcher. | Mixed formats need explicit parser settings. First launch can download the local embedding model. |
 | [Meme](plugins/artagon-document-search/skills/meme-search/SKILL.md) | A Rust port with QMD-style collections, CLI commands, and stdio MCP. | Builds its own index. A matched QMD speed comparison remains unverified. |
-| [QRST](plugins/artagon-document-search/skills/qrst-search/SKILL.md) | Offline keyword search and optional vector retrieval from the CLI. | The packaged release targets Apple Silicon macOS and exposes CLI commands. Hybrid and vector search require a local model. |
+| [QRST](plugins/artagon-document-search/skills/qrst-search/SKILL.md) | Offline keyword search and optional vector retrieval from the CLI. | The tap uses the Apple Silicon macOS release and builds Linux from source. Hybrid and vector search require a local model. |
 
 ## MCP Server Reference
 

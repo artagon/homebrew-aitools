@@ -159,7 +159,8 @@ JDT LS worktree a separate `-data` directory.
 The [Markdown search pilot](../README.md#markdown-search-pilot) uses a separate
 `IR_CONFIG_DIR`. The `ir` source build binds its MCP HTTP listener to
 `127.0.0.1`. GrooveSeek and Meme's Linux release binaries require glibc 2.39.
-QRST uses the Apple Silicon release and exposes terminal search commands.
+QRST uses the Apple Silicon release and a locked Linux source build. The
+Linux build verifies the static ONNX Runtime download through `ort-sys`.
 
 Projections compares repository-defined structures across Git revisions. The
 [Projections review skill](../plugins/artagon-projections/skills/projections-review/SKILL.md)
