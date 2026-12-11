@@ -1,6 +1,8 @@
 class Grooveseek < Formula
   desc "Local hybrid search and MCP for mixed document collections"
   homepage "https://github.com/alphabet-h/grooveseek"
+  url "https://github.com/alphabet-h/grooveseek/releases/download/v1.24.3/grooveseek-aarch64-apple-darwin.tar.xz"
+  sha256 "b83ce8921f670c07c5fce4223544e5966519261b4ccf5cda3217ba28a0699577"
   license any_of: ["MIT", "Apache-2.0"]
 
   livecheck do
@@ -10,10 +12,6 @@ class Grooveseek < Formula
 
   on_macos do
     depends_on arch: :arm64
-    on_arm do
-      url "https://github.com/alphabet-h/grooveseek/releases/download/v1.24.3/grooveseek-aarch64-apple-darwin.tar.xz"
-      sha256 "b83ce8921f670c07c5fce4223544e5966519261b4ccf5cda3217ba28a0699577"
-    end
   end
 
   on_linux do
