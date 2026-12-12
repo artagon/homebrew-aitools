@@ -289,9 +289,11 @@ expected behavior. Keep them outside the distributed plugin directories.
 - Publish with `gh workflow run publish.yml -f pull_request=<number> -f head_sha=<sha>`;
   GitHub dispatches only workflows that exist on `main`. Merging a formula pull
   request directly skips bottle publishing and leaves `Formula/*.rb` unbottled.
-- Installs need the tap trusted (`brew trust`); isolated verification jobs export
-  `USER="${USER:-$(id -un)}"` (`trust/store.rb` requires `ENV.fetch("USER")`) and
-  a temporary `XDG_CONFIG_HOME` while preserving `GH_CONFIG_DIR`.
+- Fully qualified installs grant [package-level trust](https://docs.brew.sh/Tap-Trust).
+  For pre-install lookups, see the [individual trust commands](../README.md#quick-start).
+  Isolated verification jobs export `USER="${USER:-$(id -un)}"`
+  (`trust/store.rb` requires `ENV.fetch("USER")`) and a temporary
+  `XDG_CONFIG_HOME` while preserving `GH_CONFIG_DIR`.
 
 ## Build provenance
 

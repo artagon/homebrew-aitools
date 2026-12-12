@@ -25,13 +25,24 @@ Curated developer CLIs, local MCP servers, memory and context databases, multi-a
 ## Quick Start
 
 ```sh
-# 1. Tap and trust this repository once:
+# Add the tap once.
 brew tap artagon/aitools
-brew trust --tap artagon/aitools
 
-# 2. Install any formula with Homebrew attestation verification enabled:
+# Install a formula with Homebrew attestation verification enabled.
 HOMEBREW_VERIFY_ATTESTATIONS=1 brew install artagon/aitools/ripwire
 ```
+
+Homebrew [trusts the named package](https://docs.brew.sh/Tap-Trust) when
+you install it by its fully qualified name. For a `brew info` lookup
+before installation, you can grant trust to an individual formula or cask.
+
+```sh
+brew trust --formula artagon/aitools/gopls
+brew trust --cask artagon/aitools/headroom-zantos
+```
+
+Use `brew trust --tap artagon/aitools` only if you want to trust all
+current and future formulae, casks and external commands in this tap.
 
 If you use Beads, [back up existing stores](#3-multi-agent-orchestration-messaging--workspaces)
 before installing or upgrading `bd`. The 1.4.0 schema change is one-way.
@@ -1019,7 +1030,7 @@ All published bottles are attested on `refs/heads/main` and indexed in the [GitH
 | :--- | :--- | :--- |
 | `Cannot install ... conflicting formulae are installed` | Core `ast-grep`, `beads`, `beads_viewer`, `adr-tools`, `pixie`, `px`, `cln`, `pi-coding-agent`, `ov`, or `wiredtiger` owns the same binary name | Run `brew unlink <conflicting-formula>`, then `brew install artagon/aitools/<formula>` |
 | `brew install tgrep` (or `nats` / `herdr` / `hyperfine` / `agency-agents` / `deeptutor`) resolves to the wrong package | Unqualified name resolves to `homebrew/core` (or `homebrew/cask` for `ghostty` / `hammerspoon` / `markdown-preview`), or hits a dual formula/cask name (`agency-agents`, `deeptutor`) | Use `brew install artagon/aitools/<formula>` for CLI formulae or `brew install --cask artagon/aitools/<cask>` (`ghostty`, `hammerspoon`, `markdown-preview`, `agency-agents`, `deeptutor`, `open-design`) for desktop apps |
-| Homebrew ignores tap formulae (`Tap-Trust`) | Homebrew 7+ requires explicit tap trust | Run `brew trust --tap artagon/aitools` |
+| `brew info` reports an untrusted tap | Homebrew needs permission to load that package | [Trust the individual formula or cask](#quick-start) using its canonical name. |
 | `HOMEBREW_VERIFY_ATTESTATIONS=1` fails with GitHub auth error | `gh` is unauthenticated and `HOMEBREW_GITHUB_API_TOKEN` is unset | Run `gh auth login` or export `HOMEBREW_GITHUB_API_TOKEN` |
 | `<tool> update` or `px self update` exits `2` | In-place self-updaters are blocked so binaries stay managed by Homebrew | Upgrade with `brew upgrade artagon/aitools/<formula>` |
 | `hindsight-mcp` exits with `HINDSIGHT_MCP_HARNESS must be set` | Harness identity is required on stdio launch | Pass `HINDSIGHT_MCP_HARNESS=claude-code` (`codex`, `antigravity-cli`) in MCP `env` |
