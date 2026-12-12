@@ -10,6 +10,13 @@ class Paperclip < Formula
     strategy :npm
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/paperclip-2026.1207.0"
+    sha256               arm64_tahoe:  "5a290c8a03962f604c4ae023dc9273c1c6b4bba6774922b81890487a5eef8ad1"
+    sha256 cellar: :any, arm64_linux:  "355f654d23d4e215813f9d84b1020bb2250b95efa6e99353f1d3868872f00618"
+    sha256 cellar: :any, x86_64_linux: "a40fcf049e8450cc6cab41ae9adc22c0b585ed7d58de4b1fab01d675fc223b38"
+  end
+
   depends_on "node"
 
   on_macos do
