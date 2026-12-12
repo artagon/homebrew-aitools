@@ -12,7 +12,6 @@
 #   find, grep, jq, mktemp, mv, readlink, rm, ruby, shasum/sha256sum, sort, wc.
 # shellcheck shell=bash disable=SC2310,SC2312
 
-readonly INSTALLER_SHA256="ebcb6f2fa7a2a8c9f6f557a429e278032600cc62db661dafe08596bb3a542509"
 readonly AGENT_TARGET_NAMES=(claude codex agy kimi grok copilot shared)
 readonly AGENT_ISOLATED_COMMANDS=(basename dirname mkdir grep rm ln mktemp mv chmod cat jq cp readlink find diff cmp)
 readonly AGENT_ALL_DEST_RELPATHS=(
@@ -106,15 +105,36 @@ agent_setup_file_shared() {
     return 1
   }
 
+  local ripwire_version="" installer_sha256=""
+  ripwire_version="$(awk -F '"' '
+    $1 == "  url " {
+      if ($2 ~ /^https:\/\/github\.com\/redhat-et\/ripwire\/archive\/refs\/tags\/v[0-9]+\.[0-9]+\.[0-9]+\.tar\.gz$/) {
+        url = $2
+        sub(/^.*\/v/, "", url)
+        sub(/\.tar\.gz$/, "", url)
+        print url
+      }
+      exit
+    }
+  ' "$AGENT_REPO_ROOT/Formula/ripwire.rb")" || return 1
+  case "$ripwire_version" in
+    0.7.0) installer_sha256="ebcb6f2fa7a2a8c9f6f557a429e278032600cc62db661dafe08596bb3a542509" ;;
+    0.7.1) installer_sha256="bb40c89ce229919ea2929630593589fb9139d16a9b5bd512a68de004468f3a01" ;;
+    *)
+      printf 'No approved installer checksum for Ripwire formula version %s\n' "${ripwire_version:-unknown}" >&2
+      return 1
+      ;;
+  esac
+
   [[ -d "$AGENT_PKGSHARE_SRC" ]] || {
-    printf 'Requires the unmodified Ripwire 0.7.0 bundled installer at %s\n' "$AGENT_PKGSHARE_SRC" >&2
+    printf 'Requires the unmodified Ripwire %s bundled installer at %s\n' "$ripwire_version" "$AGENT_PKGSHARE_SRC" >&2
     return 1
   }
   local orig_pkgshare=""
   orig_pkgshare="$(cd "$AGENT_PKGSHARE_SRC" && pwd -P)"
   local installer_file="$orig_pkgshare/skills/install.sh"
-  [[ -f "$installer_file" && "$(agent_sha256_file "$installer_file")" = "$INSTALLER_SHA256" ]] || {
-    printf 'Requires the unmodified Ripwire 0.7.0 bundled installer (%s)\n' "$INSTALLER_SHA256" >&2
+  [[ -f "$installer_file" && "$(agent_sha256_file "$installer_file")" = "$installer_sha256" ]] || {
+    printf 'Requires the unmodified Ripwire %s bundled installer (%s)\n' "$ripwire_version" "$installer_sha256" >&2
     return 1
   }
 
