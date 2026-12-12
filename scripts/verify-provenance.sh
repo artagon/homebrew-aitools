@@ -125,7 +125,8 @@ extract_version_from_url()
   local formula="$1"
   local raw_url="$2"
   local dl_re='releases/download/([^/]+)/'
-  local archive_re='archive/(refs/tags/)?([^/]+)\.(tar\.gz|tar\.xz|tgz|zip)$'
+  # Nested release tags (e.g. gopls/v0.25.0) use their final component as the version.
+  local archive_re='archive/(refs/tags/([^/]+/)*)?([^/]+)\.(tar\.gz|tar\.xz|tgz|zip)$'
   local npm_re='^https://registry\.npmjs\.org/(@[^/]+/)?([^/]+)/-/([^/]+)\.(tgz|tar\.gz)$'
   local npm_ver_re='^[0-9][0-9A-Za-z.+_-]*$'
   local tag_part=""
@@ -135,7 +136,7 @@ extract_version_from_url()
     tag_part="${BASH_REMATCH[1]}"
   elif [[ "${raw_url}" =~ ${archive_re} ]]
   then
-    tag_part="${BASH_REMATCH[2]}"
+    tag_part="${BASH_REMATCH[3]}"
   elif [[ "${raw_url}" =~ ${npm_re} ]]
   then
     local npm_pkg="${BASH_REMATCH[2]}"
@@ -324,7 +325,10 @@ parse_formula_metadata()
     parsed_version="${explicit_version}"
   elif [[ -n "${primary_url}" ]]
   then
-    parsed_version="$(extract_version_from_url "${formula}" "${primary_url}" || true)"
+    parsed_version="$(
+      set -e
+      extract_version_from_url "${formula}" "${primary_url}" || true
+    )"
   fi
 
   if [[ -z "${parsed_version}" ]]
@@ -601,7 +605,10 @@ verify_one_formula()
     fi
   fi
 
-  actual_bottle_sha="$(sha256_file "${bottle_path}" || true)"
+  actual_bottle_sha="$(
+    set -e
+    sha256_file "${bottle_path}" || true
+  )"
   if [[ "${actual_bottle_sha}" != "${parsed_bottle_sha256}" ]]
   then
     st_sha256="failed"
@@ -733,8 +740,14 @@ verify_one_formula()
   # 3. Verify signed bottle-lineage/v1 attestation authenticating SPDX + CycloneDX SHA-256.
   local actual_spdx_sha=""
   local actual_cdx_sha=""
-  actual_spdx_sha="$(sha256_file "${spdx_path}" || true)"
-  actual_cdx_sha="$(sha256_file "${cdx_path}" || true)"
+  actual_spdx_sha="$(
+    set -e
+    sha256_file "${spdx_path}" || true
+  )"
+  actual_cdx_sha="$(
+    set -e
+    sha256_file "${cdx_path}" || true
+  )"
 
   local lineage_out="${f_work}/lineage-verify.json"
   local gh_lineage_args=(
@@ -993,8 +1006,14 @@ verify_one_formula()
     then
       local tap_rb_sha=""
       local local_rb_sha=""
-      tap_rb_sha="$(sha256_file "${tap_repo}/Formula/${formula}.rb" || true)"
-      local_rb_sha="$(sha256_file "${formula_dir}/${formula}.rb" || true)"
+      tap_rb_sha="$(
+        set -e
+        sha256_file "${tap_repo}/Formula/${formula}.rb" || true
+      )"
+      local_rb_sha="$(
+        set -e
+        sha256_file "${formula_dir}/${formula}.rb" || true
+      )"
       if [[ "${tap_rb_sha}" != "${local_rb_sha}" ]]
       then
         st_homebrew="failed"
@@ -1128,7 +1147,7 @@ do
       ;;
     --bottle-tag)
       [[ $# -ge 2 ]] || usage_error "--bottle-tag requires a TAG argument"
-      if [[ "$2" = "all" ]]
+      if [[ "$2" == "all" ]]
       then
         all_tags=1
       else
@@ -1220,7 +1239,10 @@ if [[ "${offline_mode}" -eq 1 ]] && [[ -n "${bundle_dir}" ]] && [[ -n "${effecti
 then
   bundle_real="$(cd "${bundle_dir}" && pwd -P)"
   bundle_real="${bundle_real%/}"
-  tr_file_real="$(resolve_physical_file "${effective_trusted_root}")"
+  tr_file_real="$(
+    set -e
+    resolve_physical_file "${effective_trusted_root}"
+  )"
   if [[ "${tr_file_real}" == "${bundle_real}/"* ]]
   then
     usage_error "--offline requires --trusted-root outside --bundle-dir (${effective_trusted_root})"
@@ -1233,7 +1255,10 @@ then
     usage_error "Invalid --trusted-root-sha256 (expected 64 lowercase hex characters): ${trusted_root_sha256_arg}"
   [[ -n "${effective_trusted_root}" ]] ||
     usage_error "--trusted-root-sha256 requires --trusted-root PATH"
-  actual_tr_sha="$(sha256_file "${effective_trusted_root}" || true)"
+  actual_tr_sha="$(
+    set -e
+    sha256_file "${effective_trusted_root}" || true
+  )"
   [[ "${actual_tr_sha}" == "${trusted_root_sha256_arg}" ]] ||
     usage_error "Trusted root SHA-256 mismatch: expected ${trusted_root_sha256_arg}, got ${actual_tr_sha:-missing}"
 elif [[ "${offline_mode}" -eq 1 ]]

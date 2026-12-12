@@ -128,9 +128,9 @@ prov_reference_parse_formula_json() {
             raw_tag = substr(primary_url, RSTART, RLENGTH)
             sub(/^releases\/download\//, "", raw_tag)
             sub(/\/$/, "", raw_tag)
-          } else if (match(primary_url, /archive\/(refs\/tags\/)?[^\/]+\.(tar\.gz|tar\.xz|tgz|zip)$/)) {
+          } else if (match(primary_url, /archive\/(refs\/tags\/([^\/]+\/)*)?[^\/]+\.(tar\.gz|tar\.xz|tgz|zip)$/)) {
             raw_tag = substr(primary_url, RSTART, RLENGTH)
-            sub(/^archive\/(refs\/tags\/)?/, "", raw_tag)
+            sub(/^.*\//, "", raw_tag)
             sub(/\.(tar\.gz|tar\.xz|tgz|zip)$/, "", raw_tag)
           } else if (match(primary_url, /^https:\/\/registry\.npmjs\.org\/(@[^\/]+\/)?[^\/]+\/-\/[^\/]+\.(tgz|tar\.gz)$/)) {
             npm_rest = primary_url
@@ -1104,6 +1104,41 @@ EOF
   local ref_paperclip_npm=""
   ref_paperclip_npm="$(prov_reference_parse_formula_json "$root/repo/Formula/paperclip-npm.rb")"
   printf '%s\n' "$ref_paperclip_npm" | jq -e '.version == "2026.1117.0" and .release_tag == "paperclip-npm-2026.1117.0"' >/dev/null
+}
+
+case_nested_archive_tag() {
+  local shell_bin="$1"
+  local root="" rb="" ref=""
+  root="$(prov_setup_case_root "$shell_bin")"
+  mkdir -p "$root/repo/Formula"
+  rb="$root/repo/Formula/gopls.rb"
+  cat >"$rb" <<'EOF'
+class Gopls < Formula
+  url "https://github.com/golang/tools/archive/refs/tags/gopls/v0.25.0.tar.gz"
+  sha256 "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/gopls-0.25.0"
+    sha256 arm64_tahoe: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  end
+end
+EOF
+  prov_run_verifier "$root" "$shell_bin" "$root/repo" --parse-only --json gopls
+  [[ "$PROV_RC" -eq 0 ]] || return 1
+  ref="$(prov_reference_parse_formula_json "$rb")"
+  jq -e --argjson ref "$ref" '
+    .ok and .results[0].version == "0.25.0" and .results[0].release_tag == "gopls-0.25.0"
+    and .results[0].brew_filename == "gopls--0.25.0.arm64_tahoe.bottle.tar.gz"
+    and .results[0].release_filename == "gopls-0.25.0.arm64_tahoe.bottle.tar.gz"
+    and .results[0].release_tag == $ref.release_tag
+  ' "$PROV_OUT" >/dev/null || return 1
+
+  # A branch named like a version is not a release tag.
+  awk '{ sub("/refs/tags/", "/refs/heads/"); print }' "$rb" >"$rb.tmp"
+  mv "$rb.tmp" "$rb"
+  prov_run_verifier "$root" "$shell_bin" "$root/repo" --parse-only --json gopls
+  [[ "$PROV_RC" -ne 0 ]] || return 1
+  jq -e '.results[0].error | startswith("Could not determine upstream version")' "$PROV_OUT" >/dev/null
 }
 
 case_stale_bottle_bump() {
