@@ -1,8 +1,8 @@
 class PhoenixCli < Formula
   desc "Command-line trace, dataset, experiment, and agent setup client for Phoenix"
   homepage "https://arize.com/docs/phoenix"
-  url "https://github.com/Arize-ai/phoenix/archive/refs/tags/%40arizeai%2Fphoenix-cli%401.24.1.tar.gz"
-  sha256 "52dbf83c45f8668c307248e31af2ae31ddb862722c2acf2a3af924d9deef1e17"
+  url "https://github.com/Arize-ai/phoenix/archive/refs/tags/%40arizeai%2Fphoenix-cli%401.27.0.tar.gz"
+  sha256 "3eaaaf4d67c7216956dc68bf48eaeab8b3501feb04cf3a664daf508ad13b983f"
   license "Apache-2.0"
   head "https://github.com/Arize-ai/phoenix.git", branch: "main"
 
