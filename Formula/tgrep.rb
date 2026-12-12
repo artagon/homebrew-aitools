@@ -8,6 +8,13 @@ class Tgrep < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/tgrep-1.3.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "4e9a399f4bba3e9360a4164a23a02020f2257a98544f95746b08fbc5eeda1b2e"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "6173ac7e9b09f9bc9a76b4b4966080c7aad821f95bef519bd036166adee1a881"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "e23576628744fad7108f99e144ea801c75de8703e0dce6a1eda32324d6be4349"
+  end
+
   on_macos do
     on_arm do
       url "https://github.com/microsoft/tgrep/releases/download/v1.3.0/tgrep-v1.3.0-aarch64-apple-darwin.tar.gz"
