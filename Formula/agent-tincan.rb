@@ -11,6 +11,13 @@ class AgentTincan < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/agent-tincan-0.36.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "4319e06eea7c0b15d728d9023d5352d5d10f37a86e0eb1efda2a8c73f4f34a39"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "5446da9ffea8105613300e219c47d6b80d5cd0ce83a75589f84e59379d1c3659"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "92c7bf0b2ccac068813d0f99ecc2133d7f570ee21b66f6f86a80088b810524e4"
+  end
+
   depends_on "go" => :build
 
   deny_network_access! [:build, :postinstall]

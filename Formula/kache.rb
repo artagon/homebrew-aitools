@@ -11,6 +11,13 @@ class Kache < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/kache-2.5.1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "338f2b482cf3c300061e6433b916962646bb24969a3843ea96bf10cabdfcba7a"
+    sha256                               arm64_linux:  "49b12853a6b5ea2ba12939707fe2f825bbe5e4cf8ad882f26240ea504ffece58"
+    sha256                               x86_64_linux: "0ed3caf29f662ef677640bf74c6a8c9c7e0001cf1877bb2017f52c53ced2c1d2"
+  end
+
   depends_on "rust" => :build
 
   def install

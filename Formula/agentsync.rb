@@ -8,6 +8,13 @@ class Agentsync < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/agentsync-1.54.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "aaefd1b24e355c0da5dc8efa5f69aff41e72a16d79f738a8824bcd0301068415"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "150cd11c560e112c28e76d14eeadccf501ca762de26a1e6fe73b9923d94d70d7"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "6a850841aac092381f532fe1ab93d2ff41d317faefd08ca0fc68b4b37fffec0a"
+  end
+
   on_macos do
     on_arm do
       url "https://github.com/dallay/agentsync/releases/download/v1.54.0/agentsync-1.54.0-aarch64-apple-darwin.tar.gz"

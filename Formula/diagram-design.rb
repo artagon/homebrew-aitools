@@ -11,6 +11,13 @@ class DiagramDesign < Formula
     skip "Upstream publishes versioned commits on main without git tags"
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/diagram-design-2.6.235"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "a09847b3dde075043511e695cebd80f74fb85330136bb045160e187e2eba86f1"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "082ae9a91b03e900662d006c068f6f757122c4a018575833cc06d02359dbf71b"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "faa10bc90d96f10cc6d93e6a4f1b8a6424b039df933f0df675995e780d5de7d9"
+  end
+
   depends_on "python@3.13"
 
   def install

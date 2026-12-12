@@ -11,6 +11,13 @@ class AgencyAgents < Formula
     skip "Upstream repository does not publish versioned release tags"
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/agency-agents-2026.12.03"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "8ff113744ae8ce473a458725011d56d01d4386833096579bc1095a4132252897"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "d90a389f89a775d31218d8d84ebb3a68795891901c166533d198a1df2b48ac09"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "822525cb72f46fe4050c6cd9d5effa240d7fa64f9e9cf511b852a027eced659b"
+  end
+
   def install
     catalog_entries = buildpath.children.reject do |entry|
       entry.basename.to_s.start_with?(".")

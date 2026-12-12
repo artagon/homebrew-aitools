@@ -11,6 +11,13 @@ class Deeptutor < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/deeptutor-1.7.6"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "d5e451281b44c5185932de96f8e26257dba32de8bbd53028f976240768b03a33"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "0e6b87b25df7c3632bf6c8c9a168ae7a72fc0bd0604834b339a1c910cd93ac0d"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "416bb6eb57aa8cacd121835618a088e6019e6e2f89b318c13defed52a84417be"
+  end
+
   depends_on "uv" => :build
 
   on_linux do
