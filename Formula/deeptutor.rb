@@ -1,10 +1,9 @@
 class Deeptutor < Formula
   desc "Agent-native intelligent learning companion CLI and SDK"
   homepage "https://github.com/HKUDS/DeepTutor"
-  url "https://github.com/HKUDS/DeepTutor/archive/refs/tags/v1.7.4.tar.gz"
-  sha256 "2dd44ba5e9f1da3c13d81dd1cfe6b876f03b47e5d133b41c3bcd71d4b32f4207"
+  url "https://github.com/HKUDS/DeepTutor/archive/refs/tags/v1.7.6.tar.gz"
+  sha256 "20fce230917d83899a06da5f8d86bc2a023f226bff824b856db4426b8b466051"
   license "Apache-2.0"
-  revision 1
   head "https://github.com/HKUDS/DeepTutor.git", branch: "main"
 
   livecheck do
