@@ -10,6 +10,13 @@ class AstGrepMcp < Formula
     strategy :npm
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/ast-grep-mcp-0.0.2"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "f16ab5034997eac014a353574a4b6f52d11c705e03b84786088b08d151932970"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "2d71c71b10fc14ead9929867b0a434bb9cb889bd7f495d5bc7c648839eee77c8"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "03e7df0a6b2b0ca7b26ca5626d5c96e41e790e4b3947ed89795b86b4f9630806"
+  end
+
   depends_on "artagon/aitools/ast-grep-valhalla"
   depends_on "node"
 
