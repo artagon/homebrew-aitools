@@ -10,6 +10,13 @@ class RustFsMcp < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/rust-fs-mcp-0.4.8"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "ef48101291c3f8c1a2ba7ccb174a85255c2d50bf1305f6e587f4ec11606a9d1a"
+    sha256 cellar: :any,                 arm64_linux:  "31589ae3e9232ac18ddc867fa9962f7dff0690a98ec919d65879ccf299eb7595"
+    sha256 cellar: :any,                 x86_64_linux: "07343dff51a719ba3c6ea98fad88a5ead0abc2cf80e1000d566e6c794679ff74"
+  end
+
   depends_on "rust" => :build
   depends_on "artagon/aitools/ast-grep-valhalla"
 
