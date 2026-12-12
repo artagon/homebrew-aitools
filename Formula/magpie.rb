@@ -1,8 +1,8 @@
 class Magpie < Formula
   desc "Subscription-first local gateway and router for AI coding agents"
   homepage "https://usemagpie.ai"
-  url "https://github.com/yetone/magpie/archive/refs/tags/v0.1.6270.tar.gz"
-  sha256 "15cd8e31b5ec89f61e8ba4dba6d7cd631d2597d19094fc2999fb85a22959f471"
+  url "https://github.com/yetone/magpie/archive/refs/tags/v0.1.6274.tar.gz"
+  sha256 "43634ba971fc5eb172c1139828569c1b7189830b982e9ca51bc52b2ad9b326e5"
   license "MIT"
   head "https://github.com/yetone/magpie.git", branch: "main"
 
