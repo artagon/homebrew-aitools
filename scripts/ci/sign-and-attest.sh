@@ -29,7 +29,7 @@ upload_release_assets()
   local clobber="$3"
   shift 3
   local -a args=(release upload "${release_tag}" --repo "${repo_slug}")
-  if [[ "${clobber}" = "true" ]]
+  if [[ "${clobber}" == "true" ]]
   then
     args+=(--clobber)
   fi
@@ -64,15 +64,18 @@ ci::require_sha40 "${GITHUB_SHA:-}" "GITHUB_SHA"
 case "${subcmd}" in
   prepare)
     [[ -n "${RUNNER_TEMP:-}" && -d "${RUNNER_TEMP}" ]] || ci::fail "RUNNER_TEMP is not a directory"
-    [[ "${MODE:-}" = "publish" || "${MODE:-}" = "backfill" ]] ||
+    [[ "${MODE:-}" == "publish" || "${MODE:-}" == "backfill" ]] ||
       ci::fail "MODE must be publish or backfill (got: ${MODE:-})"
     ci::require_sha256 "${RELEASE_MAP_SHA256:-}" "RELEASE_MAP_SHA256"
     allow_missing="${ALLOW_MISSING_MANIFEST:-false}"
     ci::require_bool "${allow_missing}" "ALLOW_MISSING_MANIFEST"
 
     [[ -f stage/release-map.json ]] || ci::fail "stage/release-map.json is missing"
-    actual_map_sha="$(ci::sha256_hex stage/release-map.json)"
-    [[ "${actual_map_sha}" = "${RELEASE_MAP_SHA256}" ]] ||
+    actual_map_sha="$(
+      set -e
+      ci::sha256_hex stage/release-map.json
+    )"
+    [[ "${actual_map_sha}" == "${RELEASE_MAP_SHA256}" ]] ||
       ci::fail "release-map.json SHA-256 mismatch: expected ${RELEASE_MAP_SHA256}, got ${actual_map_sha}"
 
     jq -e '.schema == "artagon-bottle-release-map/v1" and (.bottles | type == "array" and length > 0)' \
@@ -86,27 +89,30 @@ case "${subcmd}" in
     prov_digests_json="{}"
     lineage_status="backfill-unverified"
 
-    if [[ "${MODE}" = "publish" ]]
+    if [[ "${MODE}" == "publish" ]]
     then
       ci::require_sha40 "${HEAD_SHA:-}" "HEAD_SHA"
       ci::require_uint "${TEST_RUN_ID:-}" "TEST_RUN_ID"
 
-      raw_oses="$(ci::matrix_oses)"
+      raw_oses="$(
+        set -e
+        ci::matrix_oses
+      )"
       read -r -a matrix_oses <<<"${raw_oses}"
       [[ "${#matrix_oses[@]}" -gt 0 ]] || ci::fail "CI_MATRIX_OSES must not be empty"
 
       run_json="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${TEST_RUN_ID}")"
-      [[ "$(printf '%s\n' "${run_json}" | jq -r .path)" = ".github/workflows/tests.yml" ]] ||
+      [[ "$(printf '%s\n' "${run_json}" | jq -r .path)" == ".github/workflows/tests.yml" ]] ||
         ci::fail "Run ${TEST_RUN_ID} is not .github/workflows/tests.yml"
-      [[ "$(printf '%s\n' "${run_json}" | jq -r .head_repository.full_name)" = "${GITHUB_REPOSITORY}" ]] ||
+      [[ "$(printf '%s\n' "${run_json}" | jq -r .head_repository.full_name)" == "${GITHUB_REPOSITORY}" ]] ||
         ci::fail "Run ${TEST_RUN_ID} is not from ${GITHUB_REPOSITORY}"
       api_run_head_sha="$(printf '%s\n' "${run_json}" | jq -r .head_sha)"
-      [[ "${api_run_head_sha}" = "${HEAD_SHA}" ]] ||
+      [[ "${api_run_head_sha}" == "${HEAD_SHA}" ]] ||
         ci::fail "Run ${TEST_RUN_ID} ran on ${api_run_head_sha}, not reviewed HEAD_SHA ${HEAD_SHA}"
-      [[ "$(printf '%s\n' "${run_json}" | jq -r .conclusion)" = "success" ]] ||
+      [[ "$(printf '%s\n' "${run_json}" | jq -r .conclusion)" == "success" ]] ||
         ci::fail "Run ${TEST_RUN_ID} did not conclude with success"
       run_event="$(printf '%s\n' "${run_json}" | jq -r .event)"
-      [[ "${run_event}" = "pull_request" || "${run_event}" = "workflow_dispatch" ]] ||
+      [[ "${run_event}" == "pull_request" || "${run_event}" == "workflow_dispatch" ]] ||
         ci::fail "Unexpected event ${run_event} on run ${TEST_RUN_ID}"
 
       builder_head_sha="${HEAD_SHA}"
@@ -130,7 +136,7 @@ case "${subcmd}" in
 
         if [[ -z "${prov_art}" ]]
         then
-          if [[ "${allow_missing}" = "true" ]]
+          if [[ "${allow_missing}" == "true" ]]
           then
             printf '::warning::Allowing missing %s on run %s via explicit override\n' "${prov_art_name}" "${TEST_RUN_ID}"
             if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]
@@ -150,8 +156,11 @@ case "${subcmd}" in
           prov_zip="${RUNNER_TEMP}/verified-prov-${matrix_os}.zip"
           manifest_file="${RUNNER_TEMP}/verified-manifest-${matrix_os}.json"
           gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${prov_id}/zip" >"${prov_zip}"
-          zip_sha="sha256:$(ci::sha256_hex "${prov_zip}")"
-          [[ "${zip_sha}" = "${this_digest}" ]] ||
+          zip_sha="sha256:$(
+            set -e
+            ci::sha256_hex "${prov_zip}"
+          )"
+          [[ "${zip_sha}" == "${this_digest}" ]] ||
             ci::fail "Artifact ${prov_id} (${prov_art_name}) digest mismatch: expected ${this_digest}, got ${zip_sha}"
 
           unzip -p "${prov_zip}" build-manifest.json >"${manifest_file}"
@@ -191,9 +200,12 @@ case "${subcmd}" in
     : >work/subject-checksums.txt
 
     all_releases_json="[]"
-    if [[ "${MODE}" = "publish" ]]
+    if [[ "${MODE}" == "publish" ]]
     then
-      all_releases_json="$(list_releases_json "${GITHUB_REPOSITORY}")"
+      all_releases_json="$(
+        set -e
+        list_releases_json "${GITHUB_REPOSITORY}"
+      )"
     fi
 
     bottle_count="$(jq '.bottles | length' stage/release-map.json)"
@@ -214,7 +226,7 @@ case "${subcmd}" in
 
       ci::require_formula_name "${formula}" "formula"
       [[ "${pkg_version}" =~ ^[0-9A-Za-z._+-]+$ ]] || ci::fail "Invalid pkg_version: ${pkg_version}"
-      [[ "${release_tag}" = "${formula}-${pkg_version}" ]] || ci::fail "Unexpected release_tag ${release_tag}"
+      [[ "${release_tag}" == "${formula}-${pkg_version}" ]] || ci::fail "Unexpected release_tag ${release_tag}"
       ci::require_bottle_tag "${tag}" "tag"
       ci::require_safe_filename "${brew_fn}" "brew_filename"
       ci::require_safe_filename "${rel_fn}" "release_filename"
@@ -226,14 +238,26 @@ case "${subcmd}" in
       [[ -f "stage/files/${rel_fn}.spdx.json" ]] || ci::fail "Missing staged SPDX stage/files/${rel_fn}.spdx.json"
       [[ -f "stage/files/${rel_fn}.cdx.json" ]] || ci::fail "Missing staged CycloneDX stage/files/${rel_fn}.cdx.json"
 
-      [[ "$(ci::sha256_hex "stage/files/${rel_fn}")" = "${bottle_sha}" ]] ||
+      staged_sha="$(
+        set -e
+        ci::sha256_hex "stage/files/${rel_fn}"
+      )"
+      [[ "${staged_sha}" == "${bottle_sha}" ]] ||
         ci::fail "Staged bottle digest mismatch for ${rel_fn}"
-      [[ "$(ci::sha256_hex "stage/files/${rel_fn}.spdx.json")" = "${spdx_sha}" ]] ||
+      staged_sha="$(
+        set -e
+        ci::sha256_hex "stage/files/${rel_fn}.spdx.json"
+      )"
+      [[ "${staged_sha}" == "${spdx_sha}" ]] ||
         ci::fail "Staged SPDX digest mismatch for ${rel_fn}.spdx.json"
-      [[ "$(ci::sha256_hex "stage/files/${rel_fn}.cdx.json")" = "${cdx_sha}" ]] ||
+      staged_sha="$(
+        set -e
+        ci::sha256_hex "stage/files/${rel_fn}.cdx.json"
+      )"
+      [[ "${staged_sha}" == "${cdx_sha}" ]] ||
         ci::fail "Staged CycloneDX digest mismatch for ${rel_fn}.cdx.json"
 
-      if [[ "${lineage_status}" = "verified-builder-manifest" ]]
+      if [[ "${lineage_status}" == "verified-builder-manifest" ]]
       then
         jq -e \
           --arg formula "${formula}" \
@@ -257,7 +281,7 @@ case "${subcmd}" in
           ci::fail "Entry ${rel_fn} does not match verified build-manifest.json from run ${TEST_RUN_ID}"
       fi
 
-      if [[ "${MODE}" = "publish" ]]
+      if [[ "${MODE}" == "publish" ]]
       then
         if printf '%s\n' "${all_releases_json}" | jq -e --arg tag "${release_tag}" 'any(.[]; .draft == true and .tag_name == $tag)' >/dev/null
         then
@@ -453,8 +477,11 @@ case "${subcmd}" in
         --certificate-oidc-issuer "${oidc_issuer}" \
         "work/${rel_fn}"
 
-      work_bottle_sha="$(ci::sha256_hex "work/${rel_fn}")"
-      [[ "${work_bottle_sha}" = "${bottle_sha}" ]] ||
+      work_bottle_sha="$(
+        set -e
+        ci::sha256_hex "work/${rel_fn}"
+      )"
+      [[ "${work_bottle_sha}" == "${bottle_sha}" ]] ||
         ci::fail "Work bottle digest mismatch before cosign verification for ${rel_fn}"
 
       # Pass --digest instead of a blob path so bottles larger than cosign's
@@ -481,7 +508,7 @@ case "${subcmd}" in
     ;;
 
   upload)
-    [[ "${MODE:-}" = "publish" || "${MODE:-}" = "backfill" ]] ||
+    [[ "${MODE:-}" == "publish" || "${MODE:-}" == "backfill" ]] ||
       ci::fail "MODE must be publish or backfill (got: ${MODE:-})"
 
     upload_succeeded=0
@@ -530,7 +557,7 @@ case "${subcmd}" in
         "out/${rel_fn}.provenance.json"
       )
 
-      if [[ "${MODE}" = "publish" ]]
+      if [[ "${MODE}" == "publish" ]]
       then
         if awk -F '\t' -v t="${release_tag}" '$1 == t { found = 1 } END { exit(found ? 0 : 1) }' "${created_drafts_tsv}"
         then
@@ -540,6 +567,7 @@ case "${subcmd}" in
           upload_release_assets "${GITHUB_REPOSITORY}" "${release_tag}" "false" "work/${rel_fn}" "${sidecars[@]}"
         else
           existing_draft_id="$(
+            set -e
             list_releases_json "${GITHUB_REPOSITORY}" |
               jq -r --arg tag "${release_tag}" '[.[] | select(.draft == true and .tag_name == $tag)] | first | .id // empty'
           )"

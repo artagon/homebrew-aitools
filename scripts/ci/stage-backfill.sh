@@ -77,7 +77,7 @@ case "${subcmd}" in
 
       release_tag="${formula}-${pkg_version}"
       expected_root="https://github.com/${GITHUB_REPOSITORY}/releases/download/${release_tag}"
-      [[ "${root_url}" = "${expected_root}" ]] ||
+      [[ "${root_url}" == "${expected_root}" ]] ||
         ci::fail "Unexpected root_url ${root_url} in Formula/${formula}.rb (expected ${expected_root})"
 
       bottle_dest="${stage_dir}/files/${rel_fn}"
@@ -85,8 +85,11 @@ case "${subcmd}" in
         --output "${bottle_dest}" \
         "${root_url}/${rel_fn}"
 
-      actual_sha="$(ci::sha256_hex "${bottle_dest}")"
-      [[ "${actual_sha}" = "${expected_sha}" ]] ||
+      actual_sha="$(
+        set -e
+        ci::sha256_hex "${bottle_dest}"
+      )"
+      [[ "${actual_sha}" == "${expected_sha}" ]] ||
         ci::fail "Downloaded bottle ${rel_fn} digest mismatch: expected ${expected_sha}, got ${actual_sha}"
 
       spdx_dest="${stage_dir}/files/${rel_fn}.spdx.json"
@@ -98,8 +101,14 @@ case "${subcmd}" in
         -o "spdx-json=${spdx_dest}" \
         -o "cyclonedx-json=${cdx_dest}"
 
-      spdx_sha="$(ci::sha256_hex "${spdx_dest}")"
-      cdx_sha="$(ci::sha256_hex "${cdx_dest}")"
+      spdx_sha="$(
+        set -e
+        ci::sha256_hex "${spdx_dest}"
+      )"
+      cdx_sha="$(
+        set -e
+        ci::sha256_hex "${cdx_dest}"
+      )"
 
       jq -c -n \
         --arg formula "${formula}" \
@@ -133,7 +142,10 @@ case "${subcmd}" in
       bottles: .
     }' "${entries_jsonl}" >"${stage_dir}/release-map.json"
 
-    map_sha="$(ci::sha256_hex "${stage_dir}/release-map.json")"
+    map_sha="$(
+      set -e
+      ci::sha256_hex "${stage_dir}/release-map.json"
+    )"
     printf 'release_map_sha256=%s\n' "${map_sha}" >>"${GITHUB_OUTPUT}"
     ;;
 
@@ -143,8 +155,11 @@ case "${subcmd}" in
 
     stage_dir="${RUNNER_TEMP}/attest-stage"
     [[ -f "${stage_dir}/release-map.json" ]] || ci::fail "Missing ${stage_dir}/release-map.json"
-    actual_sha="$(ci::sha256_hex "${stage_dir}/release-map.json")"
-    [[ "${actual_sha}" = "${RELEASE_MAP_SHA256}" ]] ||
+    actual_sha="$(
+      set -e
+      ci::sha256_hex "${stage_dir}/release-map.json"
+    )"
+    [[ "${actual_sha}" == "${RELEASE_MAP_SHA256}" ]] ||
       ci::fail "release-map.json digest mismatch: expected ${RELEASE_MAP_SHA256}, got ${actual_sha}"
 
     formulae=()
