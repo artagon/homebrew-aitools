@@ -197,9 +197,11 @@ class Ripwire < Formula
 
       if [ "$want_claude" -eq 1 ]; then
         echo "==> Installing Ripwire skills for Claude Code (~/.claude/skills)..."
-        claude_args=("${installer_args[@]}" --claude)
-        [ "$want_hook" -eq 1 ] && claude_args+=("--hook")
-        bash "${claude_args[@]}"
+        if [ "$want_hook" -eq 1 ]; then
+          bash "${installer_args[@]}" --claude --hook
+        else
+          RIPWIRE_NO_WORKFLOW_HOOK=1 bash "${installer_args[@]}" --claude
+        fi
         installed_count=$((installed_count + 1))
       fi
 
