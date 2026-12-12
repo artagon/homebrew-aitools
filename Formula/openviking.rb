@@ -10,6 +10,13 @@ class Openviking < Formula
     strategy :github_releases
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/openviking-0.5.8"
+    sha256 cellar: :any, arm64_tahoe:  "87f4a7a82e8be82b39fe4a1d950f8ce058e5feb57be77d036d0225ce081a8632"
+    sha256 cellar: :any, arm64_linux:  "ca26a66165a3a6c2a080954d4af5982c0de9c485441c2c1430b899ceb513e81b"
+    sha256 cellar: :any, x86_64_linux: "1ac8c39301f3532d975da0d641bece71c1603b647d195c638fb3316683f19d79"
+  end
+
   depends_on "uv" => :build
 
   # SHA-256-pinned official platform cp310-abi3 wheels (bundling native Rust ov CLI,
