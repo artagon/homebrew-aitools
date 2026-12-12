@@ -50,8 +50,8 @@ class Openviking < Formula
   end
 
   resource "openviking-sdk" do
-    url "https://files.pythonhosted.org/packages/8a/58/909c6f9bbece66ed92bca9f2ce7ff375095c6f79644d50d1ef64deb3a2f0/openviking_sdk-0.1.21-py3-none-any.whl"
-    sha256 "9e40e050b85cf978f1e96af2c1724ad83c23b321ff99effd9933508755da29b0"
+    url "https://files.pythonhosted.org/packages/29/97/0eb5195de323336440f28aa9f05f875788a70b6e656c70ce1c00588e9b55/openviking_sdk-0.1.23-py3-none-any.whl"
+    sha256 "5607700e03585c0e24c8db568795177b0fe59d51fe1995142b5f4a35e4712b4f"
   end
 
   def install
@@ -462,6 +462,20 @@ class Openviking < Formula
       cli_health = JSON.parse(shell_output("#{bin}/openviking --output json health"))
       assert cli_health["ok"]
       assert_equal true, cli_health.dig("result", "healthy")
+
+      sdk_version = resource("openviking-sdk").version
+      system venv_py, "-c", <<~PY
+        from importlib.metadata import version
+        from openviking_sdk import SyncHTTPClient
+
+        assert version("openviking-sdk") == "#{sdk_version}"
+        client = SyncHTTPClient(url="http://127.0.0.1:#{port}", timeout=5)
+        try:
+            client.initialize()
+            assert client.health()
+        finally:
+            client.close()
+      PY
     ensure
       begin
         Process.kill("TERM", srv_pid)
