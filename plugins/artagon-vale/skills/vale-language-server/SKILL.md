@@ -12,9 +12,10 @@ description: Connect an editor to Vale LS or diagnose missing prose diagnostics 
 2. Start the executable `vale-ls` over stdio in the client's project root.
    For offline startup, set `installVale` and `syncOnStartup` to `false` in
    the client's `initializationOptions`. Some clients enable both by default.
-   Select a markup language supported by the client and server. In Claude Code,
-   the upstream `vale-lsp` plugin provides the language mapping. Register
-   it only when the user asks for the integration.
+   For Markdown diagnostics, check that the client sends `markdown` as the
+   document language ID. In Claude Code, the upstream `vale-lsp` plugin
+   provides the language mapping. Register it only when the user asks
+   for the integration.
 3. Confirm the active workspace and its `.vale.ini` or `_vale.ini`.
    Run `vale --output=JSON --no-exit <file>` from that root to compare the
    CLI alerts with editor diagnostics. Check the client's language ID and logs

@@ -28,9 +28,9 @@ definition and diagnostics results can be attributed to it.
 1. Open the Cargo workspace root and wait for project readiness. Run Go to
    Definition and hover on a known cross-crate call. Check Find References
    against a known usage and open the reported file.
-2. For a startup comparison, measure first launch and launch with an
-   existing index on the same checkout. Rust Glancer reuses data from a
-   disk cache. Results depend on the workspace and cache state.
+2. Measure the first launch and a warm restart with an existing index on
+   the same checkout. Rust Glancer reuses data from a disk cache. Results
+   depend on the workspace and cache state.
 3. For missing results, check workspace state and try the client's reindex
    operation if a refresh was requested. Use Rust Analyzer for a
    proc-macro-generated symbol or whenever Rust Glancer misses a known

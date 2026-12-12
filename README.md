@@ -550,8 +550,12 @@ lookup. On an M2 Pro with macOS 27.2.1, ten fresh-process BM25 queries over
 256 synthetic Markdown files had medians of 57 ms for `ir` and 206 ms for QMD
 2.9.0. These timings include CLI startup. On the same corpus, 20 warm stdio
 MCP keyword queries had medians of 1.98 ms for `ir` and 3.46 ms for QMD.
-Switch hybrid retrieval only after comparing latency and expected top-five
-results on the same set of real queries.
+
+In a [second pilot on 150 tap documents](docs/markdown-search-pilot.md),
+`ir` returned the intended guide in the top five for 14 of 16 keyword queries.
+QMD did so for 13. After we clarified three guides, both found all 16.
+Compare warm hybrid latency and relevance on your own notes before changing
+the default.
 
 ```sh
 brew install artagon/aitools/ir
