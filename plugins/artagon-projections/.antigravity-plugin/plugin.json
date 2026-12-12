@@ -1,7 +1,7 @@
 {
   "name": "artagon-projections",
   "displayName": "Artagon Projections",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Review codebase structure across Git revisions with the GitHub Next Projections CLI and local MCP server.",
   "author": {
     "name": "Artagon"

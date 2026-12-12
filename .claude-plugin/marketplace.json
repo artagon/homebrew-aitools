@@ -92,7 +92,7 @@
     {
       "name": "artagon-projections",
       "description": "Review codebase structure across Git revisions with the GitHub Next Projections CLI and local MCP server.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "code-intelligence",
       "source": "./plugins/artagon-projections"
     },

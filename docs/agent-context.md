@@ -192,7 +192,9 @@ Linux build verifies the static ONNX Runtime download through `ort-sys`.
 Projections compares repository-defined structures across Git revisions. The
 [Projections review skill](../plugins/artagon-projections/skills/projections-review/SKILL.md)
 starts without `--trust` and uses project-scoped stdio MCP only when requested.
-The viewer listens on `127.0.0.1`.
+The viewer listens on `127.0.0.1`. For Projections 0.5, check
+`<id>/projection.json` and preview any layout changes with
+`projections migrate --dry-run`. Re-extract both revisions with the same CLI.
 
 Vale stages its pinned [official agent marketplace](../README.md#vale-agent-plugins)
 under `pkgshare/plugins/agent-tools`. Register it explicitly to enable its
