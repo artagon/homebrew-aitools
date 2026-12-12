@@ -38,6 +38,11 @@ setup() {
   [ "$status" -eq 0 ]
 }
 
+@test "bash 3.2: derive bottle subjects from nested Git tags" {
+  run case_nested_archive_tag "$PROV_BASH32"
+  [ "$status" -eq 0 ]
+}
+
 @test "bash 3.2: reject stale bottle block after version bump" {
   run case_stale_bottle_bump "$PROV_BASH32"
   [ "$status" -eq 0 ]
@@ -100,6 +105,11 @@ setup() {
 
 @test "bash 5+: parse explicit version stanza in Formula/*.rb" {
   run case_explicit_version_stanza "$PROV_MODERN_BASH"
+  [ "$status" -eq 0 ]
+}
+
+@test "bash 5+: derive bottle subjects from nested Git tags" {
+  run case_nested_archive_tag "$PROV_MODERN_BASH"
   [ "$status" -eq 0 ]
 }
 

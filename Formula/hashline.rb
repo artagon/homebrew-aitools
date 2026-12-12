@@ -11,6 +11,13 @@ class Hashline < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/hashline-0.10.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "62b9bc966be95fce01e54e631e267266308fb6d5a78b2118f1aff5ba790bf844"
+    sha256 cellar: :any,                 arm64_linux:  "b511b049f9e41fa88a42c741e7db8a4674b9c3b563e6a6d03c5423ac0166c1bd"
+    sha256 cellar: :any,                 x86_64_linux: "c6a9b9b91109b9ddab2362de342223ea0e22726b8ec40124c9c664a2692a1c50"
+  end
+
   depends_on "rust" => :build
 
   def install

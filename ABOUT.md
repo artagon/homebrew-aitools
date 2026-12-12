@@ -36,7 +36,7 @@ Before upgrading Beads, [back up each store and coordinate the migration](README
 <!-- BEGIN ABOUT_INVENTORY -->
 <!-- Auto-generated from Formula/*.rb and Casks/*.rb by scripts/update-tap-docs.sh (and refreshed automatically by publish.yml). Do not edit manually. -->
 
-This tap currently packages **83** tools: **76** formulae (**29** bottled, **47** source-only) and **7** macOS casks.
+This tap currently packages **83** tools: **76** formulae (**33** bottled, **43** source-only) and **7** macOS casks.
 
 | Tool | Kind | Version | License | Bottles | Summary |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -61,14 +61,14 @@ This tap currently packages **83** tools: **76** formulae (**29** bottled, **47*
 | [`cairn`](Formula/cairn.rb) | Formula | `0.2.1` | `AGPL-3.0-only` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [oritera/Cairn](https://github.com/oritera/Cairn) — Blackboard fact-intent graph server and dispatcher for AI agents |
 | [`ck`](Formula/ck.rb) | Formula | `0.8.1_1` | `MIT OR Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [BeaconBay/ck](https://github.com/BeaconBay/ck) — Local semantic and hybrid BM25 code search with an MCP server |
 | [`claude-mem`](Formula/claude-mem.rb) | Formula | `17.3.7` | `Apache-2.0` | source | [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem) — Persistent cross-session memory CLI and local MCP server for coding agents |
-| [`codesearch`](Formula/codesearch.rb) | Formula | `1.9.9` | `Apache-2.0` | source | [flupkede/codesearch](https://github.com/flupkede/codesearch) — Multi-repo semantic code search CLI and MCP server |
+| [`codesearch`](Formula/codesearch.rb) | Formula | `1.9.9` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [flupkede/codesearch](https://github.com/flupkede/codesearch) — Multi-repo semantic code search CLI and MCP server |
 | [`deeptutor`](Formula/deeptutor.rb) | Formula | `1.7.6` | `Apache-2.0` | source | [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) — Agent-native intelligent learning companion CLI and SDK |
 | [`diagram-design`](Formula/diagram-design.rb) | Formula | `2.6.235` | `MIT` | source | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) — Editorial HTML and SVG diagram skill across 54 types for AI coding agents |
 | [`entire-graph`](Formula/entire-graph.rb) | Formula | `0.6.0_1` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [entireio/entire-graph](https://github.com/entireio/entire-graph) — Deterministic local code graph for coding agents |
 | [`fff-mcp`](Formula/fff-mcp.rb) | Formula | `0.11.0_1` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [dmtrKovalenko/fff](https://github.com/dmtrKovalenko/fff) — Fast, frecency-ranked file search MCP server for AI agents |
 | [`gopls`](Formula/gopls.rb) | Formula | `0.25.0` | `BSD-3-Clause` | source | [go.dev/gopls](https://go.dev/gopls/) — Official Go language server and stdio MCP server |
 | [`grooveseek`](Formula/grooveseek.rb) | Formula | `1.24.3` | `MIT OR Apache-2.0` | source | [alphabet-h/grooveseek](https://github.com/alphabet-h/grooveseek) — Local hybrid search and MCP for mixed document collections |
-| [`hashline`](Formula/hashline.rb) | Formula | `0.10.0` | `MIT OR Apache-2.0` | source | [quangdang46/hashline](https://github.com/quangdang46/hashline) — Hash-anchored line editing for AI coding agents |
+| [`hashline`](Formula/hashline.rb) | Formula | `0.10.0` | `MIT OR Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [quangdang46/hashline](https://github.com/quangdang46/hashline) — Hash-anchored line editing for AI coding agents |
 | [`herdr`](Formula/herdr.rb) | Formula | `0.9.5_1` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [herdrdev/herdr](https://github.com/herdrdev/herdr) — Multiplexed terminal manager for AI coding agent sessions |
 | [`hindsight`](Formula/hindsight.rb) | Formula | `1.3.2` | `MIT` | source | [vectorize-io/hindsight](https://github.com/vectorize-io/hindsight) — Semantic agent memory CLI and local MCP server |
 | [`hyperfine`](Formula/hyperfine.rb) | Formula | `2.0.0` | `MIT OR Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [sharkdp/hyperfine](https://github.com/sharkdp/hyperfine) — Command-line benchmarking tool |
@@ -97,7 +97,7 @@ This tap currently packages **83** tools: **76** formulae (**29** bottled, **47*
 | [`python-minijinja`](Formula/python-minijinja.rb) | Formula | `3.1.0_1` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [mitsuhiko/minijinja](https://github.com/mitsuhiko/minijinja) — Python bindings for the MiniJinja Rust template engine |
 | [`qmd`](Formula/qmd.rb) | Formula | `2.9.0_3` | `MIT` | source | [tobi/qmd](https://github.com/tobi/qmd) — On-device hybrid BM25 and vector search CLI and MCP server |
 | [`qrst`](Formula/qrst.rb) | Formula | `0.1.0` | `MIT` | source | [vectorian-rs/qrst](https://github.com/vectorian-rs/qrst) — Local Markdown search CLI with keyword and vector retrieval |
-| [`ripwire`](Formula/ripwire.rb) | Formula | `0.7.1` | `Apache-2.0` | source | [redhat-et/ripwire](https://github.com/redhat-et/ripwire) — Codebase symbol maps and call graphs for AI agents |
+| [`ripwire`](Formula/ripwire.rb) | Formula | `0.7.1` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [redhat-et/ripwire](https://github.com/redhat-et/ripwire) — Codebase symbol maps and call graphs for AI agents |
 | [`rs-gopls`](Formula/rs-gopls.rb) | Formula | `0.1.1` | `MIT OR Apache-2.0` | source | [o0olele/rs-gopls](https://github.com/o0olele/rs-gopls) — Rust language server for navigating and editing Go |
 | [`rust-analyzer`](Formula/rust-analyzer.rb) | Formula | `2026-12-07` | `MIT OR Apache-2.0` | source | [rust-lang/rust-analyzer](https://github.com/rust-lang/rust-analyzer) — Rust language server for Cargo projects |
 | [`rust-fs-mcp`](Formula/rust-fs-mcp.rb) | Formula | `0.4.8` | `Apache-2.0` | source | [jungho-dev/rust-fs-mcp](https://github.com/jungho-dev/rust-fs-mcp) — Local filesystem MCP server with ast-grep pattern replacement |
@@ -106,7 +106,7 @@ This tap currently packages **83** tools: **76** formulae (**29** bottled, **47*
 | [`skillopt`](Formula/skillopt.rb) | Formula | `0.2.0` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [microsoft/SkillOpt](https://github.com/microsoft/SkillOpt) — Text-space optimizer and offline sleep consolidation for AI agent skills |
 | [`skillprism`](Formula/skillprism.rb) | Formula | `0.6.0` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [Tuvren/skillprism](https://github.com/Tuvren/skillprism) — Template compiler for multi-harness AI coding agent skills |
 | [`squeez`](Formula/squeez.rb) | Formula | `1.50.0_1` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [claudioemmanuel/squeez](https://github.com/claudioemmanuel/squeez) — Token compressor and stdio MCP server for AI coding agents |
-| [`tgrep`](Formula/tgrep.rb) | Formula | `1.3.0` | `MIT` | source | [microsoft/tgrep](https://github.com/microsoft/tgrep) — Trigram-indexed grep for fast regex search in large codebases |
+| [`tgrep`](Formula/tgrep.rb) | Formula | `1.3.0` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [microsoft/tgrep](https://github.com/microsoft/tgrep) — Trigram-indexed grep for fast regex search in large codebases |
 | [`tree-sitter-java-valhalla`](Formula/tree-sitter-java-valhalla.rb) | Formula | `0.23.5` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [tree-sitter/tree-sitter-java](https://github.com/tree-sitter/tree-sitter-java) — Tree-sitter Java grammar with JDK 28 Valhalla value classes and records |
 | [`trueline-mcp`](Formula/trueline-mcp.rb) | Formula | `2.13.1` | `Apache-2.0` | source | [rjkaes/trueline-mcp](https://github.com/rjkaes/trueline-mcp) — Hash-anchored file editing CLI and stdio MCP server |
 | [`ty`](Formula/ty.rb) | Formula | `1.4.0` | `MIT` | source | [astral-sh/ty](https://github.com/astral-sh/ty) — Python type checker and stdio language server |
