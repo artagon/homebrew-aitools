@@ -12,6 +12,13 @@ class ArizePhoenix < Formula
     strategy :github_releases
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/arize-phoenix-23.0.0"
+    sha256 cellar: :any, arm64_tahoe:  "fc35f62f288eef6bd232f33604f8d8d4cfbea3810f0e550e4ba30bb7f982a422"
+    sha256 cellar: :any, arm64_linux:  "7bbd97c46d9a6e95121f09a95b0bfe586bf11bf046cf8a5e5c79c6c652abd587"
+    sha256 cellar: :any, x86_64_linux: "8f8e9dc973c396127c3d63154e62bb3340ad27b03fcd5b41d2dd3bbacaefb87c"
+  end
+
   depends_on "node" => :build
   depends_on "pnpm" => :build
   depends_on "uv" => :build
