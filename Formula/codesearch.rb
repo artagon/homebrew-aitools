@@ -1,21 +1,13 @@
 class Codesearch < Formula
   desc "Multi-repo semantic code search CLI and MCP server"
   homepage "https://github.com/flupkede/codesearch"
-  url "https://github.com/flupkede/codesearch/archive/refs/tags/v1.8.11.tar.gz"
-  sha256 "51859f7e8e238236d6690b9afe0c55299d6c5333e96d360d102ecb8d14ad88f5"
+  url "https://github.com/flupkede/codesearch/archive/refs/tags/v1.9.9.tar.gz"
+  sha256 "39afc9e97a375e408156fc3eb69718a7533142be87e8a5e40d91f5eac683d592"
   license "Apache-2.0"
 
   livecheck do
     url :stable
     strategy :github_latest
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/codesearch-1.8.11"
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "1266773200254bf33f49c8c4804c896bf1f86c74aefaee8ba40d0cde379568d2"
-    sha256 cellar: :any,                 arm64_linux:  "1602427752325e28ced91c338acc2d18be8b01f6cb9080b9b0f3067b47312eb6"
-    sha256 cellar: :any,                 x86_64_linux: "1c90ee2ee3e0a010f07f6b0d27d47ae2f3b4ca11281237fdc9f92764751e6713"
   end
 
   depends_on "protobuf" => :build
@@ -35,8 +27,7 @@ class Codesearch < Formula
 
     system "cargo", "install", *std_cargo_args(root: libexec)
 
-    (pkgshare/"integrations/claude-code").install "integrations/claude-code/hooks",
-                                                  "integrations/claude-code/README.md"
+    (pkgshare/"integrations/claude-code").install "integrations/claude-code/README.md"
     (pkgshare/"integrations/opencode").install "integrations/opencode/codesearch.ts",
                                                "integrations/opencode/README.md"
 
@@ -153,7 +144,7 @@ class Codesearch < Formula
     assert_match "Found 1 indexable files", dry_run
     assert_match "Dry run complete!", dry_run
 
-    assert_path_exists pkgshare/"integrations/claude-code/hooks/grep-guard.sh"
+    assert_match "grep-guard", shell_output("#{bin}/codesearch hook --help")
     assert_path_exists pkgshare/"integrations/claude-code/README.md"
     assert_path_exists pkgshare/"integrations/opencode/codesearch.ts"
     assert_path_exists pkgshare/"integrations/opencode/README.md"
