@@ -7,7 +7,7 @@
 # The detect_* and find_tool_pkgshare helpers report through their exit status,
 # so calling them in && / || tests and $(...) is intended (brew style enables
 # these optional checks).
-# shellcheck disable=SC2310,SC2312
+# shellcheck disable=SC2310,SC2311,SC2312
 
 set -euo pipefail
 
@@ -237,7 +237,7 @@ install_pkgshare_skills()
       still_present=0
       for cur_dir in "${skill_dirs[@]}"
       do
-        if [[ "$(basename "${cur_dir}")" = "${old_skill}" ]]
+        if [[ "$(basename "${cur_dir}")" == "${old_skill}" ]]
         then
           still_present=1
           break
@@ -586,8 +586,13 @@ then
   then
     echo "==> Installing Ripwire skills for Claude Code (~/.claude/skills)..."
     claude_args=("${installer_args[@]}" --claude)
-    [[ "${want_hook}" -eq 1 ]] && claude_args+=("--hook")
-    bash "${claude_args[@]}"
+    if [[ "${want_hook}" -eq 1 ]]
+    then
+      bash "${claude_args[@]}" --hook
+    else
+      # Ripwire enables the Claude SessionStart workflow hook by default.
+      RIPWIRE_NO_WORKFLOW_HOOK=1 bash "${claude_args[@]}"
+    fi
   fi
   install_extra_tools_for_target "Claude Code" "${claude_dst}"
   installed_count=$((installed_count + 1))
