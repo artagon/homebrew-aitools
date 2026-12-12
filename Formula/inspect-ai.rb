@@ -11,6 +11,13 @@ class InspectAi < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/inspect-ai-0.3.297"
+    sha256 cellar: :any, arm64_tahoe:  "f9e6d143493a261ab12b514715cdc287adf6dad4155721fc79871952f5b1fa9c"
+    sha256 cellar: :any, arm64_linux:  "1eb197d38b964d9c399a69bf47ec3edba81c29c1bf74f1646a40d327528480f7"
+    sha256 cellar: :any, x86_64_linux: "b3ec0eba601c069d9be2269aa8668d26fbe133609f482898a2faff902e09c663"
+  end
+
   depends_on "uv" => :build
 
   on_linux do
