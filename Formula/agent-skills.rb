@@ -11,6 +11,13 @@ class AgentSkills < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/agent-skills-0.6.19"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "c1ebf1d5566d34edfb60ca9e1331ee4eec9f1cd980241fd9e970c397b7d6e7e7"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "2e75a98142a0a60a1d3ae2e1cd29451278eb6fd9d3ef0163d32cc69ab33cc6ee"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "174b4f24c22a5b6b62ddd5e155070fd22f188a2e6afad8a72cfc52443b448212"
+  end
+
   def install
     pkgshare.install "skills", "agents", "references", "commands", "hooks", "docs",
                      "plugin.json", "AGENTS.md", "CLAUDE.md",
