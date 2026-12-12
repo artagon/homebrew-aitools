@@ -12,6 +12,36 @@ class Paperclip < Formula
 
   depends_on "node"
 
+  on_macos do
+    on_arm do
+      resource "fs-safe-native" do
+        url "https://registry.npmjs.org/@openclaw/fs-safe-darwin-arm64/-/fs-safe-darwin-arm64-0.27.2.tgz"
+        sha256 "255520eccbb48a8a3d2f6f663aa0f66d8ec74fe7ffa076d37ce7310b4518b521"
+      end
+    end
+    on_intel do
+      resource "fs-safe-native" do
+        url "https://registry.npmjs.org/@openclaw/fs-safe-darwin-x64/-/fs-safe-darwin-x64-0.27.2.tgz"
+        sha256 "591e3d804bc9b17c88592ce6224109859bbdeb25e49e674438b3d6ec279fc11c"
+      end
+    end
+  end
+
+  on_linux do
+    on_arm do
+      resource "fs-safe-native" do
+        url "https://registry.npmjs.org/@openclaw/fs-safe-linux-arm64-gnu/-/fs-safe-linux-arm64-gnu-0.27.2.tgz"
+        sha256 "8f2ae6f5e2e3c9d93531b79c6c64af99681cf279b19173aa1edba264862c9e94"
+      end
+    end
+    on_intel do
+      resource "fs-safe-native" do
+        url "https://registry.npmjs.org/@openclaw/fs-safe-linux-x64-gnu/-/fs-safe-linux-x64-gnu-0.27.2.tgz"
+        sha256 "dd35a9cffb7870b3a44404329d1a9dee2fc5a71b2b3ad13b2c81e481363c2262"
+      end
+    end
+  end
+
   preserve_rpath
 
   def install
@@ -46,6 +76,22 @@ class Paperclip < Formula
     os_tag = OS.mac? ? "darwin" : "linux"
     arch_tag = Hardware::CPU.arm? ? "arm64" : "x64"
     native_tag = "#{os_tag}-#{arch_tag}"
+
+    # Both bundled acpx trees ship Linux x64 bindings on every host. Share one native build.
+    fs_safe = resource("fs-safe-native")
+    fs_safe_package = "@openclaw/fs-safe-#{native_tag}"
+    fs_safe_package += "-gnu" if OS.linux?
+    %w[adapter-utils server].each do |component|
+      scope = nm/"@paperclipai/#{component}/node_modules/@openclaw"
+      manifest = JSON.parse((scope/"fs-safe/package.json").read)
+      expected = manifest.fetch("optionalDependencies").fetch(fs_safe_package)
+      odie "Update fs-safe-native to #{expected} for #{component}" if expected != fs_safe.version.to_s
+
+      scope.glob("fs-safe-*/fs-safe-native.node").each { |addon| rm_r addon.dirname }
+      windows_helper = scope/"fs-safe/dist/windows-security-helper.exe"
+      rm windows_helper if windows_helper.exist?
+    end
+    fs_safe.stage(nm/fs_safe_package)
 
     # Hydrate @embedded-postgres/<os>-<arch> relative library symlinks (skipped by --ignore-scripts).
     epg_pkg = nm/"@embedded-postgres/#{native_tag}"
@@ -302,8 +348,16 @@ class Paperclip < Formula
     # under wrapper-enforced env (telemetry disabled, loopback 127.0.0.1, announcements off).
     verify_js = testpath/"verify-runtime.mjs"
     verify_js.write <<~JS
+      import { createRequire } from "node:module";
       import { resolveTelemetryConfig } from "#{pkg_root}/node_modules/@paperclipai/shared/dist/telemetry/index.js";
       import { loadConfig } from "#{pkg_root}/node_modules/@paperclipai/server/dist/config.js";
+
+      for (const component of ["adapter-utils", "server"]) {
+        const require = createRequire(`#{pkg_root}/node_modules/@paperclipai/${component}/package.json`);
+        const { getFsSafeNativeStatus } = require("@openclaw/fs-safe/config");
+        const status = await getFsSafeNativeStatus({ probe: true });
+        if (!status.loaded) throw new Error(`${component}: fs-safe ${status.reason}`);
+      }
 
       const telemetry = resolveTelemetryConfig({ enabled: true });
       const config = loadConfig(null);
