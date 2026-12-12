@@ -9,10 +9,10 @@ class Projections < Formula
   end
 
   bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/projections-0.4.0"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "2cc22670781198285b7d08d2daee1aaaf1a24bd0ddf7d36d65d9fc5d3a1cbe7b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "b82d57ab60cd6f2246aeab123531df534d940c0cb4cf0fd2c43f47d9538f81a0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "c089933f4d23aef1c9998bd8b3e7fbeef5b6b078465159229790fed693e2bbad"
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/projections-0.5.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "76a16cd9c9ceb2f2834446f0a0aeb55a287f03020c8f16b5da7a715316715401"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "0b78161e48f644a2ada69470eb8ff9cd701cf6f63cdefc0e51364fc88230e16e"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "d19bf52eedb81d04ee00120f958e400ed21b2624174c58ff115b4f5bd5520888"
   end
 
   on_macos do
