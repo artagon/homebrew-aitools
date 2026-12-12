@@ -9,6 +9,13 @@ class RustAnalyzer < Formula
     strategy :git
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/rust-analyzer-2026-12-07"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "ac6dc6aeec48dbf1224891a32ea386c57269a3a7da0b4b8a026635388751ef25"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "d12434b5a10703a4cdb34997b54c1bcdb3bf9f8cc02317b066ea9d64ac3e3783"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "e02fcef9356eb6e082ce3ec2123c0889d29d0ff5489e3ac463b92a15d2aaa035"
+  end
+
   on_macos do
     depends_on macos: :sequoia
     on_arm do

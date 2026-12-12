@@ -9,6 +9,13 @@ class Typescript < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/typescript-7.0.2"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "cf90e032aae5e7d3a41ca5413331d1e9c1bd0363969ec40b39aca61829ac5c06"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "177346d40f2b3c28f688617ec29155ecf17536ad8bacceb72c0c8e29254b6ddb"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "6fcddb505a4eb3eee499e80bc15181dad1a594a27d870bed6279e9b288126a41"
+  end
+
   on_macos do
     depends_on macos: :monterey
     on_arm do

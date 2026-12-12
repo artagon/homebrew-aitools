@@ -10,6 +10,13 @@ class Ir < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/ir-0.19.3"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "bc1a83969002991d25b72fa08a6c394223659f9c7c51187c4c2435c81d6896df"
+    sha256 cellar: :any,                 arm64_linux:  "faf074f69c706d9293bef2ebb26a19d06f3e16f63f06ff7f1eac9498bf624faf"
+    sha256 cellar: :any,                 x86_64_linux: "6f7341f1ada87ec993bc557f4203b3255269a373a9e0a409b669ac63baf57209"
+  end
+
   depends_on "cmake" => :build
   depends_on "rust" => :build
 

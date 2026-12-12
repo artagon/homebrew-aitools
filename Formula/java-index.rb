@@ -10,6 +10,13 @@ class JavaIndex < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/java-index-0.1.4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "861d69279190aa7473243051f520c943f665505e5e3a19087046b4d78dba5765"
+    sha256 cellar: :any,                 arm64_linux:  "26857d1a7e7a1779cd3f88ddb6c46750b0b8eae22953daa954bd8fe9657b5b68"
+    sha256 cellar: :any,                 x86_64_linux: "91ad5622b21cf5e439797c145554533b35964996af696f9e3085d241af6805be"
+  end
+
   depends_on "openjdk"
 
   on_macos do

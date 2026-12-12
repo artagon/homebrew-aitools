@@ -11,6 +11,13 @@ class Mlflow < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/mlflow-3.18.1"
+    sha256 cellar: :any, arm64_tahoe:  "40c398def7f2ab9ff6fd20b4c7280aece4e9a39549df53e3bfca7e14ecfafc2d"
+    sha256 cellar: :any, arm64_linux:  "a67b3f3b4eb1c608010cf0980a52bdbc4e0e523841454a932f799333aa6b8e1c"
+    sha256 cellar: :any, x86_64_linux: "26a6001ada203419e96a2e3bdb7be369c3ee0d0919481daa589acf73bae1759b"
+  end
+
   depends_on "uv" => :build
   depends_on "node"
 

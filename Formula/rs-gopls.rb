@@ -10,6 +10,13 @@ class RsGopls < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/rs-gopls-0.1.1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "473336f77f5455fb96ce7f3f38c9674999f329336addd5c44ff6e6b999beb087"
+    sha256 cellar: :any,                 arm64_linux:  "f46bf4c3b117d64aeed3560a7140746b19f0a51c9f96cc290fe667d3d25759ac"
+    sha256 cellar: :any,                 x86_64_linux: "0079397ea9aaf1aeb72f206e94198f669e86668fc3a42458061fdca807f3c6c4"
+  end
+
   depends_on "rust" => :build
   depends_on "go"
 

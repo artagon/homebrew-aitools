@@ -8,6 +8,13 @@ class Ty < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/ty-1.4.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "09c3a60ac799392932b089c7c4d607fc41fd00048117324846a61ce5ade06acd"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "bdb61881841a0a1f2809f5957368a21b569feac59f40f08b7735782de36dd088"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "61a3af437c37b00fe24f299876012f050f09a1bdd4e295485ce138b656964713"
+  end
+
   on_macos do
     on_arm do
       url "https://github.com/astral-sh/ty/releases/download/1.4.0/ty-aarch64-apple-darwin.tar.gz"

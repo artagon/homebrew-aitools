@@ -10,6 +10,13 @@ class Meme < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/meme-1.0.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "98a78960d467817952a6629cda92f0518aad3283de99ee8dcac39e7bda878526"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "0c01048dc327b3cc8e4fbf383bcce527a930cea2695a834a13057e2d0e83b507"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "02c878ef833b76cdc32c48911f447cd0bc2e4ea6793df4ddd5d94c92fe8c2a6b"
+  end
+
   on_macos do
     depends_on arch: :arm64
   end
