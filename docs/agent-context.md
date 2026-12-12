@@ -320,6 +320,10 @@ expected behavior. Keep them outside the distributed plugin directories.
   `cargo-auditable` Rust binaries carry full embedded module lists, whereas
   compiled C/C++/Rust binaries without audit tables and single-file JS bundles
   report archive-level and package/lockfile metadata visible in the bottle tarball.
+- If the GitHub attestations API reaches its rate limit, use
+  [`--save-bundles`](../README.md#2-multi-layer--air-gapped-offline-verification-scriptsverify-provenancesh)
+  to verify signed release files. This online export keeps the same workflow
+  identity and source branch requirements.
 - Air-gapped verification (`scripts/verify-provenance.sh --offline`) requires an
   explicit `--trusted-root` outside `--bundle-dir`, passes `trusted_root.jsonl` to
   `gh attestation verify --custom-trusted-root`, and extracts the Sigstore Public

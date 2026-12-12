@@ -4,12 +4,12 @@
 - **Upstream:** `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill` (`MIT`)
 - **Binaries:** `uipro`, `uipro-search`
 - **Passive assets:**
-  - Skills: `$(brew --prefix ui-ux-pro-max-cli)/share/ui-ux-pro-max-cli/skills` (7 skills: `ui-ux-pro-max`, `banner-design`, `brand`, `design`, `design-system`, `slides`, `ui-styling`)
-  - OpenAPM package: `$(brew --prefix ui-ux-pro-max-cli)/share/ui-ux-pro-max-cli/apm/ui-ux-pro-max-cli` (`apm.yml` + real, symlink-free `skills/`)
+  - Skills: `$(brew --prefix artagon/aitools/ui-ux-pro-max-cli)/share/ui-ux-pro-max-cli/skills` (7 skills: `ui-ux-pro-max`, `banner-design`, `brand`, `design`, `design-system`, `slides`, `ui-styling`)
+  - OpenAPM package: `$(brew --prefix artagon/aitools/ui-ux-pro-max-cli)/share/ui-ux-pro-max-cli/apm/ui-ux-pro-max-cli` (`apm.yml` + real, symlink-free `skills/`)
 
 ## Configuration Paths & State
 
-- **Offline design database:** Bundled CSV datasets (`styles.csv`, palettes, typography, UX rules, charts, stacks) inside `$(brew --prefix ui-ux-pro-max-cli)/share/ui-ux-pro-max-cli/apm/ui-ux-pro-max-cli/skills/ui-ux-pro-max/data/`. Runs 100% offline with Homebrew Python 3.13 stdlib.
+- **Offline design database:** Bundled CSV datasets (`styles.csv`, palettes, typography, UX rules, charts, stacks) inside `$(brew --prefix artagon/aitools/ui-ux-pro-max-cli)/share/ui-ux-pro-max-cli/apm/ui-ux-pro-max-cli/skills/ui-ux-pro-max/data/`. Runs 100% offline with Homebrew Python 3.13 stdlib.
 - **Project skill install targets (opt-in via `uipro init`):** Writes `.claude/skills/`, `.agents/skills/`, `.cursor/skills/`, `.github/skills/`, etc. in the current working directory (or `--global` user dir).
 - **Environment variables:**
   - `DO_NOT_TRACK=1` — Defaulted in both `uipro` and `uipro-search`.
@@ -34,10 +34,10 @@
 2. **Install via `aitools-skills` or OpenAPM (`apm`):**
    ```sh
    aitools-skills sync --formula ui-ux-pro-max-cli
-   apm install -g "$(brew --prefix ui-ux-pro-max-cli)/share/ui-ux-pro-max-cli/apm/ui-ux-pro-max-cli"
+   apm install -g "$(brew --prefix artagon/aitools/ui-ux-pro-max-cli)/share/ui-ux-pro-max-cli/apm/ui-ux-pro-max-cli"
    ```
 3. **Install into a single project offline via `uipro`:**
    ```sh
    uipro init --ai claude --offline
    ```
-4. **Never run `uipro update`** (blocked with `exit 2`). Do not edit files inside `$(brew --prefix ui-ux-pro-max-cli)`.
+4. **Never run `uipro update`** (blocked with `exit 2`). Do not edit files inside `$(brew --prefix artagon/aitools/ui-ux-pro-max-cli)`.

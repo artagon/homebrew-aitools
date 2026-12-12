@@ -3,7 +3,7 @@
 - **Kind:** Homebrew Formula (`Formula/agent-tincan.rb`)
 - **Upstream:** `https://github.com/mvanhorn/agent-tincan` (`MIT`)
 - **Binaries:** `tincan` (CLI + `tincan mcp` stdio MCP server)
-- **Passive assets:** `$(brew --prefix agent-tincan)/share/agent-tincan/{extension,docs}`
+- **Passive assets:** `$(brew --prefix artagon/aitools/agent-tincan)/share/agent-tincan/{extension,docs}`
 
 ## Configuration Paths & State
 
@@ -32,6 +32,6 @@
    claude mcp add --transport stdio --scope user tincan -- "$(brew --prefix)/opt/agent-tincan/bin/tincan" mcp
    ```
 2. **Service installs:** Always pass `--binary "$(brew --prefix)/opt/agent-tincan/bin/tincan"` to `tincan relay install` / `tincan listen install` so service paths survive Homebrew upgrades. Do **not** pass `--self-upgrade`.
-3. **Offline operator guide:** Run `tincan onboard --offline --section operator` or read `$(brew --prefix agent-tincan)/share/agent-tincan/docs/agents.txt`.
-4. **Chrome history extension:** Load unpacked from `$(brew --prefix agent-tincan)/share/agent-tincan/extension`.
+3. **Offline operator guide:** Run `tincan onboard --offline --section operator` or read `$(brew --prefix artagon/aitools/agent-tincan)/share/agent-tincan/docs/agents.txt`.
+4. **Chrome history extension:** Load unpacked from `$(brew --prefix artagon/aitools/agent-tincan)/share/agent-tincan/extension`.
 5. **Version check command:** Use `tincan version` (not `--version`).

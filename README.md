@@ -231,7 +231,7 @@ Opt-in Ripwire skill and hook activation (`ripwire-agent-install` / [`scripts/in
 ripwire-agent-install --list                                        # inspect detected CLIs (no writes)
 ripwire-agent-install --claude --codex --agy --opencode --gemini --qwen  # install skills only
 ripwire-agent-install --claude --hook                               # explicitly register Claude hooks
-"$(brew --prefix ripwire)/share/ripwire/skills/install.sh" --uninstall --target ~/.claude/skills
+"$(brew --prefix artagon/aitools/ripwire)/share/ripwire/skills/install.sh" --uninstall --target ~/.claude/skills
 ```
 
 </details>
@@ -377,7 +377,7 @@ magpie oh-my-pi group/sub-coder
 | [`hammerspoon`](Casks/hammerspoon.rb) | [Hammerspoon/hammerspoon](https://github.com/Hammerspoon/hammerspoon) (`MIT`) | `Hammerspoon.app` (`1.1.1`, macOS 13+), `hs` CLI (`Contents/Frameworks/hs/hs`) | SHA-256-pinned `.zip`; `postflight_steps` disables Sparkle auto-updates (`SUEnableAutomaticChecks`/`SUAutomaticallyUpdate`/`SUSendProfileInfo = false`); never edits `~/.hammerspoon`, coding-agent configs, or shell profiles |
 | [`headroom-zantos`](Casks/headroom-zantos.rb) | [kylezantos/headroom](https://github.com/kylezantos/headroom) (`GPL-3.0`) | `Headroom.app` (Apple silicon, macOS 15+) | SHA-256-pinned, signed and notarized `.dmg`. The cask disables Sparkle automatic updates and profile reporting by default. [Package guide](docs/packages/headroom-zantos/AGENTS.md) |
 | [`markdown-preview`](Casks/markdown-preview.rb) | [pluk-inc/markdown-preview](https://github.com/pluk-inc/markdown-preview) (`MIT`) | `Markdown Preview.app` (macOS 15+), `mdp`, `md-preview`, `markdown-preview` | SHA-256-pinned `.dmg` depending on `duti`; `postflight_steps` disables Sparkle auto-updates, PostHog usage analytics, and Sentry crash reports on `sh.pluk.md-preview`, and registers `net.daringfireball.markdown` via `duti` once (skipped when already set or when `CI` is truthy); overridable via `HOMEBREW_MARKDOWN_PREVIEW_*` / `HOMEBREW_AITOOLS_*` |
-| [`agency-agents`](Casks/agency-agents.rb) | [msitarzewski/agency-agents-app](https://github.com/msitarzewski/agency-agents-app) (`MIT`) | `Agency Agents.app` (`0.3.2`, Apple Silicon & Intel, macOS 13+) | Signed & notarized dual-arch Tauri `.dmg`; omits `auto_updates true`; upstream ships with `updateAutoCheck: false` and zero telemetry/crash reporting (no macOS `UserDefaults` keys); never edits `~/.claude*`, `~/.codex*`, or `~/.config/*` |
+| [`agency-agents`](Casks/agency-agents.rb) | [msitarzewski/agency-agents-app](https://github.com/msitarzewski/agency-agents-app) (`MIT`) | `Agency Agents.app` (`0.3.3`, Apple Silicon & Intel, macOS 13+) | Signed & notarized dual-arch Tauri `.dmg`; omits `auto_updates true`; upstream ships with `updateAutoCheck: false` and zero telemetry/crash reporting (no macOS `UserDefaults` keys); never edits `~/.claude*`, `~/.codex*`, or `~/.config/*` |
 | [`deeptutor`](Casks/deeptutor.rb) | [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) (`Apache-2.0`) | `Open DeepTutor.app` (`1.7.6`, Apple Silicon & Intel, macOS 13+) | Signed & notarized dual-arch Electron `.dmg` bundling an Ed25519-signed local Python/Node runtime bound to `127.0.0.1` (`NEXT_TELEMETRY_DISABLED=1`); omits `auto_updates true`; no automatic update discovery or app telemetry; never edits agent dotfiles |
 | [`open-design`](Casks/open-design.rb) | [nexu-io/open-design](https://github.com/nexu-io/open-design) (`Apache-2.0`) | `Open Design.app` (`0.27.4`, Apple Silicon & Intel, macOS 12+), hardened `open-design` launcher | Signed & notarized dual-arch Electron `.dmg`; omits `auto_updates true`; installs hardened `open-design` CLI launcher (`OD_UPDATE_ENABLED=0`, `OD_UPDATE_AUTO_CHECK=0`, `OD_UPDATE_AUTO_DOWNLOAD=0`, `DO_NOT_TRACK=1`) and documents upstream's first-run analytics opt-out (`PRIVACY.md`); never edits agent dotfiles |
 
@@ -666,7 +666,7 @@ Hashline uses `$(brew --prefix artagon/aitools/hashline)/share/hashline/`.
 | `adrkit` | `skills/` (`decision-memory`, ADR workflows) | Symlink or `agentsync` / `skillfile` |
 | `basic-memory` | `skills/{memory-*,basic-memory}`, `apm/basic-memory/{apm.yml,skills/}`, `plugins/artagon-basic-memory/` | `aitools-skills sync --tap artagon/aitools --formula basic-memory`, `apm install`, or symlink |
 | `hindsight` | `skills/{hindsight-*,hindsight}`, `apm/hindsight/{apm.yml,skills/}`, `plugins/artagon-hindsight/` | `hindsight-coding-agents install <client> --server self-hosted`, `aitools-skills sync --tap artagon/aitools --formula hindsight`, or `apm install` |
-| `claude-mem` | `plugin/`, `skills/mem-search/SKILL.md`, `hooks/`, `modes/` | `claude --plugin-dir $(brew --prefix claude-mem)/share/claude-mem/plugin` or symlink |
+| `claude-mem` | `plugin/`, `skills/mem-search/SKILL.md`, `hooks/`, `modes/` | `claude --plugin-dir $(brew --prefix artagon/aitools/claude-mem)/share/claude-mem/plugin` or symlink |
 | `qmd` | `skills/qmd-{search,setup,troubleshoot}`, `apm/qmd/{apm.yml,skills/}`, `plugins/artagon-qmd/` | `qmd-setup --install-skills`, `aitools-skills sync --tap artagon/aitools --formula qmd`, or `apm install` |
 | `squeez` | `skills/squeez/`, `apm/squeez/{apm.yml,skills/}`, `plugins/artagon-squeez/` | `aitools-skills sync --tap artagon/aitools --formula squeez` or `apm install` |
 | `agent-beacon` | `skills/beacon-{setup,memory-recall,memory-distill,memory-promote,lens-create,session-handoff}`, `apm/agent-beacon/{apm.yml,skills/}`, `plugins/artagon-agent-beacon/`, `rules/` | `aitools-skills sync --tap artagon/aitools --formula agent-beacon`, `beacon rules add`, or `apm install` |
@@ -687,11 +687,11 @@ Hashline uses `$(brew --prefix artagon/aitools/hashline)/share/hashline/`.
 | `agent-tincan` | `extension/` (unpacked Chrome extension), `docs/{agents.txt,llms.txt,quickstart.md,...}` | Load unpacked extension in Chrome or point agents at `share/agent-tincan/docs/agents.txt` |
 | `printing-press-library` | `skills/printing-press-library/SKILL.md` | Symlink or `agentsync` / `skillfile` |
 | `agency-agents` | `divisions.json`, `tools.json`, 18 persona divisions, `scripts/{install,convert}.sh` | Opt-in `agency-agents-install --tool <tool> --division <div...> --dry-run` |
-| `ui-ux-pro-max-cli` | `skills/{ui-ux-pro-max,banner-design,brand,design,design-system,slides,ui-styling}`, `apm/ui-ux-pro-max-cli/{apm.yml,skills/}` | `aitools-skills sync --formula ui-ux-pro-max-cli`, `apm install -g "$(brew --prefix ui-ux-pro-max-cli)/share/ui-ux-pro-max-cli/apm/ui-ux-pro-max-cli"`, or `uipro init --ai <agent>` |
+| `ui-ux-pro-max-cli` | `skills/{ui-ux-pro-max,banner-design,brand,design,design-system,slides,ui-styling}`, `apm/ui-ux-pro-max-cli/{apm.yml,skills/}` | `aitools-skills sync --formula ui-ux-pro-max-cli`, `apm install -g "$(brew --prefix artagon/aitools/ui-ux-pro-max-cli)/share/ui-ux-pro-max-cli/apm/ui-ux-pro-max-cli"`, or `uipro init --ai <agent>` |
 | `diagram-design` | `skills/diagram-design/`, `commands/`, `prompts/`, `.{claude,codex,factory,qoder}-plugin/`, `apm/diagram-design/{apm.yml,skills/}` | `aitools-skills sync --formula diagram-design`, `apm install -g "$(diagram-design --apm-path)"`, or `claude --plugin-dir "$(diagram-design --path)"` |
 | `agent-skills` | `skills/` (26 skills), `agents/`, `references/`, `commands/`, `hooks/`, `.{claude,codex}-plugin/`, `apm/agent-skills/{apm.yml,skills/}` | `aitools-skills sync --formula agent-skills`, `apm install -g "$(addy-agent-skills --apm-path)"`, or `addy-agent-skills --list` |
 | `paperclip` | `skills/{paperclip,paperclip-board,paperclip-create-agent,paperclip-lite,...}` (10 skills) | Symlink from `share/paperclip/skills` or `aitools-skills` / `agentsync` / `skillfile` |
-| `deeptutor` | `skills/deeptutor-cli/SKILL.md`, `apm/deeptutor/{apm.yml,skills/}` | `aitools-skills sync --formula deeptutor`, `apm install -g "$(brew --prefix deeptutor)/share/deeptutor/apm/deeptutor"`, or symlink |
+| `deeptutor` | `skills/deeptutor-cli/SKILL.md`, `apm/deeptutor/{apm.yml,skills/}` | `aitools-skills sync --formula deeptutor`, `apm install -g "$(brew --prefix artagon/aitools/deeptutor)/share/deeptutor/apm/deeptutor"`, or symlink |
 | `openviking` | `agent-plugins/`, `skills/` (8 skills), `plugins/{claude-code,codex,opencode,agent-hook}`, `examples/`, `.{claude-plugin,agents}/` | The Claude Code and Codex paths both point to `plugins/agent-hook`. Register it once per client. |
 
 ### Repo-Hosted OpenAPM Tool Plugins (`plugins/`)
@@ -814,8 +814,10 @@ brew verify --bottle-tag=arm64_linux artagon/aitools/ripwire
 ./scripts/verify-provenance.sh --all-tags ripwire
 ./scripts/verify-provenance.sh --all --all-tags --require-cosign --homebrew
 
-# Export bundles once, then verify strictly offline (provide a separately verified trusted_root.jsonl):
-./scripts/verify-provenance.sh --save-bundles ./bundles ripwire
+# Download the bottle and verify the signed files attached to the release.
+./scripts/verify-provenance.sh --save-bundles ./bundles --require-cosign ripwire
+
+# Verify offline with a separately verified trusted root outside the bundle directory.
 ./scripts/verify-provenance.sh --offline \
   --bundle-dir ./bundles \
   --trusted-root /path/to/verified/trusted_root.jsonl \
@@ -823,20 +825,31 @@ brew verify --bottle-tag=arm64_linux artagon/aitools/ripwire
   ripwire
 ```
 
+If the GitHub attestations API reports a rate limit, use `--save-bundles`.
+It downloads the signed statements from the release and verifies them
+locally. This step still needs a network connection. Keep the signer,
+source branch and checksum checks enabled.
+
 ### 3. Direct CLI verification (`gh` and `cosign`)
 
+After the Ripwire export above, read the bottle filename from the checked-out
+formula. This includes the release version and any bottle rebuild number.
+
 ```sh
-gh attestation verify ripwire-0.6.10.arm64_tahoe.bottle.1.tar.gz \
+filename="$(./scripts/verify-provenance.sh --parse-only --json ripwire | jq -er '.results[0].release_filename')"
+bottle="./bundles/${filename}"
+gh attestation verify "${bottle}" \
+  --bundle "${bottle}.intoto.jsonl" \
   --repo artagon/homebrew-aitools \
   --cert-identity "https://github.com/artagon/homebrew-aitools/.github/workflows/sign-bottles.yml@refs/heads/main" \
   --source-ref "refs/heads/main" \
   --deny-self-hosted-runners
 
 cosign verify-blob \
-  --bundle ripwire-0.6.10.arm64_tahoe.bottle.1.tar.gz.sigstore.json \
+  --bundle "${bottle}.sigstore.json" \
   --certificate-identity "https://github.com/artagon/homebrew-aitools/.github/workflows/sign-bottles.yml@refs/heads/main" \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-  ripwire-0.6.10.arm64_tahoe.bottle.1.tar.gz
+  "${bottle}"
 ```
 
 ### Published bottle versions, certificates, and provenance proofs
@@ -1029,7 +1042,7 @@ All published bottles are attested on `refs/heads/main` and indexed in the [GitH
 | Symptom | Cause | Fix |
 | :--- | :--- | :--- |
 | `Cannot install ... conflicting formulae are installed` | Core `ast-grep`, `beads`, `beads_viewer`, `adr-tools`, `pixie`, `px`, `cln`, `pi-coding-agent`, `ov`, or `wiredtiger` owns the same binary name | Run `brew unlink <conflicting-formula>`, then `brew install artagon/aitools/<formula>` |
-| `brew install tgrep` (or `nats` / `herdr` / `hyperfine` / `agency-agents` / `deeptutor`) resolves to the wrong package | Unqualified name resolves to `homebrew/core` (or `homebrew/cask` for `ghostty` / `hammerspoon` / `markdown-preview`), or hits a dual formula/cask name (`agency-agents`, `deeptutor`) | Use `brew install artagon/aitools/<formula>` for CLI formulae or `brew install --cask artagon/aitools/<cask>` (`ghostty`, `hammerspoon`, `markdown-preview`, `agency-agents`, `deeptutor`, `open-design`) for desktop apps |
+| Homebrew selects the wrong package for a short name such as `tgrep` | A core formula or cask uses the same name, or the tap ships both a CLI and an app | Use `brew install artagon/aitools/<formula>` for the CLI or `brew install --cask artagon/aitools/<cask>` for the app. |
 | `brew info` reports an untrusted tap | Homebrew needs permission to load that package | [Trust the individual formula or cask](#quick-start) using its canonical name. |
 | `HOMEBREW_VERIFY_ATTESTATIONS=1` fails with GitHub auth error | `gh` is unauthenticated and `HOMEBREW_GITHUB_API_TOKEN` is unset | Run `gh auth login` or export `HOMEBREW_GITHUB_API_TOKEN` |
 | `<tool> update` or `px self update` exits `2` | In-place self-updaters are blocked so binaries stay managed by Homebrew | Upgrade with `brew upgrade artagon/aitools/<formula>` |

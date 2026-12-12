@@ -3,7 +3,7 @@
 - **Kind:** Homebrew Formula (`Formula/printing-press-library.rb`)
 - **Upstream:** `https://github.com/mvanhorn/printing-press-library` (`MIT`, npm `@mvanhorn/printing-press-library`)
 - **Binaries:** `printing-press-library`
-- **Passive skill:** `$(brew --prefix printing-press-library)/share/printing-press-library/skills/printing-press-library/SKILL.md`
+- **Passive skill:** `$(brew --prefix artagon/aitools/printing-press-library)/share/printing-press-library/skills/printing-press-library/SKILL.md`
 
 ## Configuration Paths & State
 
