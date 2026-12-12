@@ -10,6 +10,13 @@ class Codesearch < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/codesearch-1.9.9"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "e5c8a06c048df784575c577b9c963917be8a9acf00daf10b603cc299e1acbdf8"
+    sha256 cellar: :any,                 arm64_linux:  "2a451e07e8e476701225e8700ec6942178c3d12a73ecca130d9d4f4a4a68d771"
+    sha256 cellar: :any,                 x86_64_linux: "e6d692c6d1489b2218c99002c84f76ba3b1e96ad797ac5c3150dcf2b6e9332c7"
+  end
+
   depends_on "protobuf" => :build
   depends_on "rust" => :build
 
