@@ -33,7 +33,7 @@ to evaluate `ir`, GrooveSeek, Meme, and QRST alongside QMD.
 <!-- BEGIN ABOUT_INVENTORY -->
 <!-- Auto-generated from Formula/*.rb and Casks/*.rb by scripts/update-tap-docs.sh (and refreshed automatically by publish.yml). Do not edit manually. -->
 
-This tap currently packages **78** tools: **71** formulae (**28** bottled, **43** source-only) and **7** macOS casks.
+This tap currently packages **83** tools: **76** formulae (**29** bottled, **47** source-only) and **7** macOS casks.
 
 | Tool | Kind | Version | License | Bottles | Summary |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -47,10 +47,12 @@ This tap currently packages **78** tools: **71** formulae (**28** bottled, **43*
 | [`agentsync`](Formula/agentsync.rb) | Formula | `1.54.0` | `MIT` | source | [dallay/agentsync](https://github.com/dallay/agentsync) — Sync AI agent configurations and MCP servers via symbolic links |
 | [`aitools-skills`](Formula/aitools-skills.rb) | Formula | `0.1.1` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [artagon/aitools-skills](https://github.com/artagon/aitools-skills) — Offline-first Homebrew agent skill registrar for artagon/aitools |
 | [`arize-phoenix`](Formula/arize-phoenix.rb) | Formula | `23.0.0` | `Elastic-2.0` | source | [arize.com/docs/phoenix](https://arize.com/docs/phoenix) — Local-first OpenTelemetry AI observability and evaluation server |
+| [`ast-bro`](Formula/ast-bro.rb) | Formula | `4.10.0` | `MIT` | source | [aeroxy/ast-bro](https://github.com/aeroxy/ast-bro) — Code navigation, structural rewrites, and hybrid search CLI and MCP server |
+| [`ast-grep-mcp`](Formula/ast-grep-mcp.rb) | Formula | `0.0.2` | `MIT` | source | [spiritledsoftware/ast-grep-mcp](https://github.com/spiritledsoftware/ast-grep-mcp) — Local MCP server for ast-grep structural search and rewrites |
 | [`ast-grep-valhalla`](Formula/ast-grep-valhalla.rb) | Formula | `0.51.3` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [ast-grep.github.io](https://ast-grep.github.io/) — Code searching, linting, rewriting with a Valhalla-aware Java grammar |
 | [`autoswarm`](Formula/autoswarm.rb) | Formula | `0.1.2` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [HKUDS/AutoSwarm](https://github.com/HKUDS/AutoSwarm) — Coordinate installed coding agents from one conversation |
 | [`basic-memory`](Formula/basic-memory.rb) | Formula | `1.1.0` | `AGPL-3.0-or-later` | source | [basicmachines-co/basic-memory](https://github.com/basicmachines-co/basic-memory) — Local-first knowledge graph and stdio MCP server for AI agents |
-| [`bd`](Formula/bd.rb) | Formula | `1.4.0` | `MIT` | source | [gastownhall/beads](https://github.com/gastownhall/beads) — Git-backed graph issue tracker for AI coding agents |
+| [`bd`](Formula/bd.rb) | Formula | `1.4.0` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [gastownhall/beads](https://github.com/gastownhall/beads) — Git-backed graph issue tracker for AI coding agents |
 | [`br`](Formula/br.rb) | Formula | `0.7.6_1` | Custom (`LICENSE`) | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [Dicklesworthstone/beads_rust](https://github.com/Dicklesworthstone/beads_rust) — Local-first issue tracker for AI coding agents |
 | [`bv`](Formula/bv.rb) | Formula | `0.29.1` | Custom (`LICENSE`) | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [Dicklesworthstone/beads_viewer](https://github.com/Dicklesworthstone/beads_viewer) — Graph-aware terminal viewer and triage engine for Beads projects |
 | [`cairn`](Formula/cairn.rb) | Formula | `0.2.1` | `AGPL-3.0-only` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [oritera/Cairn](https://github.com/oritera/Cairn) — Blackboard fact-intent graph server and dispatcher for AI agents |
@@ -77,6 +79,7 @@ This tap currently packages **78** tools: **71** formulae (**28** bottled, **43*
 | [`meme`](Formula/meme.rb) | Formula | `1.0.0` | `MIT OR Apache-2.0` | source | [qntx/meme](https://github.com/qntx/meme) — Local Markdown retrieval CLI and MCP server ported from QMD |
 | [`minijinja-cli`](Formula/minijinja-cli.rb) | Formula | `3.1.0_1` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [mitsuhiko/minijinja](https://github.com/mitsuhiko/minijinja) — Render Jinja2 templates directly from the command-line to stdout |
 | [`mlflow`](Formula/mlflow.rb) | Formula | `3.18.1` | `Apache-2.0` | source | [mlflow.org](https://mlflow.org) — AI evaluation, trace, dataset, and skill registry platform with agent CLIs |
+| [`morfx`](Formula/morfx.rb) | Formula | `0.4.0` | `MIT` | source | [oxhq/morfx](https://github.com/oxhq/morfx) — Tree-sitter code transformations with staged review and a stdio MCP server |
 | [`nats-server`](Formula/nats-server.rb) | Formula | `2.15.3` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [nats.io](https://nats.io) — Lightweight cloud messaging system |
 | [`nats`](Formula/nats.rb) | Formula | `0.5.2_1` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [nats-io/natscli](https://github.com/nats-io/natscli) — Utility to interact with and manage NATS messaging systems |
 | [`omp`](Formula/omp.rb) | Formula | `19.5.1` | `MIT` | source | [omp.sh](https://omp.sh) — Terminal AI coding agent with Rust native core, LSP, and DAP |
@@ -94,6 +97,7 @@ This tap currently packages **78** tools: **71** formulae (**28** bottled, **43*
 | [`ripwire`](Formula/ripwire.rb) | Formula | `0.7.1` | `Apache-2.0` | source | [redhat-et/ripwire](https://github.com/redhat-et/ripwire) — Codebase symbol maps and call graphs for AI agents |
 | [`rs-gopls`](Formula/rs-gopls.rb) | Formula | `0.1.1` | `MIT OR Apache-2.0` | source | [o0olele/rs-gopls](https://github.com/o0olele/rs-gopls) — Rust language server for navigating and editing Go |
 | [`rust-analyzer`](Formula/rust-analyzer.rb) | Formula | `2026-12-07` | `MIT OR Apache-2.0` | source | [rust-lang/rust-analyzer](https://github.com/rust-lang/rust-analyzer) — Rust language server for Cargo projects |
+| [`rust-fs-mcp`](Formula/rust-fs-mcp.rb) | Formula | `0.4.8` | `Apache-2.0` | source | [jungho-dev/rust-fs-mcp](https://github.com/jungho-dev/rust-fs-mcp) — Local filesystem MCP server with ast-grep pattern replacement |
 | [`rust-glancer`](Formula/rust-glancer.rb) | Formula | `0.5.3` | `MIT OR Apache-2.0` | source | [rust-glancer/rust-glancer](https://github.com/rust-glancer/rust-glancer) — Rust language server with a disk-backed semantic index |
 | [`skillfile`](Formula/skillfile.rb) | Formula | `1.10.0` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [eljulians/skillfile](https://github.com/eljulians/skillfile) — Declarative package manager for AI coding agent skills |
 | [`skillopt`](Formula/skillopt.rb) | Formula | `0.2.0` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [microsoft/SkillOpt](https://github.com/microsoft/SkillOpt) — Text-space optimizer and offline sleep consolidation for AI agent skills |
@@ -101,6 +105,7 @@ This tap currently packages **78** tools: **71** formulae (**28** bottled, **43*
 | [`squeez`](Formula/squeez.rb) | Formula | `1.50.0_1` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [claudioemmanuel/squeez](https://github.com/claudioemmanuel/squeez) — Token compressor and stdio MCP server for AI coding agents |
 | [`tgrep`](Formula/tgrep.rb) | Formula | `1.3.0` | `MIT` | source | [microsoft/tgrep](https://github.com/microsoft/tgrep) — Trigram-indexed grep for fast regex search in large codebases |
 | [`tree-sitter-java-valhalla`](Formula/tree-sitter-java-valhalla.rb) | Formula | `0.23.5` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [tree-sitter/tree-sitter-java](https://github.com/tree-sitter/tree-sitter-java) — Tree-sitter Java grammar with JDK 28 Valhalla value classes and records |
+| [`trueline-mcp`](Formula/trueline-mcp.rb) | Formula | `2.13.1` | `Apache-2.0` | source | [rjkaes/trueline-mcp](https://github.com/rjkaes/trueline-mcp) — Hash-anchored file editing CLI and stdio MCP server |
 | [`ty`](Formula/ty.rb) | Formula | `1.4.0` | `MIT` | source | [astral-sh/ty](https://github.com/astral-sh/ty) — Python type checker and stdio language server |
 | [`typescript`](Formula/typescript.rb) | Formula | `7.0.2` | `Apache-2.0` | source | [www.typescriptlang.org](https://www.typescriptlang.org/) — Native TypeScript compiler and stdio language server |
 | [`ui-ux-pro-max-cli`](Formula/ui-ux-pro-max-cli.rb) | Formula | `2.15.0_1` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) — UI/UX design intelligence CLI, searchable database, and agent skills |

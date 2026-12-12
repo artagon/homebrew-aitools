@@ -8,6 +8,13 @@ class Bd < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/bd-1.4.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "661f546dea9785e2bb9cfc290e4e601f9be0a4a8194eadc3d51a14c15c6d9821"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "39b9254ab7096055c27df7e61b7db20c8b8a89486faa4bf412d03e754d3b5d2f"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "cd2c8a5a8cd4bc86a0f10972bccec62f7aa2ebdde234806b0e48138be234ab86"
+  end
+
   # Upstream release binaries embed the Dolt engine and link only system libraries.
   on_macos do
     on_arm do
