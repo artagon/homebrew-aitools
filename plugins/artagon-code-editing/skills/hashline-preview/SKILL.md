@@ -22,7 +22,8 @@ hashline patch note.txt "SWAP ${anchor}:
 +Updated paragraph" --dry-run
 ```
 
-3. Confirm the diff touches the intended line and the file remains unchanged. If the line moved, inspect its surroundings before accepting a relocated match. If the text changed or the match is ambiguous, read it again and regenerate the preview. Never drop the hash to silence a mismatch.
+3. For several lines, use `SWAP ${anchor}..M:` with the final line number in place of `M`. Only the starting line has a hash check. Compare every line of the diff with your fresh read.
+4. Confirm that the diff covers only the intended text and that the file remains unchanged. On a mismatch, relocation or ambiguous match, stop. Read the file again and build a new preview. Never drop the hash to silence a mismatch.
 
 With `hashline mcp`, use `read` and `patch` with `dry_run: true`. If the client lacks that option, use the CLI preview. Keep file paths inside the requested scope. MCP roots are advisory.
 

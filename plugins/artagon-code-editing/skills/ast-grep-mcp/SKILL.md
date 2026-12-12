@@ -35,7 +35,7 @@ ast-grep run --lang java --pattern 'value record $NAME($$$ARGS) {}' \
   --rewrite 'value record Renamed($$$ARGS) {}' Shapes.java
 ```
 
-Keep the preview separate from the write. `apply: true` applies every match in scope. A terminal user can choose individual matches with `--interactive`. Recheck the paths and diff if the files changed.
+Keep the preview separate from the write. `apply: true` applies every match in scope. In the CLI, `--interactive` selects individual changes and `--update-all` applies all matches. Recheck the paths and diff if the files changed.
 
 ## Harmless invocation
 

@@ -1,7 +1,7 @@
 # Artagon Code Editing
 
-Choose a tool by the evidence you have about the change. Use syntax for
-repeated code patterns and a fresh content hash for a specific line or range.
+Start with ast-grep for repeated syntax patterns and Hashline for a specific
+line. Choose TrueLine when an edit needs to verify an entire range.
 
 | Skill | Best fit | Check before applying |
 | --- | --- | --- |
@@ -9,8 +9,8 @@ repeated code patterns and a fresh content hash for a specific line or range.
 | [ast-bro](skills/ast-bro/SKILL.md) | Inspect syntax and preview a rewrite with one binary. | Its bundled grammar can differ from the tap's grammar. |
 | [Rust FS MCP](skills/rust-fs-mcp/SKILL.md) | Require an exact number of AST replacements. | File access follows the server's process permissions. |
 | [Morfx](skills/morfx/SKILL.md) | Keep a proposed change in a reviewable stage. | Stages need a database and can outlive the source revision. |
-| [TrueLine](skills/trueline/SKILL.md) | Carry a verified range between the CLI and MCP. | Refresh a stale range after another edit. |
-| [Hashline](skills/hashline-preview/SKILL.md) | Preview an edit with a line and content hash. | A short hash can match more than one line. Check the surrounding text. |
+| [TrueLine](skills/trueline/SKILL.md) | Verify the entire range with one reference in the CLI and MCP. | Refresh a stale range after another edit. |
+| [Hashline](skills/hashline-preview/SKILL.md) | Preview an edit with a line and content hash. | A text range patch checks only its first line. Check each line of the diff. |
 
 Install the selected formula from its skill. Install the skills in a project
 with OpenAPM from the project root.

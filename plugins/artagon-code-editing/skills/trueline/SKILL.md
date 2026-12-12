@@ -16,7 +16,8 @@ Install with `brew install artagon/aitools/trueline-mcp`. [TrueLine](https://git
 
 1. Read the smallest relevant section with `trueline read note.txt --ranges 10-20`. Inspect the returned lines, including any surrounding context.
 2. Copy the complete `ref:` value and the exact start and end line labels for the intended span. A read can return more lines than the change needs. Set `ref` to the complete reference and `range` to the intended hash-line span.
-3. Preview with the same path and reference.
+3. For example, if the read returns `ref: vh1-gt3/rnfimb` and the intended lines are labeled `vh1` and `cw2`, use `ref=vh1-gt3/rnfimb` and `range=vh1-cw2`. Use the values from your own read.
+4. Preview with the same path and reference.
 
 ```sh
 trueline edit note.txt --ref "$ref" --range "$range" \

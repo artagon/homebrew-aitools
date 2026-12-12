@@ -27,7 +27,7 @@ Confirm the source spans and the intended declaration. For a read-only review, s
 
 ## Inspect a stage
 
-Only stage when requested. Use an approved `morfx mcp --db /absolute/local/path/stages.db` connection. Starting a server can create the database. Keep automatic application disabled. If no server is available, report the query result and the proposed replacement.
+Only stage when requested. Use an approved `morfx mcp --db /absolute/local/path/stages.db` connection. Starting a server can create the database. The tap stages changes by default. Omit `--auto-apply` so the server waits for review. If no server is available, report the query result and the proposed replacement.
 
 The `replace` request uses a file path, language, target DSL and replacement. Use a selector that matches one declaration.
 
@@ -40,7 +40,7 @@ The `replace` request uses a file path, language, target DSL and replacement. Us
 }
 ```
 
-Check the returned stage and compare the file with its original content. Keep the database and stage identifier together. Applying a stage is a separate operation. Recheck for intervening edits and require a request to apply that specific change.
+Check the returned stage and compare the file with its original content. Keep the database and stage identifier together. The `apply` tool writes the change. Call it only after the user approves that stage and you check for intervening edits.
 
 ## Harmless invocation
 

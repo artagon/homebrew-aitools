@@ -10,6 +10,8 @@ description: Connect an editor to Vale LS or diagnose missing prose diagnostics 
 1. Run `vale-ls --help` and `vale --version`. If the server is missing,
    offer `brew install artagon/aitools/vale-ls`.
 2. Start the executable `vale-ls` over stdio in the client's project root.
+   For offline startup, set `installVale` and `syncOnStartup` to `false` in
+   the client's `initializationOptions`. Some clients enable both by default.
    Select a markup language supported by the client and server. In Claude Code,
    the upstream `vale-lsp` plugin provides the language mapping. Register
    it only when the user asks for the integration.

@@ -33,6 +33,9 @@ brew trust --tap artagon/aitools
 HOMEBREW_VERIFY_ATTESTATIONS=1 brew install artagon/aitools/ripwire
 ```
 
+If you use Beads, [back up existing stores](#3-multi-agent-orchestration-messaging--workspaces)
+before installing or upgrading `bd`. The 1.4.0 schema change is one-way.
+
 Install curated domain bundles with fully qualified `artagon/aitools/<formula>` names:
 
 ```sh
@@ -239,11 +242,19 @@ ripwire-agent-install --claude --hook                               # explicitly
 ### 3. Multi-Agent Orchestration, Messaging & Workspaces
 
 > [!WARNING]
-> **Back up Beads stores before upgrading to 1.4.0.** The new `bd` refuses
-> to read or write older stores until an operator runs `bd migrate schema`.
-> The migration is one-way. Coordinate every client that shares the store
-> and follow the [upstream upgrade instructions](https://github.com/gastownhall/beads/releases/tag/v1.4.0),
-> including the separate Gas City steps if applicable. Homebrew does not migrate stores.
+> **Back up each Beads store before upgrading to 1.4.0.** With the old `bd`,
+> use `bd backup init <path>` outside `.beads/` and then `bd backup sync`,
+> or copy `.beads/` while all writers are stopped. Back up shared Dolt databases
+> on the server. To stay on an older installed version until clients are ready,
+> run `brew pin artagon/aitools/bd`. Unpin it when ready to upgrade.
+>
+> Homebrew leaves stores unchanged. By default, `bd` 1.4.0 refuses reads,
+> writes and backups on older stores until an operator runs `bd migrate schema`.
+> This change is one-way. Coordinate all clients and migrate each database once.
+> For a Dolt remote, only one designated clone migrates and runs `bd dolt push`.
+> Other clones run `bd dolt pull` with the old client before upgrading.
+> Follow the [full upgrade sequence](https://github.com/gastownhall/beads/releases/tag/v1.4.0)
+> for migration flags, Dolt prerequisites and Gas City.
 
 | Formula | Sub-Domain | Upstream & License | Binaries & Assets | Tap Build & Runtime Hardening |
 | :--- | :--- | :--- | :--- | :--- |
@@ -488,7 +499,7 @@ Total packaged tools: **83** (**76** formulae: **29** bottled, **47** source-onl
 | Tool and skill | Choose it for | Trade-off |
 | --- | --- | --- |
 | [ast-grep MCP](plugins/artagon-code-editing/skills/ast-grep-mcp/SKILL.md) and [CLI](plugins/artagon-ast-grep/skills/ast-grep/SKILL.md) | Preview the same pattern or YAML fix in an agent and a terminal. | An MCP apply updates every match in the selected paths. Check name binding with an LSP first. |
-| [Hashline](plugins/artagon-code-editing/skills/hashline-preview/SKILL.md) | A small patch against lines with fresh content hashes. | Short hashes can repeat. Check the surrounding text, especially after concurrent changes. |
+| [Hashline](plugins/artagon-code-editing/skills/hashline-preview/SKILL.md) | A small patch against a line with a fresh content hash. | A text range patch checks only the first line. Hashes can repeat. Compare the full diff with a fresh read. |
 | [TrueLine](plugins/artagon-code-editing/skills/trueline/SKILL.md) | Verify a whole range and share its reference between clients. | Keep the full reference and the selected line labels. A changed range requires another read. |
 | [Rust FS MCP](plugins/artagon-code-editing/skills/rust-fs-mcp/SKILL.md) | Require a specific number of replacements in a batch. | The server inherits process permissions. Its AST mode requires UTF-8 without a BOM. |
 | [Morfx](plugins/artagon-code-editing/skills/morfx/SKILL.md) | Review a staged Tree-sitter transformation before applying it. | Stages need a database. Verify the target revision again before approval. |
@@ -503,8 +514,9 @@ hashline read note.txt
 trueline read note.txt --ranges 10-20
 ```
 
-Use `ast-grep run --interactive` with the same pattern to select individual
-edits. For anchored previews, pass the fresh reference to
+Use `ast-grep run --interactive` with the same pattern and rewrite to select
+individual edits. Use `--update-all` only to apply every reviewed match.
+For anchored previews, pass the fresh reference to
 `hashline patch --dry-run` or `trueline edit --dry-run`. The two tools use
 different reference formats. Re-read the target after a formatter or a
 concurrent change.
@@ -570,7 +582,7 @@ project root. Limit each client to the tools and paths required for its task.
 | `trueline-mcp` | stdio | `"$PREFIX/opt/trueline-mcp/bin/trueline-mcp"` | Shares range references with `trueline`. Use `dry_run: true` to preview. |
 | `rust-fs-mcp` | stdio | `"$PREFIX/opt/rust-fs-mcp/bin/rust-fs-mcp"` | Select the engine with `RUST_FS_MCP_AST_GREP`. Set `dryRun: true` and verify `expectedReplacements`. |
 | `ast-bro` | stdio | `"$PREFIX/opt/ast-bro/bin/ast-bro" mcp` | Uses the bundled parser for structural edits. |
-| `morfx` | stdio | `"$PREFIX/opt/morfx/bin/morfx" mcp` | Stages edits by default. Use `--db` to select a local SQLite path. |
+| `morfx` | stdio | `"$PREFIX/opt/morfx/bin/morfx" mcp` | Use `--db` to select a local SQLite path. Omit `--auto-apply` to review each stage before the `apply` tool writes it. |
 | `ripwire` | stdio | `"$PREFIX/opt/ripwire/bin/ripwire" --mcp` | Read-only call-graph & symbol queries |
 | `ck` | stdio | `"$PREFIX/opt/ck/bin/ck" --serve` | Local BM25 + semantic hybrid code search |
 | `codesearch` | stdio / HTTP | `"$PREFIX/opt/codesearch/bin/codesearch" mcp` | Or `codesearch serve` on loopback `127.0.0.1:39725` (`fastembed` offline CPU embeddings) |

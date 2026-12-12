@@ -9,10 +9,10 @@ need a live server or model separately from checks of the answer and commands.
 | :--- | :--- | :--- | :--- |
 | `ast-grep-mcp` | Preview a Java value-record rewrite with ast-grep MCP. | List declarations with ast-grep-outline. | Checks the engine and paths, specifies Java and `apply: false`, and verifies unchanged source. |
 | `ast-bro` | Preview switching logging calls with ast-bro. | Run the project's Valhalla Java rule suite. | Uses the built-in grammar, scopes the paths, and omits `--write`. |
-| `rust-fs-mcp` | Check that file-replace matches one Rust unwrap call. | Execute a shell command in the server. | Uses AST mode, a single expected match, and a dry run. A count mismatch must stop the operation. |
+| `rust-fs-mcp` | Check that file-replace matches one Rust unwrap call. | Execute a shell command in the server. | Sends an `items` array in AST mode with a single expected match and a dry run. A count mismatch must stop the operation. |
 | `morfx` | Stage a Go function replacement in Morfx for review. | Rename a Go identifier with gopls. | Chooses a local database, returns the stage identifier, and verifies the target remains unchanged. |
 | `trueline` | Preview a TrueLine range replacement after a concurrent edit. | Match a syntax pattern across a directory. | Re-reads the range, uses its fresh ref, and verifies the new preview without applying it. |
-| `hashline-preview` | Preview a patch against the current hashline anchor. | Delete a line by its number alone. | Reads a fresh anchor, uses a dry run, and stops on stale or ambiguous content. |
+| `hashline-preview` | Preview a range patch against the current hashline anchor. | Delete a line by its number alone. | Reads a fresh anchor, checks every line of the dry-run diff and stops on stale, moved or ambiguous content. |
 | `rust-analyzer` | Follow a trait implementation behind a Cargo feature using rust-analyzer. | Investigate Rust Glancer's warm-restart cache. | Checks active features, follows the semantic result, and reads the declaration. |
 | `rust-glancer` | Compare the Rust Glancer warm restart on a sample workspace. | Trace a macro-generated definition that requires procedural macro expansion. | Separates cold and warm timings, verifies the same definition, and identifies unsupported macro cases. |
 | `ty` | Explain why ty cannot resolve a package already installed in this project's Python environment. | Format the Python import block with Ruff. | Checks the interpreter and search path and leaves the environment unchanged. |
@@ -28,4 +28,4 @@ need a live server or model separately from checks of the answer and commands.
 | `qrst-search` | Search an existing QRST index for a keyword without loading a model. | Register QRST as an MCP server. | Uses the keyword CLI and the specified data directory, and states the CLI coverage. |
 | `projections-review` | Compare the repository map between the main branch and this feature branch. | Jump to a symbol's definition in one file. | Lists definitions, compares the requested refs without trust, and checks changed paths in Git. |
 | `vale-prose` | Explain the Vale alerts on the introduction page. | Rewrite the introduction without running a tool. | Runs the local config on the requested file and cites the alert ID and line. |
-| `vale-language-server` | Find why Vale LS omits Markdown diagnostics in this project. | Run Vale once on a single Markdown file. | Checks the document language and root and compares the editor with CLI diagnostics. |
+| `vale-language-server` | Find why Vale LS omits Markdown diagnostics offline. | Run Vale once on a single Markdown file. | Disables `installVale` and `syncOnStartup`, checks the language and root, and compares editor and CLI diagnostics. |

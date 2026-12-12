@@ -18,13 +18,17 @@ Use `file-replace` on an existing, approved `rust-fs-mcp` connection. Set AST mo
 
 ```json
 {
-  "file_path": "src/lib.rs",
-  "mode": "ast",
-  "lang": "rust",
-  "pattern": "$A.unwrap()",
-  "replacement": "$A.expect(\"checked\")",
-  "expectedReplacements": 1,
-  "dryRun": true
+  "items": [
+    {
+      "file_path": "src/lib.rs",
+      "mode": "ast",
+      "lang": "rust",
+      "pattern": "$A.unwrap()",
+      "replacement": "$A.expect(\"checked\")",
+      "expectedReplacements": 1,
+      "dryRun": true
+    }
+  ]
 }
 ```
 

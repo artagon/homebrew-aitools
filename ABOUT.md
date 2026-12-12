@@ -29,6 +29,7 @@ structural rewrites, staged refactoring, and hash-verified patches.
 Use the [language server reference](README.md#language-server-reference) for
 stdio launch commands and the [Markdown search pilot](README.md#markdown-search-pilot)
 to evaluate `ir`, GrooveSeek, Meme, and QRST alongside QMD.
+Before upgrading Beads, [back up each store and coordinate the migration](README.md#3-multi-agent-orchestration-messaging--workspaces).
 
 ## Packaged Tools
 

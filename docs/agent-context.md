@@ -21,7 +21,9 @@ version numbers so parallel formula pull requests do not conflict.
   `~/.gemini*`, `~/.config/*`, `~/.hammerspoon`, shell profiles,
   `~/.homebrew/trust.json`, or `~/.sigstore`). Activation happens only through
   explicit user-invoked commands (such as `ripwire-agent-install` or
-  `scripts/install-agent-skills.sh`). Cask `postflight_steps` write only the
+  `scripts/install-agent-skills.sh`). Both Ripwire installers must leave
+  Claude settings unchanged unless the user selects `--hook`. Test each
+  entry point with the full hooks payload. Cask `postflight_steps` write only the
   cask app's own `UserDefaults` and guarded single-UTI LaunchServices defaults
   (opt-out via `HOMEBREW_*_SKIP_DEFAULTS=1`).
 - **Build & runtime wrapper defaults**: Where upstream tools perform startup
@@ -148,6 +150,13 @@ version numbers so parallel formula pull requests do not conflict.
   filename contains both. See the [package guide](packages/headroom-zantos/AGENTS.md)
   for the cask’s install flags.
 
+## Beads upgrades
+
+Homebrew upgrades the executable only. Before installing `bd` 1.4.0, follow
+the [backup and migration sequence](../README.md#3-multi-agent-orchestration-messaging--workspaces).
+Keep `BD_ALLOW_MIGRATE` and `BD_ALLOW_REMOTE_MIGRATE` unset. An operator must
+authorize the one-way migration. Only one clone migrates a Dolt remote.
+
 ## Editing tools
 
 The [editing comparison](../README.md#editing-tool-comparison) covers six
@@ -159,9 +168,8 @@ updater. Morfx stages MCP edits for review and skips project `.env` loading.
 The ast-bro parser is independent of the tap's Java grammar.
 
 Test previews on a disposable checkout and compare source bytes before and
-after each call. Keep a fresh anchor or range for each edit. Ripwire skills
-installation must leave Claude settings unchanged unless the user selects
-`--hook`. Exercise both installer entry points with the full hooks payload.
+after each call. Keep a fresh anchor or range for each edit. A Hashline
+text range checks only the first line, so compare every line of the diff.
 
 ## Language servers and document search
 
