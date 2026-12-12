@@ -12,6 +12,13 @@ class PhoenixCli < Formula
     strategy :github_releases
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/phoenix-cli-1.27.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "f590ee35dd5ceadc40152d71f47fe48174e836381be768a9cfe7eecadad3d470"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "7de01c8f3422c687090aeec8c7805c5da9610be7c3a9dfe5c23e04ee03c7d211"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "30e179e3889b4012b4967f390f2750cba73a82aaa1acf9aa47302a0a5bd0bf16"
+  end
+
   depends_on "pnpm" => :build
   depends_on "node"
 
