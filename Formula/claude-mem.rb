@@ -1,8 +1,8 @@
 class ClaudeMem < Formula
   desc "Persistent cross-session memory CLI and local MCP server for coding agents"
   homepage "https://github.com/thedotmack/claude-mem"
-  url "https://github.com/thedotmack/claude-mem/archive/refs/tags/v17.3.6.tar.gz"
-  sha256 "82c4d64ce2d2ac1a6af2f35159712be2f839f8d4b58d89bf11258bd324e93d55"
+  url "https://github.com/thedotmack/claude-mem/archive/refs/tags/v17.3.7.tar.gz"
+  sha256 "4015ff98efa518778f9ed6607a0db42dbefa060402594f44c2873d575d696086"
   license "Apache-2.0"
   head "https://github.com/thedotmack/claude-mem.git", branch: "main"
 
