@@ -53,9 +53,18 @@ ck_doctor::main()
     return "${CK_DOCTOR_EX_UNAVAILABLE}"
   fi
   root="$(cd -- "${root}" && pwd -P)"
-  warmup="$(ck::warmup_status "${root}")" || warmup=null
-  cache="$(ck::model_cache)"
-  models="$(ck::cache_count)" || models=null
+  warmup="$(
+    set -e
+    ck::warmup_status "${root}"
+  )" || warmup=null
+  cache="$(
+    set -e
+    ck::model_cache
+  )"
+  models="$(
+    set -e
+    ck::cache_count
+  )" || models=null
   ck="$(command -v ck 2>/dev/null || true)"
   if [[ -n "${ck}" ]]
   then
@@ -68,7 +77,10 @@ ck_doctor::main()
     printf 'ck-doctor: no working ck on PATH; install it: %s\n' "${CK_DOCTOR_INSTALL}" >&2
     return "${CK_DOCTOR_EX_UNAVAILABLE}"
   fi
-  embeddings="$(ck::embeddings "${ck}")"
+  embeddings="$(
+    set -e
+    ck::embeddings "${ck}"
+  )"
   # --status-json reads the index; it neither builds one nor downloads a model.
   if [[ -d "${root}/.ck" || -n "${CK_INDEX_DIR:-}" ]]
   then

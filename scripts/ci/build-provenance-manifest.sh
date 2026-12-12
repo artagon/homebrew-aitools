@@ -44,7 +44,10 @@ do
 
   ci::require_formula_name "${formula_name}" "formula.name"
   ci::require_uint "${rebuild}" "bottle.rebuild"
-  bottle_json_sha256="$(ci::sha256_hex "${json_file}")"
+  bottle_json_sha256="$(
+    set -e
+    ci::sha256_hex "${json_file}"
+  )"
 
   while IFS=$'\t' read -r tag release_filename brew_filename expected_sha256
   do
@@ -54,8 +57,11 @@ do
 
     [[ -f "./${brew_filename}" ]] ||
       ci::fail "Missing bottle tarball ${brew_filename} referenced by ${base_json}"
-    actual_sha256="$(ci::sha256_hex "./${brew_filename}")"
-    [[ "${actual_sha256}" = "${expected_sha256}" ]] ||
+    actual_sha256="$(
+      set -e
+      ci::sha256_hex "./${brew_filename}"
+    )"
+    [[ "${actual_sha256}" == "${expected_sha256}" ]] ||
       ci::fail "Digest mismatch for ${brew_filename}: expected ${expected_sha256}, got ${actual_sha256}"
 
     spdx_path="${prov_dir}/${release_filename}.spdx.json"
@@ -67,8 +73,14 @@ do
       -o "spdx-json=${spdx_path}" \
       -o "cyclonedx-json=${cdx_path}"
 
-    spdx_sha256="$(ci::sha256_hex "${spdx_path}")"
-    cdx_sha256="$(ci::sha256_hex "${cdx_path}")"
+    spdx_sha256="$(
+      set -e
+      ci::sha256_hex "${spdx_path}"
+    )"
+    cdx_sha256="$(
+      set -e
+      ci::sha256_hex "${cdx_path}"
+    )"
 
     printf '%s  %s\n' "${actual_sha256}" "${brew_filename}" >>"${prov_dir}/SHA256SUMS"
     printf '%s  %s\n' "${actual_sha256}" "${release_filename}" >>"${prov_dir}/SHA256SUMS"

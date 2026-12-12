@@ -509,6 +509,41 @@ EOF
   ! grep -Fq '0000000000000000000000000000000000000000000000000000000000000000' "$rw_out"
 }
 
+case_autobump_pypi_transfer() {
+  local shell_bin="$1" bin="$BATS_TEST_TMPDIR/bin" formula="$BATS_TEST_TMPDIR/tool.rb"
+  mkdir -p "$bin"
+  cat >"$formula" <<'EOF'
+  url "https://files.pythonhosted.org/packages/old/tool-0.1.0.tar.gz"
+  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+EOF
+  cat >"$bin/curl" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+case "${!#}" in
+  https://pypi.org/pypi/tool/0.2.0/json)
+    printf '%s\n' '{"urls":[{"filename":"tool-0.2.0.tar.gz","url":"https://files.pythonhosted.org/packages/new/tool-0.2.0.tar.gz"}]}'
+    exit "$METADATA_STATUS"
+    ;;
+  https://files.pythonhosted.org/packages/new/tool-0.2.0.tar.gz)
+    touch "$TMPDIR/downloaded"
+    printf 'payload\n'
+    ;;
+  *) exit 2 ;;
+esac
+EOF
+  chmod +x "$bin/curl"
+
+  # A failed transfer can leave enough data for jq to find a matching URL.
+  run env PATH="$bin:$PATH" METADATA_STATUS=22 "$shell_bin" "$AUTOBUMP_SCRIPT" rewrite "$formula" 0.1.0 0.2.0
+  [ "$status" -eq 22 ]
+  [ ! -e "$TMPDIR/downloaded" ]
+
+  run env PATH="$bin:$PATH" METADATA_STATUS=0 "$shell_bin" "$AUTOBUMP_SCRIPT" rewrite "$formula" 0.1.0 0.2.0
+  [ "$status" -eq 0 ]
+  [ -e "$TMPDIR/downloaded" ]
+  [[ "$output" == *'url "https://files.pythonhosted.org/packages/new/tool-0.2.0.tar.gz"'* ]]
+}
+
 case_autobump_plugins_pin_and_lock_skip() {
   local shell_bin="$1"
   local fx_lock="$BATS_TEST_TMPDIR/fx-lock-plugins"
@@ -691,6 +726,10 @@ EOF
   [ "$status" -eq 0 ]
 }
 
+@test "bash 3.2: autobump rejects usable PyPI output from a failed transfer" {
+  case_autobump_pypi_transfer "$LOCK_BASH32"
+}
+
 @test "bash 3.2: autobump refreshes artagon-plugins pins once per run, supports sync-plugins, and skips lock drift" {
   run case_autobump_plugins_pin_and_lock_skip "$LOCK_BASH32"
   [ "$status" -eq 0 ]
@@ -704,6 +743,10 @@ EOF
 @test "bash 5+: autobump sync-lock co-bumps br multi-platform and acli guest musl resources" {
   run case_autobump_sync_lock "$LOCK_MODERN_BASH"
   [ "$status" -eq 0 ]
+}
+
+@test "bash 5+: autobump rejects usable PyPI output from a failed transfer" {
+  case_autobump_pypi_transfer "$LOCK_MODERN_BASH"
 }
 
 @test "bash 5+: autobump refreshes artagon-plugins pins once per run, supports sync-plugins, and skips lock drift" {

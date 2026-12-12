@@ -136,8 +136,14 @@ cmd_replace_block()
 
   local begin_marker=""
   local end_marker=""
-  begin_marker="$(begin_marker_for "${marker_name}")"
-  end_marker="$(end_marker_for "${marker_name}")"
+  begin_marker="$(
+    set -e
+    begin_marker_for "${marker_name}"
+  )"
+  end_marker="$(
+    set -e
+    end_marker_for "${marker_name}"
+  )"
 
   if ! validate_block_markers "${target_path}" "${begin_marker}" "${end_marker}"
   then
@@ -181,8 +187,14 @@ strip_optional_marker_pair()
   local before_has=0
   local after_has=0
 
-  begin_marker="$(begin_marker_for "${marker_name}")"
-  end_marker="$(end_marker_for "${marker_name}")"
+  begin_marker="$(
+    set -e
+    begin_marker_for "${marker_name}"
+  )"
+  end_marker="$(
+    set -e
+    end_marker_for "${marker_name}"
+  )"
 
   if file_mentions_marker "${before_in}" "${begin_marker}" "${end_marker}"
   then
@@ -218,8 +230,14 @@ cmd_verify_readme_git()
 
   local begin_prov=""
   local end_prov=""
-  begin_prov="$(begin_marker_for "BOTTLE_PROVENANCE_TABLE")"
-  end_prov="$(end_marker_for "BOTTLE_PROVENANCE_TABLE")"
+  begin_prov="$(
+    set -e
+    begin_marker_for "BOTTLE_PROVENANCE_TABLE"
+  )"
+  end_prov="$(
+    set -e
+    end_marker_for "BOTTLE_PROVENANCE_TABLE"
+  )"
 
   strip_block_markers "${work_dir}/before.0" "${work_dir}/before.1" "${begin_prov}" "${end_prov}" || return 1
   strip_block_markers "${work_dir}/after.0" "${work_dir}/after.1" "${begin_prov}" "${end_prov}" || return 1
@@ -248,8 +266,14 @@ cmd_verify_about_git()
 
   local begin_about=""
   local end_about=""
-  begin_about="$(begin_marker_for "ABOUT_INVENTORY")"
-  end_about="$(end_marker_for "ABOUT_INVENTORY")"
+  begin_about="$(
+    set -e
+    begin_marker_for "ABOUT_INVENTORY"
+  )"
+  end_about="$(
+    set -e
+    end_marker_for "ABOUT_INVENTORY"
+  )"
 
   strip_block_markers "${work_dir}/before.0" "${work_dir}/before.1" "${begin_about}" "${end_about}" || return 1
   strip_block_markers "${work_dir}/after.0" "${work_dir}/after.1" "${begin_about}" "${end_about}" || return 1
@@ -354,8 +378,14 @@ cmd_verify_formula_git()
   local before_count=""
   local after_count=""
   : >"${work_dir}/after.inner"
-  before_count="$(count_and_extract_bottle "${work_dir}/before.rb" "")" || return 1
-  after_count="$(count_and_extract_bottle "${work_dir}/after.rb" "${work_dir}/after.inner")" || return 1
+  before_count="$(
+    set -e
+    count_and_extract_bottle "${work_dir}/before.rb" ""
+  )" || return 1
+  after_count="$(
+    set -e
+    count_and_extract_bottle "${work_dir}/after.rb" "${work_dir}/after.inner"
+  )" || return 1
 
   if [[ "${after_count}" -ne 1 || "${before_count}" -gt 1 ]]
   then

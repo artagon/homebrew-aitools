@@ -27,7 +27,7 @@ check_protected_paths()
   local base_sha="$1"
   local head_sha="$2"
   local allow_wf="$3"
-  if [[ "${allow_wf}" = "true" ]]
+  if [[ "${allow_wf}" == "true" ]]
   then
     return 0
   fi
@@ -43,10 +43,10 @@ is_open_target_pr()
 {
   local pr_json="$1"
   local expected_head="$2"
-  [[ "$(printf '%s\n' "${pr_json}" | jq -r .state)" = "OPEN" ]] &&
-    [[ "$(printf '%s\n' "${pr_json}" | jq -r .isCrossRepository)" = "false" ]] &&
-    [[ "$(printf '%s\n' "${pr_json}" | jq -r .baseRefName)" = "main" ]] &&
-    [[ "$(printf '%s\n' "${pr_json}" | jq -r .headRefOid)" = "${expected_head}" ]]
+  [[ "$(printf '%s\n' "${pr_json}" | jq -r .state)" == "OPEN" ]] &&
+    [[ "$(printf '%s\n' "${pr_json}" | jq -r .isCrossRepository)" == "false" ]] &&
+    [[ "$(printf '%s\n' "${pr_json}" | jq -r .baseRefName)" == "main" ]] &&
+    [[ "$(printf '%s\n' "${pr_json}" | jq -r .headRefOid)" == "${expected_head}" ]]
 }
 
 subcmd="${1:-}"
@@ -68,18 +68,18 @@ case "${subcmd}" in
 
     pr="$(gh pr view "${PULL_REQUEST}" --repo "${GITHUB_REPOSITORY}" \
       --json state,isCrossRepository,baseRefName,headRefOid)"
-    [[ "$(printf '%s\n' "${pr}" | jq -r .state)" = "OPEN" ]] ||
+    [[ "$(printf '%s\n' "${pr}" | jq -r .state)" == "OPEN" ]] ||
       ci::fail "Pull request #${PULL_REQUEST} is not open"
-    [[ "$(printf '%s\n' "${pr}" | jq -r .isCrossRepository)" = "false" ]] ||
+    [[ "$(printf '%s\n' "${pr}" | jq -r .isCrossRepository)" == "false" ]] ||
       ci::fail "Refusing to publish bottles built from a fork"
-    [[ "$(printf '%s\n' "${pr}" | jq -r .baseRefName)" = "main" ]] ||
+    [[ "$(printf '%s\n' "${pr}" | jq -r .baseRefName)" == "main" ]] ||
       ci::fail "The pull request must target main"
-    [[ "$(printf '%s\n' "${pr}" | jq -r .headRefOid)" = "${HEAD_SHA}" ]] ||
+    [[ "$(printf '%s\n' "${pr}" | jq -r .headRefOid)" == "${HEAD_SHA}" ]] ||
       ci::fail "The pull request head is not ${HEAD_SHA}"
 
     cmp_json="$(gh api "repos/${GITHUB_REPOSITORY}/compare/main...${HEAD_SHA}")"
     behind="$(printf '%s\n' "${cmp_json}" | jq -r .behind_by)"
-    [[ "${behind}" = "0" ]] ||
+    [[ "${behind}" == "0" ]] ||
       ci::fail "The pull request is ${behind} commits behind main; update it and rerun tests"
 
     base_main_sha="$(git rev-parse HEAD)"
@@ -103,7 +103,7 @@ case "${subcmd}" in
     )"
     [[ -n "${run_obj}" ]] || ci::fail "No tests.yml run found for ${HEAD_SHA}"
     conclusion="$(printf '%s\n' "${run_obj}" | jq -r '.conclusion // "missing"')"
-    [[ "${conclusion}" = "success" ]] ||
+    [[ "${conclusion}" == "success" ]] ||
       ci::fail "Newest tests.yml run for ${HEAD_SHA} is ${conclusion}, not success"
 
     test_run_id="$(printf '%s\n' "${run_obj}" | jq -r '.id | tostring')"
@@ -112,7 +112,10 @@ case "${subcmd}" in
     ci::require_uint "${test_run_attempt}" "test_run_attempt"
     printf 'test_run_id=%s\n' "${test_run_id}" >>"${GITHUB_OUTPUT}"
 
-    raw_oses="$(ci::matrix_oses)"
+    raw_oses="$(
+      set -e
+      ci::matrix_oses
+    )"
     read -r -a matrix_oses <<<"${raw_oses}"
     [[ "${#matrix_oses[@]}" -gt 0 ]] || ci::fail "CI_MATRIX_OSES must not be empty"
 
@@ -131,7 +134,7 @@ case "${subcmd}" in
       )"
       if [[ -z "${bottles_art}" ]]
       then
-        if [[ "${matrix_os}" = "macos-26" ]]
+        if [[ "${matrix_os}" == "macos-26" ]]
         then
           ci::fail "Run ${test_run_id} has no active ${bottles_art_name} artifact (dispatch tests.yml with -f include_macos=true or apply the 'build-macos-bottles' PR label first)"
         fi
@@ -146,7 +149,11 @@ case "${subcmd}" in
 
       bottles_zip="${RUNNER_TEMP}/bottles-${matrix_os}.zip"
       gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${bottles_id}/zip" >"${bottles_zip}"
-      [[ "sha256:$(ci::sha256_hex "${bottles_zip}")" = "${bottles_digest}" ]] ||
+      actual_zip_digest="sha256:$(
+        set -e
+        ci::sha256_hex "${bottles_zip}"
+      )"
+      [[ "${actual_zip_digest}" == "${bottles_digest}" ]] ||
         ci::fail "${bottles_art_name} ZIP digest mismatch"
       unzip -n -q "${bottles_zip}" -d "${RUNNER_TEMP}/verified-bottles"
 
@@ -166,7 +173,11 @@ case "${subcmd}" in
         prov_os_dir="${RUNNER_TEMP}/verified-provenance/${matrix_os}"
         mkdir -p -- "${prov_os_dir}"
         gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${prov_id}/zip" >"${prov_zip}"
-        [[ "sha256:$(ci::sha256_hex "${prov_zip}")" = "${prov_digest}" ]] ||
+        actual_zip_digest="sha256:$(
+          set -e
+          ci::sha256_hex "${prov_zip}"
+        )"
+        [[ "${actual_zip_digest}" == "${prov_digest}" ]] ||
           ci::fail "${prov_art_name} ZIP digest mismatch"
         unzip -n -q "${prov_zip}" -d "${prov_os_dir}"
 
@@ -220,14 +231,21 @@ case "${subcmd}" in
     ci::require_sha40 "${HEAD_SHA:-}" "head_sha"
     ci::require_uint "${TEST_RUN_ID:-}" "test_run_id"
 
-    raw_oses="$(ci::matrix_oses)"
+    raw_oses="$(
+      set -e
+      ci::matrix_oses
+    )"
     read -r -a matrix_oses <<<"${raw_oses}"
     [[ "${#matrix_oses[@]}" -gt 0 ]] || ci::fail "CI_MATRIX_OSES must not be empty"
     expected_tags=()
     for matrix_os in ${matrix_oses[@]+"${matrix_oses[@]}"}
     do
       ci::require_matrix_os "${matrix_os}" "matrix_os"
-      expected_tags+=("$(ci::matrix_os_bottle_tag "${matrix_os}")")
+      expected_tag="$(
+        set -e
+        ci::matrix_os_bottle_tag "${matrix_os}"
+      )"
+      expected_tags+=("${expected_tag}")
     done
 
     export USER="${USER:-$(id -un)}"
@@ -258,7 +276,10 @@ case "${subcmd}" in
         jf_tag="$(jq -r 'to_entries[0].value.bottle.tags | keys[0]' "${jf}")"
         ci::require_formula_name "${jf_formula}" "formula.name"
         ci::require_bottle_tag "${jf_tag}" "bottle.tag"
-        jf_rank="$(ci::bottle_tag_sort_rank "${jf_tag}")"
+        jf_rank="$(
+          set -e
+          ci::bottle_tag_sort_rank "${jf_tag}"
+        )"
         printf '%s\t%s\t%s\t%s\n' "${jf_formula}" "${jf_rank}" "${jf_tag}" "${jf_base}" >>"${rank_tsv}"
       done
       sort -t $'\t' -k1,1 -k2,2n -k3,3 "${rank_tsv}" | awk -F '\t' '{ print "./" $4 }' >"${sorted_json_list}"
@@ -299,7 +320,7 @@ case "${subcmd}" in
 
       release_tag="${formula_name}-${pkg_version}"
       expected_root_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${release_tag}"
-      [[ "${root_url}" = "${expected_root_url}" ]] ||
+      [[ "${root_url}" == "${expected_root_url}" ]] ||
         ci::fail "Unexpected root_url ${root_url} (expected ${expected_root_url})"
 
       if [[ "${audited_formulae}" != *" ${formula_name} "* ]]
@@ -318,8 +339,11 @@ case "${subcmd}" in
 
         bottle_file="${RUNNER_TEMP}/verified-bottles/${brew_fn}"
         [[ -f "${bottle_file}" ]] || ci::fail "Missing bottle file ${bottle_file}"
-        actual_sha="$(ci::sha256_hex "${bottle_file}")"
-        [[ "${actual_sha}" = "${expected_sha}" ]] ||
+        actual_sha="$(
+          set -e
+          ci::sha256_hex "${bottle_file}"
+        )"
+        [[ "${actual_sha}" == "${expected_sha}" ]] ||
           ci::fail "Bottle digest mismatch on ${brew_fn}: expected ${expected_sha}, got ${actual_sha}"
 
         grep -Fq "${expected_sha}" "Formula/${formula_name}.rb" ||
@@ -331,8 +355,14 @@ case "${subcmd}" in
         then
           [[ -f "${spdx_src}" && -f "${cdx_src}" ]] ||
             ci::fail "Missing SBOM files for ${rel_fn} in provenance_* artifacts"
-          spdx_sha="$(ci::sha256_hex "${spdx_src}")"
-          cdx_sha="$(ci::sha256_hex "${cdx_src}")"
+          spdx_sha="$(
+            set -e
+            ci::sha256_hex "${spdx_src}"
+          )"
+          cdx_sha="$(
+            set -e
+            ci::sha256_hex "${cdx_src}"
+          )"
           jq -e \
             --arg formula "${formula_name}" \
             --arg tag "${tag}" \
@@ -360,8 +390,14 @@ case "${subcmd}" in
             --select-catalogers "+javascript-package-cataloger" \
             -o "spdx-json=${spdx_src}" \
             -o "cyclonedx-json=${cdx_src}"
-          spdx_sha="$(ci::sha256_hex "${spdx_src}")"
-          cdx_sha="$(ci::sha256_hex "${cdx_src}")"
+          spdx_sha="$(
+            set -e
+            ci::sha256_hex "${spdx_src}"
+          )"
+          cdx_sha="$(
+            set -e
+            ci::sha256_hex "${cdx_src}"
+          )"
         fi
 
         cp -- "${bottle_file}" "${stage_dir}/files/${rel_fn}"
@@ -414,7 +450,7 @@ case "${subcmd}" in
       covered=0
       for bottled in "${expected_formula_paths[@]}"
       do
-        if [[ "${pr_formula_path}" = "${bottled}" ]]
+        if [[ "${pr_formula_path}" == "${bottled}" ]]
         then
           covered=1
           break
@@ -473,14 +509,14 @@ case "${subcmd}" in
     while IFS= read -r changed_path
     do
       [[ -z "${changed_path}" ]] && continue
-      if [[ "${changed_path}" = "README.md" || "${changed_path}" = "ABOUT.md" ]]
+      if [[ "${changed_path}" == "README.md" || "${changed_path}" == "ABOUT.md" ]]
       then
         continue
       fi
       matched=0
       for allowed in "${expected_formula_paths[@]}"
       do
-        if [[ "${changed_path}" = "${allowed}" ]]
+        if [[ "${changed_path}" == "${allowed}" ]]
         then
           matched=1
           break
@@ -491,7 +527,10 @@ case "${subcmd}" in
 
     git format-patch --stdout "${base_main_sha}..HEAD" >"${stage_dir}/commits.mbox"
     [[ -s "${stage_dir}/commits.mbox" ]] || ci::fail "commits.mbox is empty"
-    mbox_sha="$(ci::sha256_hex "${stage_dir}/commits.mbox")"
+    mbox_sha="$(
+      set -e
+      ci::sha256_hex "${stage_dir}/commits.mbox"
+    )"
     printf 'commits_mbox_sha256=%s\n' "${mbox_sha}" >>"${GITHUB_OUTPUT}"
 
     jq -s '{
@@ -499,7 +538,10 @@ case "${subcmd}" in
       bottles: .
     }' "${entries_jsonl}" >"${stage_dir}/release-map.json"
 
-    map_sha="$(ci::sha256_hex "${stage_dir}/release-map.json")"
+    map_sha="$(
+      set -e
+      ci::sha256_hex "${stage_dir}/release-map.json"
+    )"
     printf 'release_map_sha256=%s\n' "${map_sha}" >>"${GITHUB_OUTPUT}"
     ;;
 
@@ -514,16 +556,22 @@ case "${subcmd}" in
     ci::require_bool "${allow_workflows}" "ALLOW_WORKFLOW_CHANGES"
 
     current_sha="$(git rev-parse HEAD)"
-    [[ "${current_sha}" = "${BASE_MAIN_SHA}" ]] ||
+    [[ "${current_sha}" == "${BASE_MAIN_SHA}" ]] ||
       ci::fail "main moved from ${BASE_MAIN_SHA} to ${current_sha} during signing; aborting without rebasing"
 
     stage_dir="${RUNNER_TEMP}/publish-stage"
-    actual_map_sha="$(ci::sha256_hex "${stage_dir}/release-map.json")"
-    [[ "${actual_map_sha}" = "${RELEASE_MAP_SHA256}" ]] ||
+    actual_map_sha="$(
+      set -e
+      ci::sha256_hex "${stage_dir}/release-map.json"
+    )"
+    [[ "${actual_map_sha}" == "${RELEASE_MAP_SHA256}" ]] ||
       ci::fail "release-map.json digest mismatch in push-main"
 
-    actual_mbox_sha="$(ci::sha256_hex "${stage_dir}/commits.mbox")"
-    [[ "${actual_mbox_sha}" = "${COMMITS_MBOX_SHA256}" ]] ||
+    actual_mbox_sha="$(
+      set -e
+      ci::sha256_hex "${stage_dir}/commits.mbox"
+    )"
+    [[ "${actual_mbox_sha}" == "${COMMITS_MBOX_SHA256}" ]] ||
       ci::fail "commits.mbox digest mismatch in push-main"
 
     git am "${stage_dir}/commits.mbox"
@@ -543,7 +591,7 @@ case "${subcmd}" in
     while IFS= read -r changed_path
     do
       [[ -z "${changed_path}" ]] && continue
-      if [[ "${changed_path}" = "README.md" ]]
+      if [[ "${changed_path}" == "README.md" ]]
       then
         bash "${CI_DIR}/verify-patch-policy.sh" verify-readme-git "${HEAD_SHA}" ||
           ci::fail "README.md modified outside auto-generated markers"
@@ -558,7 +606,7 @@ case "${subcmd}" in
         fi
         continue
       fi
-      if [[ "${changed_path}" = "ABOUT.md" ]]
+      if [[ "${changed_path}" == "ABOUT.md" ]]
       then
         bash "${CI_DIR}/verify-patch-policy.sh" verify-about-git "${HEAD_SHA}" ||
           ci::fail "ABOUT.md modified outside ABOUT_INVENTORY markers"
@@ -673,7 +721,7 @@ case "${subcmd}" in
         rel_info="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${draft_id}")"
         is_draft="$(printf '%s\n' "${rel_info}" | jq -r '.draft // false')"
         rel_tag="$(printf '%s\n' "${rel_info}" | jq -r '.tag_name // empty')"
-        if [[ "${is_draft}" = "true" && -n "${rel_tag}" ]] && jq -e --arg tag "${rel_tag}" 'any(.bottles[]; .release_tag == $tag)' "${stage_dir}/release-map.json" >/dev/null
+        if [[ "${is_draft}" == "true" && -n "${rel_tag}" ]] && jq -e --arg tag "${rel_tag}" 'any(.bottles[]; .release_tag == $tag)' "${stage_dir}/release-map.json" >/dev/null
         then
           gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${draft_id}" -F draft=false >/dev/null
           printf '%s\n' "${rel_tag}" >>"${published_tags_file}"
@@ -681,7 +729,10 @@ case "${subcmd}" in
       done
     fi
 
-    releases_json="$(list_releases_json "${GITHUB_REPOSITORY}")"
+    releases_json="$(
+      set -e
+      list_releases_json "${GITHUB_REPOSITORY}"
+    )"
     release_tags_file="${RUNNER_TEMP}/publish-release-tags.txt"
     jq -r '.bottles[].release_tag' "${stage_dir}/release-map.json" | sort -u >"${release_tags_file}"
     while IFS= read -r release_tag
@@ -719,7 +770,7 @@ case "${subcmd}" in
       [[ -n "${rel_info}" ]] || continue
       is_draft="$(printf '%s\n' "${rel_info}" | jq -r '.draft // false')"
       rel_tag="$(printf '%s\n' "${rel_info}" | jq -r '.tag_name // empty')"
-      if [[ "${is_draft}" = "true" ]] && jq -e --arg tag "${rel_tag}" 'any(.bottles[]; .release_tag == $tag)' "${stage_dir}/release-map.json" >/dev/null
+      if [[ "${is_draft}" == "true" ]] && jq -e --arg tag "${rel_tag}" 'any(.bottles[]; .release_tag == $tag)' "${stage_dir}/release-map.json" >/dev/null
       then
         gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/${draft_id}"
       fi

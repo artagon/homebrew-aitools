@@ -105,7 +105,7 @@ bump_text()
   do
     if [[ -n "${pending}" ]]
     then
-      if [[ "${line}" =~ ${version_line_re} ]] && [[ "${BASH_REMATCH[2]}" = "${old}" ]]
+      if [[ "${line}" =~ ${version_line_re} ]] && [[ "${BASH_REMATCH[2]}" == "${old}" ]]
       then
         printf '%sversion "%s"\n' "${BASH_REMATCH[1]}" "${new}"
         continue
@@ -121,11 +121,17 @@ bump_text()
       orig_url="${BASH_REMATCH[2]}"
       if [[ "${orig_url}" =~ ${pypi_re} ]]
       then
-        new_url="$(resolve_pypi_url "${orig_url}" "${old}" "${new}")"
+        new_url="$(
+          set -e
+          resolve_pypi_url "${orig_url}" "${old}" "${new}"
+        )"
       else
         new_url="${orig_url//${old}/${new}}"
       fi
-      pending="$(sha256_of "${new_url}")"
+      pending="$(
+        set -e
+        sha256_of "${new_url}"
+      )"
       [[ "${pending}" =~ ${hash_re} ]] || die "could not hash ${new_url}"
       printf '%surl "%s"\n' "${indent}" "${new_url}"
       changed=$((changed + 1))
@@ -136,7 +142,7 @@ bump_text()
       dropped=1
       continue
     fi
-    if [[ "${line}" =~ ${version_line_re} ]] && [[ "${BASH_REMATCH[2]}" = "${old}" ]]
+    if [[ "${line}" =~ ${version_line_re} ]] && [[ "${BASH_REMATCH[2]}" == "${old}" ]]
     then
       printf '%sversion "%s"\n' "${BASH_REMATCH[1]}" "${new}"
       continue
@@ -177,7 +183,7 @@ bump_revision()
 affected()
 {
   printf '%s\n' "$1"
-  if [[ "$1" = "${grammar}" ]]
+  if [[ "$1" == "${grammar}" ]]
   then
     printf '%s\n' ast-grep-valhalla ripwire
   fi
@@ -190,12 +196,6 @@ replace_with()
   shift
   "$@" >"${file}.autobump"
   mv "${file}.autobump" "${file}"
-}
-
-# Extract (artifact_role, platform, resource, url, sha256) rows from a formula file.
-extract_formula_lock_rows()
-{
-  awk -f "${script_dir}/lib/extract-formula-artifacts.awk" "$1"
 }
 
 # Co-update versions/aitools-lock.json entries for a present tracked formula
@@ -212,7 +212,10 @@ sync_lockfile_for_formula()
     return 0
   fi
 
-  rows_json="$(extract_formula_lock_rows "${formula_file}" | jq -R -s 'split("\n") | map(select(length > 0) | split("\t")) | map({artifact_role: .[0], platform: .[1], resource: .[2], url: .[3], sha256: .[4]})')"
+  rows_json="$(
+    awk -f "${script_dir}/lib/extract-formula-artifacts.awk" "${formula_file}" |
+      jq -R -s 'split("\n") | map(select(length > 0) | split("\t")) | map({artifact_role: .[0], platform: .[1], resource: .[2], url: .[3], sha256: .[4]})'
+  )"
   [[ -n "${rows_json}" ]] || die "could not extract lock rows from ${formula_file}"
 
   jq --arg pkg "${pkg}" --arg ver "${new_ver}" --argjson rows "${rows_json}" -f "${script_dir}/lib/sync-aitools-lock.jq" "${lock_path}" >"${lock_path}.autobump"
@@ -229,7 +232,7 @@ rewrite_artagon_plugins_resource()
   [[ "${new_sha256}" =~ ${hash_re} ]] || die "unexpected sha256: ${new_sha256}"
   while IFS= read -r line || [[ -n "${line}" ]]
   do
-    if [[ "${in_block}" -eq 0 ]] && [[ "${line}" = '  resource "artagon-plugins" do' ]]
+    if [[ "${in_block}" -eq 0 ]] && [[ "${line}" == '  resource "artagon-plugins" do' ]]
     then
       in_block=1
       saw_block=1
@@ -238,7 +241,7 @@ rewrite_artagon_plugins_resource()
     fi
     if [[ "${in_block}" -eq 1 ]]
     then
-      if [[ "${line}" = '  end' ]]
+      if [[ "${line}" == '  end' ]]
       then
         if [[ "${updated_url}" -ne 1 ]] || [[ "${updated_sha}" -ne 1 ]]
         then
@@ -287,14 +290,14 @@ refresh_artagon_plugins_pin()
 
   while IFS= read -r line || [[ -n "${line}" ]]
   do
-    if [[ "${in_block}" -eq 0 ]] && [[ "${line}" = '  resource "artagon-plugins" do' ]]
+    if [[ "${in_block}" -eq 0 ]] && [[ "${line}" == '  resource "artagon-plugins" do' ]]
     then
       in_block=1
       continue
     fi
     if [[ "${in_block}" -eq 1 ]]
     then
-      if [[ "${line}" = '  end' ]]
+      if [[ "${line}" == '  end' ]]
       then
         break
       fi
@@ -366,7 +369,10 @@ refresh_artagon_plugins_pin()
 
   if [[ "${cached_plugins_pin_sha}" != "${base_sha}" ]] || [[ -z "${cached_plugins_tarball_sha256}" ]]
   then
-    cached_plugins_tarball_sha256="$(sha256_of "${plugins_fetch_prefix}/${base_sha}.tar.gz")"
+    cached_plugins_tarball_sha256="$(
+      set -e
+      sha256_of "${plugins_fetch_prefix}/${base_sha}.tar.gz"
+    )"
     [[ "${cached_plugins_tarball_sha256}" =~ ${hash_re} ]] ||
       die "could not hash artagon-plugins archive for ${base_sha}"
     cached_plugins_pin_sha="${base_sha}"
@@ -383,7 +389,7 @@ sync_plugins_cmd()
   local base="main" f="" name=""
   local -a targets=()
   local -a formula_files=()
-  if [[ "${1:-}" = "--base" ]]
+  if [[ "${1:-}" == "--base" ]]
   then
     [[ "$#" -ge 2 ]] || usage
     base="$2"
@@ -441,10 +447,14 @@ sync_plugins_cmd()
 # Write the bump for NAME into the working tree.
 apply_bump()
 {
-  local name="$1" old="$2" new="$3" base="${4:-main}" formula
-  for formula in $(affected "${name}")
+  local name="$1" old="$2" new="$3" base="${4:-main}" formula affected_names
+  affected_names="$(
+    set -e
+    affected "${name}"
+  )"
+  while IFS= read -r formula
   do
-    if [[ "${formula}" = "${name}" ]]
+    if [[ "${formula}" == "${name}" ]]
     then
       replace_with "${formula_dir}/${formula}.rb" bump_text "${formula_dir}/${formula}.rb" "${old}" "${new}"
       refresh_artagon_plugins_pin "${formula_dir}/${formula}.rb" "${base}"
@@ -453,7 +463,7 @@ apply_bump()
       replace_with "${formula_dir}/${formula}.rb" bump_revision "${formula_dir}/${formula}.rb"
       refresh_artagon_plugins_pin "${formula_dir}/${formula}.rb" "${base}"
     fi
-  done
+  done <<<"${affected_names}"
 }
 
 # Print "name<TAB>current<TAB>latest" for each formula with a newer upstream release.
@@ -489,14 +499,18 @@ outdated()
 # only this bump: `pr` restores the base branch and moves on.
 open_pull_request()
 {
-  local name="$1" old="$2" new="$3" base="$4" branch formula formulae="" existing pr_num head_sha run_count
+  local name="$1" old="$2" new="$3" base="$4" branch formula formulae="" affected_names existing pr_num head_sha run_count
   local -a paths=()
   branch="bump/${name}-${new}"
-  for formula in $(affected "${name}")
+  affected_names="$(
+    set -e
+    affected "${name}"
+  )"
+  while IFS= read -r formula
   do
     paths+=("Formula/${formula}.rb")
     formulae="${formulae:+${formulae} }${tap}/${formula}"
-  done
+  done <<<"${affected_names}"
   existing="$(git ls-remote --heads origin "${branch}")"
   if [[ -z "${existing}" ]]
   then
@@ -581,9 +595,9 @@ main()
       bump_revision "$1"
       ;;
     check | write | pr)
-      if [[ "${command}" = pr ]]
+      if [[ "${command}" == pr ]]
       then
-        if [[ "${1:-}" = --base ]]
+        if [[ "${1:-}" == --base ]]
         then
           [[ "$#" -ge 2 ]] || usage
           base="$2"

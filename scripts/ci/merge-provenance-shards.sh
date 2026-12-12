@@ -180,15 +180,15 @@ main()
       saved_runner_arch="${shard_runner_arch}"
       saved_homebrew_version="${shard_homebrew_version}"
     else
-      [[ "${shard_checkout_sha}" = "${saved_checkout_sha}" ]] ||
+      [[ "${shard_checkout_sha}" == "${saved_checkout_sha}" ]] ||
         ci::fail "Mismatched checkout_sha across shards: ${shard_checkout_sha} != ${saved_checkout_sha}"
-      [[ "${shard_event_name}" = "${saved_event_name}" ]] ||
+      [[ "${shard_event_name}" == "${saved_event_name}" ]] ||
         ci::fail "Mismatched event_name across shards: ${shard_event_name} != ${saved_event_name}"
-      [[ "${shard_ref}" = "${saved_ref}" ]] ||
+      [[ "${shard_ref}" == "${saved_ref}" ]] ||
         ci::fail "Mismatched ref across shards: ${shard_ref} != ${saved_ref}"
-      [[ "${shard_runner_os}" = "${saved_runner_os}" ]] ||
+      [[ "${shard_runner_os}" == "${saved_runner_os}" ]] ||
         ci::fail "Mismatched runner_os across shards: ${shard_runner_os} != ${saved_runner_os}"
-      [[ "${shard_runner_arch}" = "${saved_runner_arch}" ]] ||
+      [[ "${shard_runner_arch}" == "${saved_runner_arch}" ]] ||
         ci::fail "Mismatched runner_arch across shards: ${shard_runner_arch} != ${saved_runner_arch}"
     fi
 
@@ -256,12 +256,18 @@ main()
       [[ -f "${spdx_path}" ]] || ci::fail "Missing SPDX SBOM ${rel_fn}.spdx.json in ${shard_dir}"
       [[ -f "${cdx_path}" ]] || ci::fail "Missing CycloneDX SBOM ${rel_fn}.cdx.json in ${shard_dir}"
 
-      actual_bottle_sha="$(ci::sha256_hex "${bottle_path}")"
-      [[ "${actual_bottle_sha}" = "${bottle_sha}" ]] ||
+      actual_bottle_sha="$(
+        set -e
+        ci::sha256_hex "${bottle_path}"
+      )"
+      [[ "${actual_bottle_sha}" == "${bottle_sha}" ]] ||
         ci::fail "Bottle SHA-256 mismatch for ${brew_fn} in ${shard_dir}: expected ${bottle_sha}, got ${actual_bottle_sha}"
 
-      actual_json_sha="$(ci::sha256_hex "${json_path}")"
-      [[ "${actual_json_sha}" = "${json_sha}" ]] ||
+      actual_json_sha="$(
+        set -e
+        ci::sha256_hex "${json_path}"
+      )"
+      [[ "${actual_json_sha}" == "${json_sha}" ]] ||
         ci::fail "Bottle JSON SHA-256 mismatch for ${json_fn} in ${shard_dir}: expected ${json_sha}, got ${actual_json_sha}"
 
       jq -e \
@@ -285,12 +291,18 @@ main()
         ' "${json_path}" >/dev/null ||
         ci::fail "Bottle JSON ${json_fn} disagrees with build-manifest.json for ${formula} (${tag}) in ${shard_dir}"
 
-      actual_spdx_sha="$(ci::sha256_hex "${spdx_path}")"
-      [[ "${actual_spdx_sha}" = "${spdx_sha}" ]] ||
+      actual_spdx_sha="$(
+        set -e
+        ci::sha256_hex "${spdx_path}"
+      )"
+      [[ "${actual_spdx_sha}" == "${spdx_sha}" ]] ||
         ci::fail "SPDX SHA-256 mismatch for ${rel_fn}.spdx.json in ${shard_dir}: expected ${spdx_sha}, got ${actual_spdx_sha}"
 
-      actual_cdx_sha="$(ci::sha256_hex "${cdx_path}")"
-      [[ "${actual_cdx_sha}" = "${cdx_sha}" ]] ||
+      actual_cdx_sha="$(
+        set -e
+        ci::sha256_hex "${cdx_path}"
+      )"
+      [[ "${actual_cdx_sha}" == "${cdx_sha}" ]] ||
         ci::fail "CycloneDX SHA-256 mismatch for ${rel_fn}.cdx.json in ${shard_dir}: expected ${cdx_sha}, got ${actual_cdx_sha}"
 
       printf '%s:%s\n' "${formula}" "${tag}" >>"${seen_formula_tags}"
