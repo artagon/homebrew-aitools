@@ -10,6 +10,13 @@ class Morfx < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/morfx-0.4.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "dae9f2dcb51c1bc6834e61d100df7a2d5f0ff97db944a003f0f87b1d96c18231"
+    sha256 cellar: :any,                 arm64_linux:  "f35cfdb89a1472c5c25292de3dba2b324d5ef51ffb7b806a4f7da06e1ce3e934"
+    sha256 cellar: :any,                 x86_64_linux: "09e94dd39806d187bb1ee990060a7575d89122b444ccc3b28b84eaf9dacfd5ef"
+  end
+
   depends_on "go" => :build
 
   def install
