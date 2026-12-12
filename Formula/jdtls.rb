@@ -13,6 +13,13 @@ class Jdtls < Formula
     regex(%r{href=.*?/v?(\d+(?:\.\d+)+)/?["' >]}i)
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/jdtls-1.64.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "bdb53b00f0661d1b13aa206b22ec648bdcd001d96f080f2642b258aae806b573"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "4cf63c48924054b3bb1a5b2fec0fb85580364a76a246248fd654d9ebcca76a04"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "1a2fe75fc2d2449df30ebd024ec47aba84416f81627a42b931e7a4fa25419142"
+  end
+
   depends_on "openjdk"
 
   uses_from_macos "python"
