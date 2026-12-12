@@ -1,21 +1,14 @@
 class AgentTincan < Formula
   desc "Tailscale-based relay and MCP bridge for AI agent collaboration"
   homepage "https://agenttincan.com"
-  url "https://github.com/mvanhorn/agent-tincan/archive/refs/tags/v0.35.0.tar.gz"
-  sha256 "f263ec9fc4d578cd09879cd031a440bddf08db9cd5e42ea447bcb8a6efab59e5"
+  url "https://github.com/mvanhorn/agent-tincan/archive/refs/tags/v0.36.0.tar.gz"
+  sha256 "3c13c75a4739338e7d48a4150c0344d86560ade6713d5e7448b373be99f49151"
   license "MIT"
   head "https://github.com/mvanhorn/agent-tincan.git", branch: "main"
 
   livecheck do
     url :stable
     strategy :github_latest
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/agent-tincan-0.35.0"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "7bb26d0d06a787e3ceb5eae3207705a1084fe5fe7808713aa8dc67152db9b4d8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "4678d84776442e2a8b0fa2be29ee0de22a8d20fddadf8b2052f69fa8833c5718"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "3d317d42178f46bc242a455bae8e0117d55a12331c880b5702054ccd2602ad98"
   end
 
   depends_on "go" => :build

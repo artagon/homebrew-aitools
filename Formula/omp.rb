@@ -8,37 +8,30 @@ class Omp < Formula
     strategy :github_latest
   end
 
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/omp-19.4.0"
-    sha256 arm64_tahoe:  "1a5c06925be54b7830edccbf169f783e9d90bfe71d4a0c3f7e27ee2b4d7aed46"
-    sha256 arm64_linux:  "f0aa02f9c72da6d7ce4842af1305ba831568606a5696dbbb34c2cc282609a440"
-    sha256 x86_64_linux: "807454271813728265b617e488739d5aab6cd336f8861bae1f4b9520259b2c03"
-  end
-
   on_macos do
     on_arm do
-      url "https://github.com/can1357/oh-my-pi/releases/download/v19.4.0/omp-darwin-arm64"
-      sha256 "67b2cce774bd353c4d402a6ea1710ca3050603feeec60c2ac54ad453514bea62"
+      url "https://github.com/can1357/oh-my-pi/releases/download/v19.5.1/omp-darwin-arm64"
+      sha256 "1aed978fbff8fe8e735f0be59574be14ed9731037dfce09c16c9470ca974401f"
     end
     on_intel do
-      url "https://github.com/can1357/oh-my-pi/releases/download/v19.4.0/omp-darwin-x64"
-      sha256 "90ae7c792429986fa153ecaa77549f89585862d27cf33c2feb3f63b0d58a0be6"
+      url "https://github.com/can1357/oh-my-pi/releases/download/v19.5.1/omp-darwin-x64"
+      sha256 "8e1867dadaf86c2249ef1cf42455726f505d9208ca051396da17418013ac4298"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/can1357/oh-my-pi/releases/download/v19.4.0/omp-linux-arm64"
-      sha256 "3a4a9be722fcec4831627c53afa1fc69ab18cbe8f3a98b1f3a8b5122425ddec4"
+      url "https://github.com/can1357/oh-my-pi/releases/download/v19.5.1/omp-linux-arm64"
+      sha256 "0ef2dd64f3e450be8bd8afaec574779296d7c38abff2cb43c393d434d6332dda"
     end
     on_intel do
-      url "https://github.com/can1357/oh-my-pi/releases/download/v19.4.0/omp-linux-x64"
-      sha256 "2f1c455f5c29d349608971fbb0f2b188e94868924fd447ef5107ac43209463f5"
+      url "https://github.com/can1357/oh-my-pi/releases/download/v19.5.1/omp-linux-x64"
+      sha256 "c87d455208e2bb0787f5ede29384272aff0b1be833fe303cc53c0d494a893148"
     end
   end
 
   resource "license" do
-    url "https://github.com/can1357/oh-my-pi/releases/download/v19.4.0/LICENSE"
+    url "https://github.com/can1357/oh-my-pi/releases/download/v19.5.1/LICENSE"
     sha256 "16c45f9d667442781f03fa198914cc39abcaa48ec5ed8f644643e554ca2fbf63"
   end
 
