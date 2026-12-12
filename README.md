@@ -25,18 +25,32 @@ Curated developer CLIs, local MCP servers, memory and context databases, multi-a
 ## Quick Start
 
 ```sh
-# 1. Tap and trust this repository once:
+# Add the tap once.
 brew tap artagon/aitools
-brew trust --tap artagon/aitools
 
-# 2. Install any formula with Homebrew attestation verification enabled:
+# Install a formula with Homebrew attestation verification enabled.
 HOMEBREW_VERIFY_ATTESTATIONS=1 brew install artagon/aitools/ripwire
 ```
+
+Homebrew [trusts the named package](https://docs.brew.sh/Tap-Trust) when
+you install it by its fully qualified name. For a `brew info` lookup
+before installation, you can grant trust to an individual formula or cask.
+
+```sh
+brew trust --formula artagon/aitools/gopls
+brew trust --cask artagon/aitools/headroom-zantos
+```
+
+Use `brew trust --tap artagon/aitools` only if you want to trust all
+current and future formulae, casks and external commands in this tap.
+
+If you use Beads, [back up existing stores](#3-multi-agent-orchestration-messaging--workspaces)
+before installing or upgrading `bd`. The 1.4.0 schema change is one-way.
 
 Install curated domain bundles with fully qualified `artagon/aitools/<formula>` names:
 
 ```sh
-# 1. Code intelligence, Valhalla Java AST, and hash-anchored editing:
+# 1. Code intelligence, Valhalla Java AST, and hash-anchored editing
 brew install artagon/aitools/tree-sitter-java-valhalla artagon/aitools/ast-grep-valhalla \
   artagon/aitools/ripwire artagon/aitools/entire-graph artagon/aitools/tgrep \
   artagon/aitools/ck artagon/aitools/codesearch artagon/aitools/fff-mcp artagon/aitools/hashline
@@ -81,30 +95,89 @@ brew install --cask artagon/aitools/headroom-zantos
 
 ---
 
+### Structural rewrites and hash-anchored edits
+
+Start with ast-grep and Hashline. Use ast-grep for repeated syntax patterns
+and Hashline for a particular line you just read. Both have a CLI and an
+MCP route. The tap's ast-grep MCP server uses the same Valhalla engine as
+the CLI. Hashline ships both entry points in one binary.
+
+```sh
+brew install artagon/aitools/ast-grep-valhalla artagon/aitools/ast-grep-mcp artagon/aitools/hashline
+
+# Add range verification, replacement counts, staged edits, or a second parser.
+brew install artagon/aitools/trueline-mcp artagon/aitools/rust-fs-mcp \
+  artagon/aitools/morfx artagon/aitools/ast-bro
+```
+
+See the [editing tool comparison](#editing-tool-comparison) and the
+[stdio commands](#mcp-server-reference). Installing a formula leaves client
+settings unchanged.
+
+### Language servers and local document search
+
+```sh
+brew install artagon/aitools/rust-analyzer artagon/aitools/ty artagon/aitools/gopls \
+  artagon/aitools/typescript artagon/aitools/jdtls
+brew install artagon/aitools/rust-glancer artagon/aitools/pyrefly artagon/aitools/rs-gopls \
+  artagon/aitools/ir
+
+# Apple Silicon macOS or supported Linux
+brew install artagon/aitools/java-index artagon/aitools/grooveseek artagon/aitools/meme
+# Apple Silicon macOS or Linux
+brew install artagon/aitools/qrst
+```
+
+See the [language server launch commands](#language-server-reference) and the
+[Markdown search pilot](#markdown-search-pilot).
+
+### Structural Git review
+
+```sh
+brew install artagon/aitools/projections
+projections list
+```
+
+Use the [Projections review skill](plugins/artagon-projections/skills/projections-review/SKILL.md)
+to compare dependency graphs, public APIs, and other codebase structures across revisions.
+
+### Prose linting
+
+```sh
+brew install artagon/aitools/vale artagon/aitools/vale-ls
+vale --output=JSON --no-exit docs/guide.md
+```
+
+Use the [Vale prose skill](plugins/artagon-vale/skills/vale-prose/SKILL.md)
+to check prose and source comments against project style rules. Coverage
+depends on the configured styles and vocabulary. Some markup formats need
+additional parsers. See the [Vale skills](plugins/artagon-vale/README.md) and
+[official agent plugins](#vale-agent-plugins).
+
 ## Domain Taxonomy
 
-The tap organizes all **62** tools (**55** formulae + **7** macOS casks) into **8** mutually exclusive capability layers across the local-first AI engineering stack:
+The tap organizes **83** tools (**76** formulae + **7** macOS casks) into **8** capability domains.
 
 ```mermaid
 flowchart LR
-  D1["1. Code Intelligence (9)"] --> D2["2. Memory & Context (6)"]
+  D1["1. Code Intelligence (25)"] --> D2["2. Memory & Context (10)"]
   D2 --> D3["3. Multi-Agent Runtime (12)"]
   D4["4. Skills, Personas & Design (10)"] --> D3
   D3 --> D6["6. Coding Agents & Companions (4)"]
-  D7["7. Governance, Hooks & Build (6)"] --> D6
+  D7["7. Governance, Hooks & Build (7)"] --> D6
   D6 --> D5["5. Eval & OTel Observability (8)"]
   D8["8. macOS Desktop Casks (7)"] -.-> D6
 ```
 
 | Layer | Domain | Kind & Count | Primary Role |
 | :--- | :--- | :--- | :--- |
-| **1** | [Code Intelligence, Valhalla Java AST & Safe Editing](#1-code-intelligence-valhalla-java-ast--safe-editing) | 9 formulae | Structural AST search/rewrite, call graphs, semantic/trigram search, hash-anchored editing |
-| **2** | [Agent Memory, Context Databases & Token Compression](#2-agent-memory-context-databases--token-compression) | 6 formulae | Knowledge graphs, cross-session memory, context/RAG databases, BM25/vector Markdown, token compression |
+| **1** | [Code Intelligence, Valhalla Java AST & Safe Editing](#1-code-intelligence-valhalla-java-ast--safe-editing) | 25 formulae | Language servers, structural review and rewrites, call graphs, code search, hash-anchored editing |
+| **2** | [Agent Memory, Context Databases & Token Compression](#2-agent-memory-context-databases--token-compression) | 10 formulae | Knowledge graphs, memory, BM25 and vector document search, token compression |
 | **3** | [Multi-Agent Orchestration, Messaging & Workspaces](#3-multi-agent-orchestration-messaging--workspaces) | 12 formulae | Multi-agent control planes, agent mail, Tailscale MCP relays, NATS buses, multiplexers, Git worktrees, Beads task graphs |
 | **4** | [Agent Skills, Personas & Design Intelligence](#4-agent-skills-personas--design-intelligence) | 10 formulae | Tap skill registrar, skill managers/compilers/optimizers, OpenAPM skill packs, persona catalogs, UI/UX & diagram intelligence, Go CLI catalogs |
 | **5** | [Evaluation Harnesses & OpenTelemetry Observability](#5-evaluation-harnesses--opentelemetry-observability) | 8 formulae | Live agent eval harnesses, workflow benchmarks, versioned skill registries, local OTLP trace collectors, cross-harness telemetry & memory |
 | **6** | [Coding Agents, Subscription Gateways & AI Companions](#6-coding-agents-subscription-gateways--ai-companions) | 4 formulae | Subscription-only OAuth routers, terminal coding agents without API-key spend, agent-native learning companions |
-| **7** | [Governance, Security Hooks, Templating & Build Speed](#7-governance-security-hooks-templating--build-speed) | 6 formulae | ADR governance, secret-guarding hooks, sandboxed MiniJinja CLI/Python engines, content-addressed build caching, micro-benchmarking |
+| **7** | [Governance, Security Hooks, Templating & Build Speed](#7-governance-security-hooks-templating--build-speed) | 7 formulae | ADR governance, prose linting, secret-guarding hooks, sandboxed MiniJinja CLI/Python engines, content-addressed build caching, micro-benchmarking |
 | **8** | [macOS Native Desktop Casks](#8-macos-native-desktop-casks) | 7 casks | Signed and notarized macOS apps for terminals, automation, Markdown, personas, learning, design, and AI usage monitoring |
 
 ---
@@ -115,15 +188,31 @@ flowchart LR
 
 | Formula | Upstream & License | Binaries, Libraries & Assets | Tap Build & Runtime Hardening |
 | :--- | :--- | :--- | :--- |
+| [`projections`](Formula/projections.rb) | [githubnext/projections](https://github.com/githubnext/projections) (`MIT`) | `projections` CLI, stdio MCP, and loopback viewer | Native release for Apple Silicon and Intel macOS and ARM64 and x86-64 Linux. Compare structural changes in a configured projection. Some extractors require a project toolchain and explicit trust. |
+| [`vale-ls`](Formula/vale-ls.rb) | [vale-cli/vale-ls](https://github.com/vale-cli/vale-ls) (`MIT`) | `vale-ls` stdio LSP | Pinned native release uses the tap's Vale binary by default. Diagnostics need a project configuration and the relevant local styles. |
 | [`tree-sitter-java-valhalla`](Formula/tree-sitter-java-valhalla.rb) | [tree-sitter/tree-sitter-java](https://github.com/tree-sitter/tree-sitter-java) (`MIT`) | `libtree-sitter-java-valhalla` + crate sources in `pkgshare` | Source ABI `14` C11 build with additive JEP 401/440/511/513 Java grammar patch; contextual `value` preserves standard Java ASTs |
 | [`ast-grep-valhalla`](Formula/ast-grep-valhalla.rb) | [ast-grep/ast-grep](https://github.com/ast-grep/ast-grep) (`MIT`) | `ast-grep`, `sg`, shell completions | Source Rust build (`cargo install --locked`) compiling `tree-sitter-java-valhalla` into built-in `-l java`; `conflicts_with "ast-grep"` |
 | [`ripwire`](Formula/ripwire.rb) | [redhat-et/ripwire](https://github.com/redhat-et/ripwire) (`Apache-2.0`) | `ripwire`, `ripwire-agent-install`, `pkgshare/{skills,apm/ripwire,hooks}` | Source CMake/C++23 build with Valhalla `parser.c` + Java query patch; opt-in skill/hook installer (`--hook` required for config edits) |
 | [`entire-graph`](Formula/entire-graph.rb) | [entireio/entire-graph](https://github.com/entireio/entire-graph) (`MIT`) | `entire-graph`, `NOTICES`, `entire-plugin.yml`, `pkgshare/{skills,apm/entire-graph,plugins/artagon-entire-graph,.claude-plugin,hooks,scripts}` | Source Go + CGO build (`CGO_ENABLED=1`) with standalone prompt-context hook fallback; strict no-egress static analysis (zero network/telemetry); opt-in `entire-graph setup --repo .` |
 | [`tgrep`](Formula/tgrep.rb) | [microsoft/tgrep](https://github.com/microsoft/tgrep) (`MIT`) | `tgrep` | SHA-256-pinned release binary; local `.tgrep/` trigram index only; no background watcher started automatically |
 | [`ck`](Formula/ck.rb) | [BeaconBay/ck](https://github.com/BeaconBay/ck) (`MIT OR Apache-2.0`) | `ck` (`--lex`, `--sem`, `--hybrid`, `--serve` MCP) | SHA-256-pinned release binary (`glibc >= 2.39` on Linux); `--lex`/`--regex` fully offline; ONNX models cached on first `--sem` |
-| [`codesearch`](Formula/codesearch.rb) | [flupkede/codesearch](https://github.com/flupkede/codesearch) (`Apache-2.0`) | `codesearch` CLI + `mcp` / `serve`, `pkgshare/integrations/{claude-code,opencode}` | Source Rust build (`cargo install --locked`, `protobuf`, Linux `openssl@4`); defaults `CODESEARCH_SERVE_HOST=127.0.0.1`, `CODESEARCH_EMBED_PROVIDER=fastembed`, `DO_NOT_TRACK=true`, and blocks `update`/`self-update`/`upgrade` (`exit 2`) |
+| [`codesearch`](Formula/codesearch.rb) | [flupkede/codesearch](https://github.com/flupkede/codesearch) (`Apache-2.0`) | `codesearch` CLI + `mcp` / `serve`, native hook subcommands, `pkgshare/integrations/{claude-code,opencode}` | Source Rust build (`cargo install --locked`, `protobuf`, Linux `openssl@4`); defaults `CODESEARCH_SERVE_HOST=127.0.0.1`, `CODESEARCH_EMBED_PROVIDER=fastembed`, `DO_NOT_TRACK=true`, and blocks `update`/`self-update`/`upgrade` (`exit 2`) |
 | [`fff-mcp`](Formula/fff-mcp.rb) | [dmtrKovalenko/fff](https://github.com/dmtrKovalenko/fff) (`MIT`) | `fff-mcp` stdio MCP server | SHA-256-pinned release binary + tag `LICENSE`; wrapper automatically passes `--no-update-check` |
-| [`hashline`](Formula/hashline.rb) | [quangdang46/hashline](https://github.com/quangdang46/hashline) (`MIT OR Apache-2.0`) | `hashline` CLI + `hashline mcp` + `pkgshare/skills/hashline` | Source Rust build (`cargo install --locked`); wrapper exports `HASHLINE_NO_UPDATE_CHECK=1` |
+| [`ast-grep-mcp`](Formula/ast-grep-mcp.rb) | [spiritledsoftware/ast-grep-mcp](https://github.com/spiritledsoftware/ast-grep-mcp) (`MIT`) | `ast-grep-mcp` | The Node server defaults to the tap's Valhalla engine. Set `apply: false` to preview a pattern or rule fix. |
+| [`hashline`](Formula/hashline.rb) | [quangdang46/hashline](https://github.com/quangdang46/hashline) (`MIT OR Apache-2.0`) | `hashline` CLI + `hashline mcp` + `pkgshare/skills/hashline` | The wrapper disables update checks and blocks the in-place updater. Use `brew upgrade artagon/aitools/hashline`. |
+| [`trueline-mcp`](Formula/trueline-mcp.rb) | [rjkaes/trueline-mcp](https://github.com/rjkaes/trueline-mcp) (`Apache-2.0`) | `trueline`, `trueline-mcp` | Both entry points verify range references. The wrappers run the published Node bundles directly to avoid startup installs. |
+| [`rust-fs-mcp`](Formula/rust-fs-mcp.rb) | [jungho-dev/rust-fs-mcp](https://github.com/jungho-dev/rust-fs-mcp) (`Apache-2.0`) | `rust-fs-mcp` | Batch replacements support previews and match counts. AST mode defaults to the tap's Valhalla engine. |
+| [`ast-bro`](Formula/ast-bro.rb) | [aeroxy/ast-bro](https://github.com/aeroxy/ast-bro) (`MIT`) | `ast-bro`, `ast-bro mcp` | Uses its own grammar. The wrapper requires TLS certificate verification for model downloads. |
+| [`morfx`](Formula/morfx.rb) | [oxhq/morfx](https://github.com/oxhq/morfx) (`MIT`) | `morfx mcp`, `morfx-file-query`, `morfx-file-replace`, `morfx-recipe` | The tap stages MCP edits by default and skips automatic project `.env` loading. |
+| [`rust-analyzer`](Formula/rust-analyzer.rb) | [rust-lang/rust-analyzer](https://github.com/rust-lang/rust-analyzer) (`MIT OR Apache-2.0`) | `rust-analyzer` | Pinned standalone release and tag licenses. Requires `rust-src` for the project toolchain. |
+| [`rust-glancer`](Formula/rust-glancer.rb) | [rust-glancer/rust-glancer](https://github.com/rust-glancer/rust-glancer) (`MIT OR Apache-2.0`) | `rust-glancer lsp` | Pinned release. Uses `rust-src` and a disk-backed Rust index. |
+| [`ty`](Formula/ty.rb) | [astral-sh/ty](https://github.com/astral-sh/ty) (`MIT`) | `ty server` | Pinned native release. The wrapper defaults to `TY_UV=off`. |
+| [`pyrefly`](Formula/pyrefly.rb) | [pyrefly-org/pyrefly](https://github.com/pyrefly-org/pyrefly) (`MIT`) | `pyrefly lsp` | Pinned native release. The open-source CLI uses no telemetry backend. |
+| [`gopls`](Formula/gopls.rb) | [golang/tools](https://github.com/golang/tools) (`BSD-3-Clause`) | `gopls serve`, `gopls mcp` | Offline Go source build after dependency fetch. The tap disables startup telemetry. |
+| [`rs-gopls`](Formula/rs-gopls.rb) | [o0olele/rs-gopls](https://github.com/o0olele/rs-gopls) (`MIT OR Apache-2.0`) | `rs-gopls` | Locked Rust source build. Uses a local Go SDK. |
+| [`typescript`](Formula/typescript.rb) | [microsoft/TypeScript](https://github.com/microsoft/TypeScript) (`Apache-2.0`) | `tsc`, `tsc --lsp --stdio` | Pinned native TypeScript 7 release with standard library declarations. |
+| [`jdtls`](Formula/jdtls.rb) | [eclipse-jdtls/eclipse.jdt.ls](https://github.com/eclipse-jdtls/eclipse.jdt.ls) (`EPL-2.0`) | `jdtls` | Pinned upstream milestone distribution and isolated OpenJDK server runtime. |
+| [`java-index`](Formula/java-index.rb) | [slgobinath/java-index](https://github.com/slgobinath/java-index) (`Apache-2.0`) | `jindex lsp`, `jindex mcp`, `java-index` | Pinned native relay and JAR. Shares an index through a local Unix socket. |
 
 <details>
 <summary><strong>JDK 28 Valhalla Java syntax (`tree-sitter-java-valhalla`) & Ripwire CLI installer details</strong></summary>
@@ -141,8 +230,8 @@ Opt-in Ripwire skill and hook activation (`ripwire-agent-install` / [`scripts/in
 ```sh
 ripwire-agent-install --list                                        # inspect detected CLIs (no writes)
 ripwire-agent-install --claude --codex --agy --opencode --gemini --qwen  # install skills only
-ripwire-agent-install --claude --hook                               # opt-in PreToolUse hook registration
-"$(brew --prefix ripwire)/share/ripwire/skills/install.sh" --uninstall --target ~/.claude/skills
+ripwire-agent-install --claude --hook                               # explicitly register Claude hooks
+"$(brew --prefix artagon/aitools/ripwire)/share/ripwire/skills/install.sh" --uninstall --target ~/.claude/skills
 ```
 
 </details>
@@ -154,15 +243,34 @@ ripwire-agent-install --claude --hook                               # opt-in Pre
 | [`basic-memory`](Formula/basic-memory.rb) | [basicmachines-co/basic-memory](https://github.com/basicmachines-co/basic-memory) (`AGPL-3.0-or-later`) | `basic-memory`, `bm`, `pkgshare/{skills,apm/basic-memory,plugins/artagon-basic-memory}` | Source `uv` Python `3.13` build (`preserve_rpath`); forces `BASIC_MEMORY_FORCE_LOCAL=true`, disables promos/Logfire, and blocks `cloud`, `update`, and HTTP/SSE transports |
 | [`hindsight`](Formula/hindsight.rb) | [vectorize-io/hindsight](https://github.com/vectorize-io/hindsight) (`MIT`) | `hindsight`, `hindsight-mcp`, `hindsight-coding-agents`, `pkgshare/{skills,apm/hindsight,plugins/artagon-hindsight}` | Source Rust CLI + TypeScript/Node MCP bundle; compiled defaults bind `http://127.0.0.1:8888` (`self-hosted`, `autoUpdate=false`), reject non-loopback URLs and `cloud`/`update`, and require `HINDSIGHT_MCP_HARNESS` |
 | [`claude-mem`](Formula/claude-mem.rb) | [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem) (`Apache-2.0`) | `claude-mem`, `claude-mem-mcp`, `NOTICE`, `pkgshare/{plugin,skills,hooks,modes}` | Source TypeScript/esbuild/Vite + frozen `plugin/bun.lock` build linking `tree-sitter-cli` and pruning foreign `prebuilds/*`; loopback `127.0.0.1`, PostHog/auto-update disabled, ambient `*_API_KEY` scrubbed unless `CLAUDE_MEM_ALLOW_API_KEYS=1`, `update`/`upgrade`/`self-update` blocked (`exit 2`) |
-| [`openviking`](Formula/openviking.rb) | [volcengine/OpenViking](https://github.com/volcengine/OpenViking) (`AGPL-3.0-only`) | `openviking`, `ov`, `openviking-server`, `openviking-gateway`, `pkgshare/{agent-plugins,skills,plugins,examples}` | `uv` Python `3.13` install of official `cp310-abi3` native wheel (Rust `ov`/`ragfs` + C++ SIMD vectordb + Web Studio SPA, `preserve_rpath`, `conflicts_with "ov"`); wraps server/gateway to bind `127.0.0.1`, disables OTel/telemetry (`OTEL_SDK_DISABLED=true`, `DO_NOT_TRACK=1`), patches `ov.conf.example` to loopback, and blocks top-level `update`/`self-update`/`upgrade` (`exit 2`) |
+| [`openviking`](Formula/openviking.rb) | [volcengine/OpenViking](https://github.com/volcengine/OpenViking) (`AGPL-3.0-only`) | `openviking`, `ov`, `openviking-server`, `openviking-gateway`, `pkgshare/{agent-plugins,skills,plugins,examples}` | `uv` Python `3.13` install of official `cp310-abi3` native wheel (Rust `ov`/`ragfs` + C++ SIMD vectordb + Web Studio SPA, `preserve_rpath`, `conflicts_with "ov"`); wraps server/gateway to bind `127.0.0.1`, disables OTel/telemetry (`OTEL_SDK_DISABLED=true`, `DO_NOT_TRACK=1`), ships a [local Ollama template](docs/packages/openviking/AGENTS.md#local-model-configuration), and blocks top-level `update`/`self-update`/`upgrade` (`exit 2`) |
 | [`qmd`](Formula/qmd.rb) | [tobi/qmd](https://github.com/tobi/qmd) (`MIT`) | `qmd`, `qmd-setup`, `pkgshare/{skills,apm/qmd,plugins/artagon-qmd}` | Source TypeScript/Node build pruning foreign `prebuilds/*`; exports `QMD_SOURCE_MODE=0`; local SQLite BM25 + `sqlite-vec` + GGUF reranking; opt-in `qmd-setup` |
 | [`squeez`](Formula/squeez.rb) | [claudioemmanuel/squeez](https://github.com/claudioemmanuel/squeez) (`Apache-2.0`) | `squeez` CLI + `squeez mcp`, `NOTICE`, `pkgshare/{skills,apm/squeez,plugins/artagon-squeez}` | Source Rust build patching conservative defaults (`auto_compress_md=false`, `persona=off`, `wrap_bash=false`) and blocking `squeez update` |
+| [`ir`](Formula/ir.rb) | [vlwkaos/ir](https://github.com/vlwkaos/ir) (`MIT`) | `ir`, `ir mcp` | Locked Rust build with Metal on macOS and OpenMP on Linux. HTTP binds to loopback. |
+| [`grooveseek`](Formula/grooveseek.rb) | [alphabet-h/grooveseek](https://github.com/alphabet-h/grooveseek) (`MIT OR Apache-2.0`) | `groove`, `groove serve` | Pinned native release. Linux requires glibc 2.39 or later and OpenSSL 3. |
+| [`meme`](Formula/meme.rb) | [qntx/meme](https://github.com/qntx/meme) (`MIT OR Apache-2.0`) | `meme`, `meme mcp` | Pinned native release. Linux requires glibc 2.39 or later. |
+| [`qrst`](Formula/qrst.rb) | [vectorian-rs/qrst](https://github.com/vectorian-rs/qrst) (`MIT`) | `qrst` | Pinned Apple Silicon macOS release and locked Linux source build with a checksummed static ONNX Runtime dependency. |
 
 ### 3. Multi-Agent Orchestration, Messaging & Workspaces
 
+> [!WARNING]
+> **Back up each Beads store before upgrading to 1.4.0.** With the old `bd`,
+> use `bd backup init <path>` outside `.beads/` and then `bd backup sync`,
+> or copy `.beads/` while all writers are stopped. Back up shared Dolt databases
+> on the server. To stay on an older installed version until clients are ready,
+> run `brew pin artagon/aitools/bd`. Unpin it when ready to upgrade.
+>
+> Homebrew leaves stores unchanged. By default, `bd` 1.4.0 refuses reads,
+> writes and backups on older stores until an operator runs `bd migrate schema`.
+> This change is one-way. Coordinate all clients and migrate each database once.
+> For a Dolt remote, only one designated clone migrates and runs `bd dolt push`.
+> Other clones run `bd dolt pull` with the old client before upgrading.
+> Follow the [full upgrade sequence](https://github.com/gastownhall/beads/releases/tag/v1.4.0)
+> for migration flags, Dolt prerequisites and Gas City.
+
 | Formula | Sub-Domain | Upstream & License | Binaries & Assets | Tap Build & Runtime Hardening |
 | :--- | :--- | :--- | :--- | :--- |
-| [`paperclip`](Formula/paperclip.rb) | Orchestration | [paperclipai/paperclip](https://github.com/paperclipai/paperclip) (`MIT`) | `paperclipai` (CLI, React UI, embedded PostgreSQL 18, `paperclip-runnerd`), `pkgshare/skills` | Official npm tarball build (`preserve_rpath`) deduplicating agent SDKs, hydrating host-only `@embedded-postgres`, pruning foreign binaries/source maps/Linux `codex-resources/zsh`; unconditionally enforces `PAPERCLIP_TELEMETRY_DISABLED=1`, `DO_NOT_TRACK=1`, `PAPERCLIP_UPDATE_CHECK=0`, defaults `PAPERCLIP_ANNOUNCEMENTS_ENABLED=false` and loopback `127.0.0.1:3100`, and blocks `update`/`upgrade`/`self-update`/`install`/`uninstall` (`exit 2`) |
+| [`paperclip`](Formula/paperclip.rb) | Orchestration | [paperclipai/paperclip](https://github.com/paperclipai/paperclip) (`MIT`) | `paperclipai` (CLI, React UI, embedded PostgreSQL 18, `paperclip-runnerd`), `pkgshare/skills` | Official npm tarball build (`preserve_rpath`) deduplicating agent SDKs, staging native `@embedded-postgres` and `@openclaw/fs-safe` for the host, pruning foreign binaries/source maps/Linux `codex-resources/zsh`; unconditionally enforces `PAPERCLIP_TELEMETRY_DISABLED=1`, `DO_NOT_TRACK=1`, `PAPERCLIP_UPDATE_CHECK=0`, defaults `PAPERCLIP_ANNOUNCEMENTS_ENABLED=false` and loopback `127.0.0.1:3100`, and blocks `update`/`upgrade`/`self-update`/`install`/`uninstall` (`exit 2`) |
 | [`autoswarm`](Formula/autoswarm.rb) | Orchestration | [HKUDS/AutoSwarm](https://github.com/HKUDS/AutoSwarm) (`MIT`) | `autoswarm` (`desk`), `pkgshare/{skills/autoswarm,plugins/opencode}` | Source `uv` Python `3.13` build (`preserve_rpath`); patches `setup.py` to persist `opt_libexec` Python across upgrades, blocks `update`/`self-update`/`upgrade` (`exit 2`); opt-in `autoswarm setup --host <host>` |
 | [`cairn`](Formula/cairn.rb) | Orchestration | [oritera/Cairn](https://github.com/oritera/Cairn) (`AGPL-3.0-only`) | `cairn` (`serve`, `dispatch`), `pkgshare/{examples,docs,skills}` | Source `uv` Python `3.13` build (`preserve_rpath`) stripping upstream Aliyun PyPI mirror/lockfile; `cairn serve` binds `127.0.0.1:8000`, exports `DO_NOT_TRACK=1`, and blocks `update`/`self-update`/`upgrade` (`exit 2`) |
 | [`agent-mail`](Formula/agent-mail.rb) | Messaging | [Dicklesworthstone/mcp_agent_mail_rust](https://github.com/Dicklesworthstone/mcp_agent_mail_rust) (`:cannot_represent` — MIT + Rider) | `mcp-agent-mail`, `am`, `LICENSE`, `pkgshare/skills/agent-mail` | SHA-256-pinned archive; wraps both `am` and `mcp-agent-mail` to default `HTTP_HOST=127.0.0.1`, `CONVERT_IMAGES=false`, `DO_NOT_TRACK=1`, and block `self-update`/`update` (`exit 2`) while preserving `am upgrade` |
@@ -170,7 +278,7 @@ ripwire-agent-install --claude --hook                               # opt-in Pre
 | [`nats`](Formula/nats.rb) | Event Bus | [nats-io/natscli](https://github.com/nats-io/natscli) (`Apache-2.0`) | `nats`, `bash`/`zsh` completions, `pkgshare/skills/nats` | Offline Go source build (`def fetch` + `deny_network_access!`); wrapper injects `NATS_URL=nats://127.0.0.1:4222` only when no server/context flag, `NATS_URL`, `NATS_CONTEXT`, or saved `context.txt` is set |
 | [`nats-server`](Formula/nats-server.rb) | Event Bus | [nats-io/nats-server](https://github.com/nats-io/nats-server) (`Apache-2.0`) | `nats-server`, `libexec/bin/nats-bind-preflight` | Offline Go source build (`def fetch`, no `service do`); preflight resolves client address/port independently (`127.0.0.1`/`4222`), rejects blank CLI bind addresses and duplicate top-level config setters (`exit 78`), and defaults JetStream `--store_dir` under XDG state |
 | [`herdr`](Formula/herdr.rb) | Workspaces | [herdrdev/herdr](https://github.com/herdrdev/herdr) (`Apache-2.0`) | `herdr`, shell completions, `LICENSE` | SHA-256-pinned binary + tag `LICENSE`; local Unix socket session multiplexer; wrapper blocks `herdr update` and `herdr channel set` (`exit 2`) |
-| [`worktrunk`](Formula/worktrunk.rb) | Workspaces | [max-sixty/worktrunk](https://github.com/max-sixty/worktrunk) (`Apache-2.0 OR MIT`) | `wt`, shell completions, `pkgshare/{skills,plugins,hooks,gemini-extension.json,examples}` | Source Rust build (`cargo fetch` + `deny_network_access!`, `conflicts_with "wiredtiger"`); local-first Git worktree CLI with zero telemetry or startup update checks, opt-in shell integration (`wt config shell install`), and opt-in `[commit.generation]` |
+| [`worktrunk`](Formula/worktrunk.rb) | Workspaces | [max-sixty/worktrunk](https://github.com/max-sixty/worktrunk) (`Apache-2.0 OR MIT`) | `wt`, shell completions, `pkgshare/{skills,plugins,examples}` | Source Rust build (`cargo fetch` + `deny_network_access!`, `conflicts_with "wiredtiger"`); local-first Git worktree CLI with zero telemetry or startup update checks, opt-in shell integration (`wt config shell install`), and opt-in `[commit.generation]` |
 | [`bd`](Formula/bd.rb) | Task Graphs | [gastownhall/beads](https://github.com/gastownhall/beads) (`MIT`) | `bd`, shell completions, `LICENSE` | SHA-256-pinned archive with embedded pure-Go Dolt (`conflicts_with "beads"`); wrapper unconditionally forces `BD_DISABLE_METRICS=1`, `BD_DISABLE_EVENT_FLUSH=1`, `DOLT_METRICS_DISABLED=1`, and `DO_NOT_TRACK=1` |
 | [`br`](Formula/br.rb) | Task Graphs | [Dicklesworthstone/beads_rust](https://github.com/Dicklesworthstone/beads_rust) (`:cannot_represent` — MIT + Rider) | `br`, shell completions, `LICENSE` | SHA-256-pinned archive; full custom `LICENSE` in `prefix`; wrapper exports `DO_NOT_TRACK=1` and blocks `br upgrade` (`exit 2`) |
 | [`bv`](Formula/bv.rb) | Task Graphs | [Dicklesworthstone/beads_viewer](https://github.com/Dicklesworthstone/beads_viewer) (`:cannot_represent` — MIT + Rider) | `bv`, shell completions, `LICENSE` | SHA-256-pinned archive; full custom `LICENSE` (`conflicts_with "beads_viewer"`); read-only `--robot-*` graph triage |
@@ -184,10 +292,10 @@ ripwire-agent-install --claude --hook                               # opt-in Pre
 | [`skillfile`](Formula/skillfile.rb) | Skill Lifecycle | [eljulians/skillfile](https://github.com/eljulians/skillfile) (`Apache-2.0`) | `skillfile`, shell completions | Source Rust build (`cargo install --locked`); wrapper exports `SKILLFILE_NO_UPDATE_NOTIFIER=1` |
 | [`skillprism`](Formula/skillprism.rb) | Skill Lifecycle | [Tuvren/skillprism](https://github.com/Tuvren/skillprism) (`Apache-2.0`) | `skillprism`, completions, `man1/skillprism.1` | Source Rust offline Jinja2 multi-harness `SKILL.md.j2` compiler (`./dist/`); zero network or live config writes |
 | [`skillopt`](Formula/skillopt.rb) | Skill Lifecycle | [microsoft/SkillOpt](https://github.com/microsoft/SkillOpt) (`MIT`) | `skillopt-{train,eval,sleep}`, `skillopt-sleep-mcp`, `pkgshare/{plugins,configs}` | Source `uv` Python `3.13` build; `skillopt-sleep` defaults to `--backend mock` (zero API spend) and human review before `adopt` |
-| [`agent-skills`](Formula/agent-skills.rb) | Skill Catalog | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (`MIT`) | `addy-agent-skills`, `pkgshare/{skills,agents,references,commands,hooks,apm/agent-skills,.{claude,codex}-plugin}` (26 skills + OpenAPM) | Passively stages all 26 SDLC skills, 5 agent personas, 7 checklists, 10 commands, and a symlink-free native OpenAPM package (`pkgshare/apm/agent-skills/apm.yml`) without activating hooks or editing dotfiles |
+| [`agent-skills`](Formula/agent-skills.rb) | Skill Catalog | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (`MIT`) | `addy-agent-skills`, `pkgshare/{skills,agents,references,commands,hooks,apm/agent-skills,.{claude,codex}-plugin}` (26 skills + OpenAPM) | Passively stages all 26 SDLC skills, 5 agent personas, 8 engineering guides, 10 commands, and a symlink-free native OpenAPM package (`pkgshare/apm/agent-skills/apm.yml`) without activating hooks or editing dotfiles |
 | [`agency-agents`](Formula/agency-agents.rb) | Persona Catalog | [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) (`MIT`) | `agency-agents`, `agency-agents-install`, `agency-agents-convert`, `pkgshare/` (18 divisions + manifests) | Commit-pinned catalog patching `convert.sh`/`install.sh` to cache conversions under `$XDG_CACHE_HOME` (`AGENCY_INTEGRATIONS_DIR`) instead of the read-only Cellar; exports `DO_NOT_TRACK=1`, blocks `update`/`self-update`/`upgrade` (`exit 2`), and never edits agent dotfiles on install |
 | [`ui-ux-pro-max-cli`](Formula/ui-ux-pro-max-cli.rb) | Design Intel | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (`MIT`) | `uipro`, `uipro-search`, `pkgshare/{skills,apm/ui-ux-pro-max-cli,skill.json}` (7 skills + OpenAPM) | Source `bun` bundle (`npm ci --omit=dev`) + stdlib Python `3.13` offline CSV search; exports `DO_NOT_TRACK=1`/`PYTHONDONTWRITEBYTECODE=1`, blocks `uipro update` (`exit 2`), and stages a symlink-free native OpenAPM package passively |
-| [`diagram-design`](Formula/diagram-design.rb) | Design Intel | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) (`MIT`) | `diagram-design` (`self-check`, `--list`, `--apm-path`), `pkgshare/{skills,apm/diagram-design,commands,prompts,.{claude,codex,factory,qoder}-plugin}` | Commit-pinned archive across 52 HTML/SVG diagram types using Homebrew Python `3.13` stdlib (`--offline` enforces system-font-only checks); exports `DO_NOT_TRACK=1`/`PYTHONDONTWRITEBYTECODE=1`, blocks `update`/`self-update`/`upgrade` (`exit 2`), and stages both native plugins and a symlink-free native OpenAPM package passively |
+| [`diagram-design`](Formula/diagram-design.rb) | Design Intel | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) (`MIT`) | `diagram-design` (`self-check`, `--list`, `--apm-path`), `pkgshare/{skills,apm/diagram-design,commands,prompts,.{claude,codex,factory,qoder}-plugin}` | Commit-pinned archive across 54 HTML/SVG diagram types using Homebrew Python `3.13` stdlib (`--offline` enforces system-font-only checks); exports `DO_NOT_TRACK=1`/`PYTHONDONTWRITEBYTECODE=1`, blocks `update`/`self-update`/`upgrade` (`exit 2`), and stages both native plugins and a symlink-free native OpenAPM package passively |
 | [`printing-press-library`](Formula/printing-press-library.rb) | CLI Catalog | [mvanhorn/printing-press-library](https://github.com/mvanhorn/printing-press-library) (`MIT`) | `printing-press-library`, `pkgshare/skills/printing-press-library/SKILL.md` | Official npm tarball build pruning foreign `prebuilds/*` + SHA-256-pinned passive discovery skill; exports `DO_NOT_TRACK=1` and `DISABLE_TELEMETRY=1`; catalog CLI installs remain strictly opt-in (`--bin-dir`, `--cli-only`, `--skill-only`) |
 
 ### 5. Evaluation Harnesses & OpenTelemetry Observability
@@ -253,6 +361,7 @@ magpie oh-my-pi group/sub-coder
 
 | Formula | Upstream & License | Binaries & Assets | Tap Build & Runtime Hardening |
 | :--- | :--- | :--- | :--- |
+| [`vale`](Formula/vale.rb) | [vale-cli/vale](https://github.com/vale-cli/vale) (`MIT`) | `vale` CLI and stdio MCP, plus the four official Claude Code plugins | Pinned native release and agent marketplace. Lint with existing project styles. Plugin registration and package sync are explicit. |
 | [`adrkit`](Formula/adrkit.rb) | [mbeacom/adrkit](https://github.com/mbeacom/adrkit) (`Apache-2.0`) | `adr`, `adrkit`, `adrkit-mcp`, completions, `pkgshare/skills` | Source `bun` build targeting Homebrew `node` (`conflicts_with "adr-tools"`); local `docs/adr` governance |
 | [`agenthooks`](Formula/agenthooks.rb) | [speakeasy-api/agenthooks](https://github.com/speakeasy-api/agenthooks) (`MIT`) | `agenthooks-secretguard`, Go module + `DESIGN.md` + `examples/` in `pkgshare` | Source Go build (`CGO_ENABLED=0`) disabling `claude`/`codex mcp list` subprocess probes (`WithoutMCPListFallback`); masks detected secrets and blocks `update`/`self-update`/`upgrade` (`exit 2`) |
 | [`minijinja-cli`](Formula/minijinja-cli.rb) | [mitsuhiko/minijinja](https://github.com/mitsuhiko/minijinja) (`Apache-2.0`) | `minijinja-cli`, `man1/minijinja-cli.1`, `bash`/`zsh`/`fish`/`pwsh` completions, `pkgshare/{skills/minijinja-cli,apm/minijinja-cli,plugins/artagon-minijinja}` | Source Rust build (`cargo install --locked`, `ASSET_OUT_DIR`); pure offline Jinja2 CLI renderer & expression evaluator with `--no-include`/`--safe-path`/`--fuel` sandboxing |
@@ -267,10 +376,10 @@ magpie oh-my-pi group/sub-coder
 | [`ghostty`](Casks/ghostty.rb) | [ghostty-org/ghostty](https://github.com/ghostty-org/ghostty) (`MIT`) | `Ghostty.app` (`1.4.0`, macOS 13+), `ghostty(1)`/`ghostty(5)`, `bash`/`zsh`/`fish` completions | SHA-256-pinned universal `.dmg` (`conflicts_with cask: "ghostty@tip"`); `postflight_steps` disables Sparkle auto-updates (`SUEnableAutomaticChecks`/`SUAutomaticallyUpdate`/`SUSendProfileInfo = false`); never edits `~/.config/ghostty` or shell profiles |
 | [`hammerspoon`](Casks/hammerspoon.rb) | [Hammerspoon/hammerspoon](https://github.com/Hammerspoon/hammerspoon) (`MIT`) | `Hammerspoon.app` (`1.1.1`, macOS 13+), `hs` CLI (`Contents/Frameworks/hs/hs`) | SHA-256-pinned `.zip`; `postflight_steps` disables Sparkle auto-updates (`SUEnableAutomaticChecks`/`SUAutomaticallyUpdate`/`SUSendProfileInfo = false`); never edits `~/.hammerspoon`, coding-agent configs, or shell profiles |
 | [`headroom-zantos`](Casks/headroom-zantos.rb) | [kylezantos/headroom](https://github.com/kylezantos/headroom) (`GPL-3.0`) | `Headroom.app` (Apple silicon, macOS 15+) | SHA-256-pinned, signed and notarized `.dmg`. The cask disables Sparkle automatic updates and profile reporting by default. [Package guide](docs/packages/headroom-zantos/AGENTS.md) |
-| [`markdown-preview`](Casks/markdown-preview.rb) | [pluk-inc/markdown-preview](https://github.com/pluk-inc/markdown-preview) (`MIT`) | `Markdown Preview.app` (macOS 15+), `mdp`, `md-preview`, `markdown-preview` | SHA-256-pinned `.dmg` depending on `duti`; `postflight_steps` disables Sparkle auto-updates, PostHog usage analytics, and Sentry crash reports on `doc.md-preview`, and registers `net.daringfireball.markdown` via `duti` once (skipped when already set or when `CI` is truthy); overridable via `HOMEBREW_MARKDOWN_PREVIEW_*` / `HOMEBREW_AITOOLS_*` |
-| [`agency-agents`](Casks/agency-agents.rb) | [msitarzewski/agency-agents-app](https://github.com/msitarzewski/agency-agents-app) (`MIT`) | `Agency Agents.app` (`0.3.2`, Apple Silicon & Intel, macOS 13+) | Signed & notarized dual-arch Tauri `.dmg`; omits `auto_updates true`; upstream ships with `updateAutoCheck: false` and zero telemetry/crash reporting (no macOS `UserDefaults` keys); never edits `~/.claude*`, `~/.codex*`, or `~/.config/*` |
-| [`deeptutor`](Casks/deeptutor.rb) | [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) (`Apache-2.0`) | `Open DeepTutor.app` (`1.7.4`, Apple Silicon & Intel, macOS 13+) | Signed & notarized dual-arch Electron `.dmg` bundling an Ed25519-signed local Python/Node runtime bound to `127.0.0.1` (`NEXT_TELEMETRY_DISABLED=1`); omits `auto_updates true`; no automatic update discovery or app telemetry; never edits agent dotfiles |
-| [`open-design`](Casks/open-design.rb) | [nexu-io/open-design](https://github.com/nexu-io/open-design) (`Apache-2.0`) | `Open Design.app` (`0.27.2`, Apple Silicon & Intel, macOS 12+), hardened `open-design` launcher | Signed & notarized dual-arch Electron `.dmg`; omits `auto_updates true`; installs hardened `open-design` CLI launcher (`OD_UPDATE_ENABLED=0`, `OD_UPDATE_AUTO_CHECK=0`, `OD_UPDATE_AUTO_DOWNLOAD=0`, `DO_NOT_TRACK=1`) and documents upstream's first-run analytics opt-out (`PRIVACY.md`); never edits agent dotfiles |
+| [`markdown-preview`](Casks/markdown-preview.rb) | [pluk-inc/markdown-preview](https://github.com/pluk-inc/markdown-preview) (`MIT`) | `Markdown Preview.app` (macOS 15+), `mdp`, `md-preview`, `markdown-preview` | SHA-256-pinned `.dmg` depending on `duti`; `postflight_steps` disables Sparkle auto-updates, PostHog usage analytics, and Sentry crash reports on `sh.pluk.md-preview`, and registers `net.daringfireball.markdown` via `duti` once (skipped when already set or when `CI` is truthy); overridable via `HOMEBREW_MARKDOWN_PREVIEW_*` / `HOMEBREW_AITOOLS_*` |
+| [`agency-agents`](Casks/agency-agents.rb) | [msitarzewski/agency-agents-app](https://github.com/msitarzewski/agency-agents-app) (`MIT`) | `Agency Agents.app` (`0.3.3`, Apple Silicon & Intel, macOS 13+) | Signed & notarized dual-arch Tauri `.dmg`; omits `auto_updates true`; upstream ships with `updateAutoCheck: false` and zero telemetry/crash reporting (no macOS `UserDefaults` keys); never edits `~/.claude*`, `~/.codex*`, or `~/.config/*` |
+| [`deeptutor`](Casks/deeptutor.rb) | [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) (`Apache-2.0`) | `Open DeepTutor.app` (`1.7.6`, Apple Silicon & Intel, macOS 13+) | Signed & notarized dual-arch Electron `.dmg` bundling an Ed25519-signed local Python/Node runtime bound to `127.0.0.1` (`NEXT_TELEMETRY_DISABLED=1`); omits `auto_updates true`; no automatic update discovery or app telemetry; never edits agent dotfiles |
+| [`open-design`](Casks/open-design.rb) | [nexu-io/open-design](https://github.com/nexu-io/open-design) (`Apache-2.0`) | `Open Design.app` (`0.27.4`, Apple Silicon & Intel, macOS 12+), hardened `open-design` launcher | Signed & notarized dual-arch Electron `.dmg`; omits `auto_updates true`; installs hardened `open-design` CLI launcher (`OD_UPDATE_ENABLED=0`, `OD_UPDATE_AUTO_CHECK=0`, `OD_UPDATE_AUTO_DOWNLOAD=0`, `DO_NOT_TRACK=1`) and documents upstream's first-run analytics opt-out (`PRIVACY.md`); never edits agent dotfiles |
 
 <details>
 <summary><strong>Cask install environment flags (`HOMEBREW_*`)</strong></summary>
@@ -282,7 +391,7 @@ Homebrew filters all custom environment variables unless they start with `HOMEBR
 | `HOMEBREW_AITOOLS_SKIP_DEFAULTS` | `HOMEBREW_<CASK>_SKIP_DEFAULTS` | `0` | Skip all `postflight_steps` `defaults` and `duti` writes |
 | `HOMEBREW_AITOOLS_AUTO_UPDATES` | `HOMEBREW_<CASK>_AUTO_UPDATES` | `0` | Keep Sparkle automatic update checks enabled (`SUEnableAutomaticChecks=true`) |
 | `HOMEBREW_AITOOLS_TELEMETRY` | `HOMEBREW_MARKDOWN_PREVIEW_TELEMETRY` | `0` | Keep PostHog usage analytics and Sentry crash reporting enabled |
-| `HOMEBREW_AITOOLS_SET_DEFAULT` | `HOMEBREW_MARKDOWN_PREVIEW_SET_DEFAULT` | `1` (`0` when `CI` is truthy) | Register `doc.md-preview` as default handler for `net.daringfireball.markdown` via `duti` |
+| `HOMEBREW_AITOOLS_SET_DEFAULT` | `HOMEBREW_MARKDOWN_PREVIEW_SET_DEFAULT` | `1` (`0` when `CI` is truthy) | Register `sh.pluk.md-preview` as default handler for `net.daringfireball.markdown` via `duti` |
 
 ```sh
 # Example: install markdown-preview without changing the default .md handler:
@@ -386,32 +495,131 @@ Total packaged tools: **83** (**76** formulae: **75** bottled, **1** source-only
 
 | Cask | Version | Description |
 | :--- | :--- | :--- |
-| [`agency-agents`](Casks/agency-agents.rb) | `0.3.2` | [agencyagents.app](https://agencyagents.app/) — Native desktop manager for installing and tracking AI agent personas |
-| [`deeptutor`](Casks/deeptutor.rb) | `1.7.4` | [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) — Agent-native intelligent learning companion desktop app |
+| [`agency-agents`](Casks/agency-agents.rb) | `0.3.3` | [agencyagents.app](https://agencyagents.app/) — Native desktop manager for installing and tracking AI agent personas |
+| [`deeptutor`](Casks/deeptutor.rb) | `1.7.6` | [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) — Agent-native intelligent learning companion desktop app |
 | [`ghostty`](Casks/ghostty.rb) | `1.4.0` | [ghostty.org](https://ghostty.org/) — Terminal emulator that uses platform-native UI and GPU acceleration |
 | [`hammerspoon`](Casks/hammerspoon.rb) | `1.1.1` | [www.hammerspoon.org](https://www.hammerspoon.org/) — Desktop automation application |
 | [`headroom-zantos`](Casks/headroom-zantos.rb) | `1.8.5,52` | [headroom.zantos.co](https://headroom.zantos.co/) — Menu bar monitor for AI usage limits and API spend |
-| [`markdown-preview`](Casks/markdown-preview.rb) | `0.0.74` | [markdownpreview.app](https://markdownpreview.app/) — Markdown previewer with bundled Quick Look extension |
-| [`open-design`](Casks/open-design.rb) | `0.27.2` | [open-design.ai](https://open-design.ai/) — Collaborative AI design agent workspace |
+| [`markdown-preview`](Casks/markdown-preview.rb) | `0.0.77` | [markdownpreview.app](https://markdownpreview.app/) — Markdown previewer with bundled Quick Look extension |
+| [`open-design`](Casks/open-design.rb) | `0.27.4` | [open-design.ai](https://open-design.ai/) — Collaborative AI design agent workspace |
 <!-- END TAP_INVENTORY -->
 
 ---
 
+## Editing Tool Comparison
+
+| Tool and skill | Choose it for | Trade-off |
+| --- | --- | --- |
+| [ast-grep MCP](plugins/artagon-code-editing/skills/ast-grep-mcp/SKILL.md) and [CLI](plugins/artagon-ast-grep/skills/ast-grep/SKILL.md) | Preview the same pattern or YAML fix in an agent and a terminal. | An MCP apply updates every match in the selected paths. Check name binding with an LSP first. |
+| [Hashline](plugins/artagon-code-editing/skills/hashline-preview/SKILL.md) | A small patch against a line with a fresh content hash. | A text range patch checks only the first line. Hashes can repeat. Compare the full diff with a fresh read. |
+| [TrueLine](plugins/artagon-code-editing/skills/trueline/SKILL.md) | Verify a whole range and share its reference between clients. | Keep the full reference and the selected line labels. A changed range requires another read. |
+| [Rust FS MCP](plugins/artagon-code-editing/skills/rust-fs-mcp/SKILL.md) | Require a specific number of replacements in a batch. | The server inherits process permissions. Its AST mode requires UTF-8 without a BOM. |
+| [Morfx](plugins/artagon-code-editing/skills/morfx/SKILL.md) | Review a staged Tree-sitter transformation before applying it. | Stages need a database. Verify the target revision again before approval. |
+| [ast-bro](plugins/artagon-code-editing/skills/ast-bro/SKILL.md) | Combine code navigation and pattern rewrites in one executable. | Its grammar can differ from the tap's Valhalla build. Semantic search may download a model. |
+
+Preview first. The following commands leave the source files unchanged.
+
+```sh
+ast-grep run --lang javascript --pattern 'console.log($A)' \
+  --rewrite 'console.info($A)' sample.js
+hashline read note.txt
+trueline read note.txt --ranges 10-20
+```
+
+Use `ast-grep run --interactive` with the same pattern and rewrite to select
+individual edits. Use `--update-all` only to apply every reviewed match.
+For anchored previews, pass the fresh reference to
+`hashline patch --dry-run` or `trueline edit --dry-run`. The two tools use
+different reference formats. Re-read the target after a formatter or a
+concurrent change.
+
+## Language Server Reference
+
+Set `PREFIX="$(brew --prefix)"` and use these stdio commands in an LSP client.
+
+| Language | Server and skill | Command | Strengths | Trade-offs |
+| :--- | :--- | :--- | :--- | :--- |
+| Rust | [rust-analyzer](plugins/artagon-language-servers/skills/rust-analyzer/SKILL.md) | `"$PREFIX/opt/rust-analyzer/bin/rust-analyzer"` | Cargo-aware navigation, procedural macros, and semantic refactoring. | Large workspaces add startup work. Install `rust-src` for the active toolchain. The macOS build requires macOS 15+. |
+| Rust | [Rust Glancer](plugins/artagon-language-servers/skills/rust-glancer/SKILL.md) | `"$PREFIX/opt/rust-glancer/bin/rust-glancer" lsp` | A disk-backed index reduces work on warm restart. | Procedural macro expansion is unavailable. Build-script output comes from prior builds, and some post-save analysis can take longer. |
+| Python | [ty](plugins/artagon-language-servers/skills/ty/SKILL.md) | `"$PREFIX/opt/ty/bin/ty" server` | Fast initial navigation in the tap pilot and first completion in [Posit's evaluation](https://opensource.posit.co/blog/2026-03-31_python-type-checkers/). | Type inference and diagnostics can differ from Pyright or mypy. Validate the project's interpreter and checks. |
+| Python | [Pyrefly](plugins/artagon-language-servers/skills/pyrefly/SKILL.md) | `"$PREFIX/opt/pyrefly/bin/pyrefly" lsp` | Useful type inference and hover information for data science workloads. | The first definition took longer than ty in the tap pilot. Project interpreter discovery can require explicit setup. |
+| Go | [gopls](plugins/artagon-language-servers/skills/gopls/SKILL.md) | `"$PREFIX/opt/gopls/bin/gopls" serve` | Official module-aware diagnostics, refactors, and code actions. | Broad `go.work` files increase analysis cost. The read-only MCP returns rename diffs for review. |
+| Go | [rs-gopls](plugins/artagon-language-servers/skills/rs-gopls/SKILL.md) | `"$PREFIX/opt/rs-gopls/bin/rs-gopls"` | Lean Rust server for navigation and selected code actions. | Early release with fewer diagnostics and actions. Benchmark evidence is workload-specific. |
+| TypeScript and JavaScript | [TypeScript 7](plugins/artagon-language-servers/skills/typescript-lsp/SKILL.md) | `"$PREFIX/opt/typescript/bin/tsc" --lsp --stdio` | Native compiler and LSP, with faster initial diagnostics in Microsoft's evaluation. | Some clients still need TS6's `tsserver` API or push diagnostics. JavaScript type acquisition can invoke npm. |
+| Java | [Eclipse JDT LS](plugins/artagon-language-servers/skills/jdtls/SKILL.md) | `"$PREFIX/opt/jdtls/bin/jdtls" -data <worktree-state-dir>` | Full Java LSP for Maven and Gradle, including diagnostics and refactoring. | Importing projects takes time. Configure an alternate JDK 25+ for the server with `JDTLS_JAVA_HOME` and use a separate data directory per worktree. |
+| Java | [java-index](plugins/artagon-language-servers/skills/java-index/SKILL.md) | `"$PREFIX/opt/java-index/bin/jindex" lsp` | LSP and MCP share a Java index across worktrees. | Navigation-focused with limited actions. Build generated sources first and use JDT LS for comprehensive diagnostics. |
+| Prose | [Vale LS](plugins/artagon-vale/skills/vale-language-server/SKILL.md) | `"$PREFIX/opt/vale-ls/bin/vale-ls"` | Delivers local Vale diagnostics and quick fixes in an editor. | Requires compatible project styles and client language mappings. Set `installVale` and `syncOnStartup` to false for offline startup. |
+
+Start with rust-analyzer, ty, gopls, TypeScript 7, and JDT LS. Homebrew core
+also ships `rust-analyzer`, `ty`, `pyrefly`, `gopls`, `typescript`, and
+`jdtls`. Use the fully qualified install names above and run
+`brew list --full-name` to verify which tap supplied the installed build.
+
+The [local navigation pilot](docs/language-server-pilot.md) timed all nine
+code servers on single-file projects. Median time from launch to the first
+correct definition was 148 ms for TypeScript 7 and 470 ms for gopls.
+For Rust, wait for workspace indexing before relying on repeated lookups.
+
+## Markdown Search Pilot
+
+Keep QMD as the default hybrid retriever. Pilot `ir` 0.19.3 for keyword
+lookup. On an M2 Pro with macOS 27.2.1, ten fresh-process BM25 queries over
+256 synthetic Markdown files had medians of 57 ms for `ir` and 206 ms for QMD
+2.9.0. These timings include CLI startup. On the same corpus, 20 warm stdio
+MCP keyword queries had medians of 1.98 ms for `ir` and 3.46 ms for QMD.
+
+In a [second pilot on 150 tap documents](docs/markdown-search-pilot.md),
+`ir` returned the intended guide in the top five for 14 of 16 keyword queries.
+QMD did so for 13. After we clarified three guides, both found all 16.
+Compare warm hybrid latency and relevance on your own notes before changing
+the default.
+
+```sh
+brew install artagon/aitools/ir
+export IR_CONFIG_DIR="$PWD/.ir-pilot"
+ir collection add notes /path/to/markdown
+ir update notes
+ir search "your query" --mode bm25 -c notes
+```
+
+`ir` builds from source and maintains a separate index. `ir update` refreshes
+keywords. `ir sync` generates embeddings and can download local models.
+
+| Tool and skill | Strengths | Trade-offs |
+| :--- | :--- | :--- |
+| [ir](plugins/artagon-document-search/skills/ir-search/SKILL.md) | Fast keyword lookup, incremental updates, and local CLI and MCP search. | Vector retrieval needs embeddings. Benchmark relevance and latency with the same settings as QMD. |
+| [GrooveSeek](plugins/artagon-document-search/skills/grooveseek-search/SKILL.md) | Hybrid retrieval across Markdown, PDF, and Office documents with an optional file watcher. | Mixed formats need explicit parser settings. First launch can download the local embedding model. |
+| [Meme](plugins/artagon-document-search/skills/meme-search/SKILL.md) | A Rust port with QMD-style collections, CLI commands, and stdio MCP. | Builds its own index. A matched QMD speed comparison remains unverified. |
+| [QRST](plugins/artagon-document-search/skills/qrst-search/SKILL.md) | Offline keyword search and optional vector retrieval from the CLI. | The tap uses the Apple Silicon macOS release and builds Linux from source. Hybrid and vector search require a local model. |
+
 ## MCP Server Reference
 
-Formulae shipping local MCP servers (`PREFIX="$(brew --prefix)"`, e.g. `/opt/homebrew` on Apple Silicon or `/home/linuxbrew/.linuxbrew` on Linux; for `ast-grep` MCP, point `ast-grep-mcp` at `AST_GREP_BINARY="$PREFIX/opt/ast-grep-valhalla/bin/ast-grep"`):
+Set `PREFIX="$(brew --prefix)"` and launch local editing servers from the
+project root. Limit each client to the tools and paths required for its task.
 
 | Formula | Transport | Stable Entrypoint & Arguments | Required Env / Notes |
 | :--- | :--- | :--- | :--- |
+| `ast-grep-mcp` | stdio | `"$PREFIX/opt/ast-grep-mcp/bin/ast-grep-mcp"` | Uses the tap's ast-grep by default. Override with `AST_GREP_BIN`. |
+| `trueline-mcp` | stdio | `"$PREFIX/opt/trueline-mcp/bin/trueline-mcp"` | Shares range references with `trueline`. Use `dry_run: true` to preview. |
+| `rust-fs-mcp` | stdio | `"$PREFIX/opt/rust-fs-mcp/bin/rust-fs-mcp"` | Select the engine with `RUST_FS_MCP_AST_GREP`. Set `dryRun: true` and verify `expectedReplacements`. |
+| `ast-bro` | stdio | `"$PREFIX/opt/ast-bro/bin/ast-bro" mcp` | Uses the bundled parser for structural edits. |
+| `morfx` | stdio | `"$PREFIX/opt/morfx/bin/morfx" mcp` | Use `--db` to select a local SQLite path. Omit `--auto-apply` to review each stage before the `apply` tool writes it. |
 | `ripwire` | stdio | `"$PREFIX/opt/ripwire/bin/ripwire" --mcp` | Read-only call-graph & symbol queries |
 | `ck` | stdio | `"$PREFIX/opt/ck/bin/ck" --serve` | Local BM25 + semantic hybrid code search |
 | `codesearch` | stdio / HTTP | `"$PREFIX/opt/codesearch/bin/codesearch" mcp` | Or `codesearch serve` on loopback `127.0.0.1:39725` (`fastembed` offline CPU embeddings) |
 | `fff-mcp` | stdio | `"$PREFIX/opt/fff-mcp/bin/fff-mcp"` | Wrapper injects `--no-update-check` automatically |
 | `hashline` | stdio | `"$PREFIX/opt/hashline/bin/hashline" mcp` | Hash-anchored file read & patch tools |
+| `projections` | stdio | `"$PREFIX/opt/projections/bin/projections" -C <repo> mcp --no-cache` | Lists and compares repository projections. Leave `--trust` off for untrusted checkouts. |
+| `vale` | stdio | `"$PREFIX/opt/vale/bin/vale" mcp` | Uses project style configuration. The sync tool downloads configured packages and writes to the styles directory. |
 | `basic-memory` | stdio | `"$PREFIX/opt/basic-memory/bin/basic-memory" mcp` | Local Markdown knowledge graph (`stdio` only) |
 | `hindsight` | stdio | `"$PREFIX/opt/hindsight/bin/hindsight-mcp"` | Requires `HINDSIGHT_MCP_HARNESS=<claude-code\|codex\|antigravity-cli>`; talks only to loopback `:8888` |
 | `claude-mem` | stdio / HTTP | `"$PREFIX/opt/claude-mem/bin/claude-mem-mcp"` | Pass `--http` for loopback `127.0.0.1`; scrubs ambient `*_API_KEY` unless `CLAUDE_MEM_ALLOW_API_KEYS=1` |
 | `qmd` | stdio / HTTP | `"$PREFIX/opt/qmd/bin/qmd" mcp` | Pass `--http` for loopback `127.0.0.1:8181` |
+| `ir` | stdio / HTTP | `"$PREFIX/opt/ir/bin/ir" mcp` | `IR_CONFIG_DIR` selects an isolated index. HTTP binds to loopback. |
+| `grooveseek` | stdio / HTTP | `"$PREFIX/opt/grooveseek/bin/groove" serve --kb-path <path>` | First launch can download the embedding model. Pass `--transport http` for loopback HTTP. |
+| `meme` | stdio / HTTP | `"$PREFIX/opt/meme/bin/meme" mcp` | The default HTTP host is localhost. |
+| `gopls` | stdio | `"$PREFIX/opt/gopls/bin/gopls" mcp` | Go rename returns a reviewable diff. |
+| `java-index` | stdio | `"$PREFIX/opt/java-index/bin/jindex" mcp --root <path>` | Shares the Java index with the LSP through a Unix socket. |
 | `squeez` | stdio | `"$PREFIX/opt/squeez/bin/squeez" mcp` | Read-only CLI output token compressor |
 | `agent-mail` | stdio / HTTP | `"$PREFIX/opt/agent-mail/bin/mcp-agent-mail"` | Or `"$PREFIX/opt/agent-mail/bin/am" serve-http` |
 | `agent-tincan` | stdio | `"$PREFIX/opt/agent-tincan/bin/tincan" mcp` | Tailscale-based multi-agent relay, messaging, and task MCP bridge |
@@ -438,9 +646,17 @@ agy mcp add hashline --command "$(brew --prefix)/opt/hashline/bin/hashline" --ar
 
 ## Bundled Agent Skills & Plugins
 
-Formulae staging reusable `SKILL.md` bundles, native OpenAPM (`pkgshare/apm/<formula>/{apm.yml,skills/}`) packages, guides, or harness plugins passively under `pkgshare` without touching live agent directories (manage tap-wide opt-in skill registration with `aitools-skills` / `brew aitools-skills`; per-package config paths, defaults, and agent rules live in [`docs/packages/README.md`](docs/packages/README.md) and `$(brew --prefix <formula>)/share/doc/<formula>/AGENTS.md` for new packages; `magpie`, `omp`, `kache`, and `agenthooks` also stage local-first config templates, JSON schemas, or Go hook modules under `share/<formula>/`):
+The formulae below stage skills, OpenAPM packages and plugins under
+`pkgshare`. Homebrew leaves live agent directories unchanged. Use
+`aitools-skills` or `brew aitools-skills` to register skills explicitly.
 
-| Formula | Installed Asset Path (`$(brew --prefix <formula>)/share/<formula>/...`) | Opt-In Activation |
+The [package guides](docs/packages/README.md) list configuration paths,
+defaults and available offline guides. Magpie, OMP, Kache and Agenthooks
+also include configuration templates, JSON schemas or Go hook modules.
+The paths below are relative to each formula's share directory. For example,
+Hashline uses `$(brew --prefix artagon/aitools/hashline)/share/hashline/`.
+
+| Formula | Installed Asset Path | Opt-In Activation |
 | :--- | :--- | :--- |
 | `ripwire` | `skills/ripwire-*`, `apm/ripwire/{apm.yml,skills/}`, `hooks/*` | `ripwire-agent-install --claude --codex --agy --opencode --gemini --qwen`, `aitools-skills sync --tap artagon/aitools --formula ripwire`, or `apm install` |
 | `entire-graph` | `skills/entire-graph-{search,diff,setup,stats}`, `apm/entire-graph/{apm.yml,skills/}`, `plugins/artagon-entire-graph/`, `hooks/hooks.json`, `.claude-plugin/`, `scripts/` | Opt-in `entire-graph setup --repo .`, `aitools-skills sync --tap artagon/aitools --formula entire-graph`, or `apm install` |
@@ -450,7 +666,7 @@ Formulae staging reusable `SKILL.md` bundles, native OpenAPM (`pkgshare/apm/<for
 | `adrkit` | `skills/` (`decision-memory`, ADR workflows) | Symlink or `agentsync` / `skillfile` |
 | `basic-memory` | `skills/{memory-*,basic-memory}`, `apm/basic-memory/{apm.yml,skills/}`, `plugins/artagon-basic-memory/` | `aitools-skills sync --tap artagon/aitools --formula basic-memory`, `apm install`, or symlink |
 | `hindsight` | `skills/{hindsight-*,hindsight}`, `apm/hindsight/{apm.yml,skills/}`, `plugins/artagon-hindsight/` | `hindsight-coding-agents install <client> --server self-hosted`, `aitools-skills sync --tap artagon/aitools --formula hindsight`, or `apm install` |
-| `claude-mem` | `plugin/`, `skills/mem-search/SKILL.md`, `hooks/`, `modes/` | `claude --plugin-dir $(brew --prefix claude-mem)/share/claude-mem/plugin` or symlink |
+| `claude-mem` | `plugin/`, `skills/mem-search/SKILL.md`, `hooks/`, `modes/` | `claude --plugin-dir $(brew --prefix artagon/aitools/claude-mem)/share/claude-mem/plugin` or symlink |
 | `qmd` | `skills/qmd-{search,setup,troubleshoot}`, `apm/qmd/{apm.yml,skills/}`, `plugins/artagon-qmd/` | `qmd-setup --install-skills`, `aitools-skills sync --tap artagon/aitools --formula qmd`, or `apm install` |
 | `squeez` | `skills/squeez/`, `apm/squeez/{apm.yml,skills/}`, `plugins/artagon-squeez/` | `aitools-skills sync --tap artagon/aitools --formula squeez` or `apm install` |
 | `agent-beacon` | `skills/beacon-{setup,memory-recall,memory-distill,memory-promote,lens-create,session-handoff}`, `apm/agent-beacon/{apm.yml,skills/}`, `plugins/artagon-agent-beacon/`, `rules/` | `aitools-skills sync --tap artagon/aitools --formula agent-beacon`, `beacon rules add`, or `apm install` |
@@ -467,20 +683,20 @@ Formulae staging reusable `SKILL.md` bundles, native OpenAPM (`pkgshare/apm/<for
 | `autoswarm` | `skills/autoswarm`, `plugins/opencode` | Opt-in `autoswarm setup --host <host>` (`codex`, `claude-code`, `opencode`, etc.) |
 | `agent-mail` | `skills/agent-mail/SKILL.md` | `./scripts/install-agent-skills.sh --tool agent-mail --claude --codex --agy` or symlink |
 | `nats` | `skills/nats/SKILL.md` | Symlink or `agentsync` / `skillfile` |
-| `worktrunk` | `skills/{worktrunk,wt-switch-create}`, `plugins/{worktrunk,worktrunk-markers}`, `hooks/hooks.json`, `gemini-extension.json`, `examples/` | Symlink from `share/worktrunk/skills` or opt-in `wt config plugins <agent> install` (`claude`, `codex`, `opencode`, `pi`, `omp`) |
+| `worktrunk` | `skills/{worktrunk,wt-switch-create}`, `plugins/{worktrunk,worktrunk-markers}`, `plugins/worktrunk/hooks.json`, `examples/` | Symlink from `share/worktrunk/skills` or opt in with `wt config plugins <agent> install` (`claude`, `codex`, `antigravity`, `opencode`, `pi`, `omp`) |
 | `agent-tincan` | `extension/` (unpacked Chrome extension), `docs/{agents.txt,llms.txt,quickstart.md,...}` | Load unpacked extension in Chrome or point agents at `share/agent-tincan/docs/agents.txt` |
 | `printing-press-library` | `skills/printing-press-library/SKILL.md` | Symlink or `agentsync` / `skillfile` |
 | `agency-agents` | `divisions.json`, `tools.json`, 18 persona divisions, `scripts/{install,convert}.sh` | Opt-in `agency-agents-install --tool <tool> --division <div...> --dry-run` |
-| `ui-ux-pro-max-cli` | `skills/{ui-ux-pro-max,banner-design,brand,design,design-system,slides,ui-styling}`, `apm/ui-ux-pro-max-cli/{apm.yml,skills/}` | `aitools-skills sync --formula ui-ux-pro-max-cli`, `apm install -g "$(brew --prefix ui-ux-pro-max-cli)/share/ui-ux-pro-max-cli/apm/ui-ux-pro-max-cli"`, or `uipro init --ai <agent>` |
+| `ui-ux-pro-max-cli` | `skills/{ui-ux-pro-max,banner-design,brand,design,design-system,slides,ui-styling}`, `apm/ui-ux-pro-max-cli/{apm.yml,skills/}` | `aitools-skills sync --formula ui-ux-pro-max-cli`, `apm install -g "$(brew --prefix artagon/aitools/ui-ux-pro-max-cli)/share/ui-ux-pro-max-cli/apm/ui-ux-pro-max-cli"`, or `uipro init --ai <agent>` |
 | `diagram-design` | `skills/diagram-design/`, `commands/`, `prompts/`, `.{claude,codex,factory,qoder}-plugin/`, `apm/diagram-design/{apm.yml,skills/}` | `aitools-skills sync --formula diagram-design`, `apm install -g "$(diagram-design --apm-path)"`, or `claude --plugin-dir "$(diagram-design --path)"` |
 | `agent-skills` | `skills/` (26 skills), `agents/`, `references/`, `commands/`, `hooks/`, `.{claude,codex}-plugin/`, `apm/agent-skills/{apm.yml,skills/}` | `aitools-skills sync --formula agent-skills`, `apm install -g "$(addy-agent-skills --apm-path)"`, or `addy-agent-skills --list` |
-| `paperclip` | `skills/{paperclip,paperclip-board,paperclip-create-agent,...}` (9 skills) | Symlink from `share/paperclip/skills` or `aitools-skills` / `agentsync` / `skillfile` |
-| `deeptutor` | `skills/deeptutor-cli/SKILL.md`, `apm/deeptutor/{apm.yml,skills/}` | `aitools-skills sync --formula deeptutor`, `apm install -g "$(brew --prefix deeptutor)/share/deeptutor/apm/deeptutor"`, or symlink |
-| `openviking` | `agent-plugins/`, `skills/` (7 skills), `plugins/{claude-code,codex,opencode,agent-hook}`, `examples/`, `.{claude-plugin,agents}/` | Symlink from `share/openviking/skills` or register plugin from `share/openviking/plugins/` |
+| `paperclip` | `skills/{paperclip,paperclip-board,paperclip-create-agent,paperclip-lite,...}` (10 skills) | Symlink from `share/paperclip/skills` or `aitools-skills` / `agentsync` / `skillfile` |
+| `deeptutor` | `skills/deeptutor-cli/SKILL.md`, `apm/deeptutor/{apm.yml,skills/}` | `aitools-skills sync --formula deeptutor`, `apm install -g "$(brew --prefix artagon/aitools/deeptutor)/share/deeptutor/apm/deeptutor"`, or symlink |
+| `openviking` | `agent-plugins/`, `skills/` (8 skills), `plugins/{claude-code,codex,opencode,agent-hook}`, `examples/`, `.{claude-plugin,agents}/` | The Claude Code and Codex paths both point to `plugins/agent-hook`. Register it once per client. |
 
 ### Repo-Hosted OpenAPM Tool Plugins (`plugins/`)
 
-This tap also ships **12** standalone, zero-coupling 4-harness plugins under [`plugins/`](plugins) published through [`apm.yml`](apm.yml), [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json), [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json), and [`.github/plugin/marketplace.json`](.github/plugin/marketplace.json) for native **Claude Code**, **OpenAI Codex**, **Antigravity (`agy`)**, **GitHub Copilot CLI**, and **OpenAPM** (`claude`, `codex`, `copilot`, `cursor`, `gemini`, `opencode`, and `antigravity`). After `brew tap artagon/aitools` (or `brew update`), every plugin is also available offline at `$(brew --repository artagon/aitools)/plugins/artagon-<name>`:
+This tap ships **17** opt-in plugins under [`plugins/`](plugins). OpenAPM uses [`apm.yml`](apm.yml). Native catalogs cover [Claude Code](.claude-plugin/marketplace.json), [Codex](.agents/plugins/marketplace.json), and [Copilot CLI](.github/plugin/marketplace.json). Antigravity can load a plugin directly. Find the local files at `$(brew --repository artagon/aitools)/plugins/artagon-<name>` after tapping or updating.
 
 ```sh
 # Claude Code (native marketplace):
@@ -513,18 +729,47 @@ apm install "$(brew --repository artagon/aitools)/plugins/artagon-ck" --target c
 | [`artagon-ast-grep`](plugins/artagon-ast-grep/README.md) | `artagon/aitools/ast-grep-valhalla` | 4 skills (`ast-grep`, `ast-grep-outline`, `ast-grep-rules`, `ast-grep-setup`) + read-only `ast-grep-doctor.sh` | Skills only |
 | [`artagon-basic-memory`](plugins/artagon-basic-memory/README.md) | `artagon/aitools/basic-memory` | `basic-memory` skill (local-stdio-only wrapper, `bm` CLI, `bm_*` MCP tools) | Skills only |
 | [`artagon-ck`](plugins/artagon-ck/README.md) | `artagon/aitools/ck` | 3 skills (`ck-search`, `ck-setup`, `ck-troubleshoot`) + `ck-doctor.sh` | Opt-in zero-fork `SessionStart` warm-up (`ARTAGON_CK_WARMUP=1`) |
+| [`artagon-code-editing`](plugins/artagon-code-editing/README.md) | Six tools in the [editing comparison](#editing-tool-comparison) | One skill per tool for structural rewrites, staged edits and hash-verified previews | Skills only |
+| [`artagon-document-search`](plugins/artagon-document-search/README.md) | `artagon/aitools/ir`, `artagon/aitools/grooveseek`, `artagon/aitools/meme`, `artagon/aitools/qrst` | One skill per retrieval engine, including the isolated ir pilot | Skills only |
 | [`artagon-entire-graph`](plugins/artagon-entire-graph/README.md) | `artagon/aitools/entire-graph` | 4 skills (`entire-graph-{search,diff,setup,stats}`) + pinned v0.6.0 references | Skills only |
 | [`artagon-fff`](plugins/artagon-fff/README.md) | `artagon/aitools/fff-mcp` | 2 skills (`fff-search`, `fff-setup`) | Skills only |
 | [`artagon-herdr`](plugins/artagon-herdr/README.md) | `artagon/aitools/herdr` | 8 skills (`herdr-{setup,config,plugins,remote,swarm,message,peer,track}`) + `scripts/herdr-swarm.sh` | Zero-fork `PreToolUse` (`Bash`) destructive-command guard |
 | [`artagon-hindsight`](plugins/artagon-hindsight/README.md) | `artagon/aitools/hindsight` | `hindsight` skill (loopback `127.0.0.1:8888`, `HINDSIGHT_MCP_HARNESS`, `hindsight_*` MCP tools) | Skills only |
+| [`artagon-language-servers`](plugins/artagon-language-servers/README.md) | Nine tap formulas in the [language server reference](#language-server-reference) | One skill per server for Rust, Python, Go, TypeScript, and Java | Skills only |
 | [`artagon-minijinja`](plugins/artagon-minijinja/README.md) | `artagon/aitools/minijinja-cli`, `artagon/aitools/python-minijinja` | 3 skills (`minijinja-cli`, `minijinja-python`, `minijinja-rust`) | Skills only |
+| [`artagon-projections`](plugins/artagon-projections/README.md) | `artagon/aitools/projections` | `projections-review` skill for structural Git reviews and scoped MCP setup | Skills only |
 | [`artagon-qmd`](plugins/artagon-qmd/README.md) | `artagon/aitools/qmd` | 3 skills (`qmd-{search,setup,troubleshoot}`) + `qmd-doctor.sh` | 2 read-only subagents (`qmd-researcher`, `qmd-troubleshooter`) |
 | [`artagon-squeez`](plugins/artagon-squeez/README.md) | `artagon/aitools/squeez` | `squeez` skill (on-demand CLI compression, 18 stdio MCP tools, RTK coexistence) | Skills only |
 | [`artagon-tgrep`](plugins/artagon-tgrep/README.md) | `artagon/aitools/tgrep` | 3 skills (`tgrep-{search,setup,troubleshoot}`) | Zero-fork `SessionStart` + `PostToolUse` (`Edit\|Write\|Bash`) refresh hook |
+| [`artagon-vale`](plugins/artagon-vale/README.md) | `artagon/aitools/vale`, `artagon/aitools/vale-ls` | CLI/MCP prose linting and LSP diagnostics skills | Skills only |
 
 Each plugin ships native manifests for all 4 harnesses (`.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.antigravity-plugin/plugin.json`, `.github/plugin/plugin.json`) with 1:1 metadata parity and no root `plugin.json`. Hook-bearing plugins (`artagon-ck`, `artagon-herdr`, `artagon-tgrep`) ship both `hooks/hooks.json` (Claude/Copilot/OpenAPM) and Antigravity-native root `hooks.json` pointing to direct-exec, self-contained `#!/bin/bash` (Bash 3.2+) entrypoints with zero-fork fast paths on non-matching calls and detached fd-closed background workers; none mutate live agent configs during `brew install`. For always-current offline plugin assets after `brew update`, point your harness or `apm install` at `$(brew --repository artagon/aitools)/plugins/artagon-<name>`.
 
 ---
+
+### Vale agent plugins
+
+The Vale formula stages the complete official Claude Code marketplace. Register
+the local copy and enable the plugins you want.
+
+```sh
+claude plugin marketplace add "$(brew --prefix artagon/aitools/vale)/share/vale/plugins/agent-tools"
+claude plugin install vale@agent-tools
+claude plugin install vale-lsp@agent-tools
+claude plugin install vale-onboard@agent-tools
+claude plugin install vale-tools@agent-tools
+```
+
+| Official plugin | Capabilities |
+| :--- | :--- |
+| `vale` | 14 skills, lint hooks, and Vale stdio MCP |
+| `vale-lsp` | Experimental editor diagnostics. Install `artagon/aitools/vale-ls` and put it on `PATH`. |
+| `vale-onboard` | Experimental style selection and onboarding pane |
+| `vale-tools` | Experimental lint and style test tools |
+
+Vale's [style and config registry](https://vale.sh/explorer) contains separate
+packages. Select the packages in your project config and run `vale sync`
+when you want Vale to download them. Prefer pinned release URLs for repeatable CI.
 
 ## Build Provenance & Verification
 
@@ -569,8 +814,10 @@ brew verify --bottle-tag=arm64_linux artagon/aitools/ripwire
 ./scripts/verify-provenance.sh --all-tags ripwire
 ./scripts/verify-provenance.sh --all --all-tags --require-cosign --homebrew
 
-# Export bundles once, then verify strictly offline (provide a separately verified trusted_root.jsonl):
-./scripts/verify-provenance.sh --save-bundles ./bundles ripwire
+# Download the bottle and verify the signed files attached to the release.
+./scripts/verify-provenance.sh --save-bundles ./bundles --require-cosign ripwire
+
+# Verify offline with a separately verified trusted root outside the bundle directory.
 ./scripts/verify-provenance.sh --offline \
   --bundle-dir ./bundles \
   --trusted-root /path/to/verified/trusted_root.jsonl \
@@ -578,20 +825,31 @@ brew verify --bottle-tag=arm64_linux artagon/aitools/ripwire
   ripwire
 ```
 
+If the GitHub attestations API reports a rate limit, use `--save-bundles`.
+It downloads the signed statements from the release and verifies them
+locally. This step still needs a network connection. Keep the signer,
+source branch and checksum checks enabled.
+
 ### 3. Direct CLI verification (`gh` and `cosign`)
 
+After the Ripwire export above, read the bottle filename from the checked-out
+formula. This includes the release version and any bottle rebuild number.
+
 ```sh
-gh attestation verify ripwire-0.6.10.arm64_tahoe.bottle.1.tar.gz \
+filename="$(./scripts/verify-provenance.sh --parse-only --json ripwire | jq -er '.results[0].release_filename')"
+bottle="./bundles/${filename}"
+gh attestation verify "${bottle}" \
+  --bundle "${bottle}.intoto.jsonl" \
   --repo artagon/homebrew-aitools \
   --cert-identity "https://github.com/artagon/homebrew-aitools/.github/workflows/sign-bottles.yml@refs/heads/main" \
   --source-ref "refs/heads/main" \
   --deny-self-hosted-runners
 
 cosign verify-blob \
-  --bundle ripwire-0.6.10.arm64_tahoe.bottle.1.tar.gz.sigstore.json \
+  --bundle "${bottle}.sigstore.json" \
   --certificate-identity "https://github.com/artagon/homebrew-aitools/.github/workflows/sign-bottles.yml@refs/heads/main" \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-  ripwire-0.6.10.arm64_tahoe.bottle.1.tar.gz
+  "${bottle}"
 ```
 
 ### Published bottle versions, certificates, and provenance proofs
@@ -836,8 +1094,8 @@ All published bottles are attested on `refs/heads/main` and indexed in the [GitH
 </details>
 
 **Scope & SBOM coverage notes**:
-- **Source-built formulae** attest compilation in `tests.yml` on GitHub-hosted `macos-26` (`arm64_tahoe`), `ubuntu-24.04-arm` (`arm64_linux`), and `ubuntu-24.04` (`x86_64_linux`) runners; **upstream-binary, wheel, and npm-bundle formulae** (`tgrep`, `ck`, `fff-mcp`, `agent-mail`, `br`, `bd`, `bv`, `herdr`, `agentsync`, `omp`, `pi-agent-rust`, `openviking`, `paperclip`, `printing-press-library`) attest bottle packaging of SHA-256-pinned upstream release archives, PyPI wheels, or npm tarballs; and **macOS casks** (`ghostty`, `hammerspoon`, `markdown-preview`, `agency-agents`, `deeptutor`, `open-design`) verify upstream release archives by pinned `sha256` checksums.
-- Go binaries (`agent-beacon`, `agent-tincan`, `bd`, `bv`, `entire-graph`, `nats`, `nats-server`, `tgrep`, `agenthooks`, `waza`, `magpie`, `openlit`), Python wheel metadata (`basic-memory`, `autoswarm`, `cairn`, `deeptutor`, `openviking`, `skillopt`, `mlflow`, `inspect-ai`, `arize-phoenix`), Node/Bun `package.json` inventories (`hindsight`, `claude-mem`, `paperclip`, `printing-press-library`, `qmd`, `langfuse-cli`, `phoenix-cli`), and `cargo-auditable` Rust binaries expose full package inventories to `syft`, whereas standard Rust/C/C++ binaries without embedded audit tables, pure-asset skill catalogs (`agency-agents`, `agent-skills`, `diagram-design`), and single-file `bun` bundles (`adrkit`, `ui-ux-pro-max-cli`) expose bottle archive and manifest files only.
+- **Source-built formulae** attest compilation in `tests.yml` on GitHub-hosted `macos-26` (`arm64_tahoe`), `ubuntu-24.04-arm` (`arm64_linux`), and `ubuntu-24.04` (`x86_64_linux`) runners; **upstream-binary, wheel, and npm-bundle formulae** (`tgrep`, `ck`, `fff-mcp`, `agent-mail`, `br`, `bd`, `bv`, `herdr`, `agentsync`, `omp`, `pi-agent-rust`, `openviking`, `paperclip`, `printing-press-library`, `ast-grep-mcp`, `trueline-mcp`, `rust-analyzer`, `rust-glancer`, `ty`, `pyrefly`, `typescript`, `jdtls`, `java-index`, `grooveseek`, `meme`, `qrst` on macOS, `projections`, `vale-ls`) attest bottle packaging of SHA-256-pinned upstream release archives, PyPI wheels, or npm tarballs; and **macOS casks** (`ghostty`, `hammerspoon`, `markdown-preview`, `agency-agents`, `deeptutor`, `open-design`, `headroom-zantos`) verify upstream release archives by pinned `sha256` checksums.
+- Go binaries (`gopls`, `morfx`, `vale`, `agent-beacon`, `agent-tincan`, `bd`, `bv`, `entire-graph`, `nats`, `nats-server`, `tgrep`, `agenthooks`, `waza`, `magpie`, `openlit`), Python wheel metadata (`basic-memory`, `autoswarm`, `cairn`, `deeptutor`, `openviking`, `skillopt`, `mlflow`, `inspect-ai`, `arize-phoenix`), Node/Bun `package.json` inventories (`ast-grep-mcp`, `trueline-mcp`, `hindsight`, `claude-mem`, `paperclip`, `printing-press-library`, `qmd`, `langfuse-cli`, `phoenix-cli`), and `cargo-auditable` Rust binaries expose full package inventories to `syft`, whereas standard Rust/C/C++ binaries without embedded audit tables, pure-asset skill catalogs (`agency-agents`, `agent-skills`, `diagram-design`), and single-file `bun` bundles (`adrkit`, `ui-ux-pro-max-cli`) expose bottle archive and manifest files only.
 
 ---
 
@@ -868,8 +1126,8 @@ All published bottles are attested on `refs/heads/main` and indexed in the [GitH
 | Symptom | Cause | Fix |
 | :--- | :--- | :--- |
 | `Cannot install ... conflicting formulae are installed` | Core `ast-grep`, `beads`, `beads_viewer`, `adr-tools`, `pixie`, `px`, `cln`, `pi-coding-agent`, `ov`, or `wiredtiger` owns the same binary name | Run `brew unlink <conflicting-formula>`, then `brew install artagon/aitools/<formula>` |
-| `brew install tgrep` (or `nats` / `herdr` / `hyperfine` / `agency-agents` / `deeptutor`) resolves to the wrong package | Unqualified name resolves to `homebrew/core` (or `homebrew/cask` for `ghostty` / `hammerspoon` / `markdown-preview`), or hits a dual formula/cask name (`agency-agents`, `deeptutor`) | Use `brew install artagon/aitools/<formula>` for CLI formulae or `brew install --cask artagon/aitools/<cask>` (`ghostty`, `hammerspoon`, `markdown-preview`, `agency-agents`, `deeptutor`, `open-design`) for desktop apps |
-| Homebrew ignores tap formulae (`Tap-Trust`) | Homebrew 7+ requires explicit tap trust | Run `brew trust --tap artagon/aitools` |
+| Homebrew selects the wrong package for a short name such as `tgrep` | A core formula or cask uses the same name, or the tap ships both a CLI and an app | Use `brew install artagon/aitools/<formula>` for the CLI or `brew install --cask artagon/aitools/<cask>` for the app. |
+| `brew info` reports an untrusted tap | Homebrew needs permission to load that package | [Trust the individual formula or cask](#quick-start) using its canonical name. |
 | `HOMEBREW_VERIFY_ATTESTATIONS=1` fails with GitHub auth error | `gh` is unauthenticated and `HOMEBREW_GITHUB_API_TOKEN` is unset | Run `gh auth login` or export `HOMEBREW_GITHUB_API_TOKEN` |
 | `<tool> update` or `px self update` exits `2` | In-place self-updaters are blocked so binaries stay managed by Homebrew | Upgrade with `brew upgrade artagon/aitools/<formula>` |
 | `hindsight-mcp` exits with `HINDSIGHT_MCP_HARNESS must be set` | Harness identity is required on stdio launch | Pass `HINDSIGHT_MCP_HARNESS=claude-code` (`codex`, `antigravity-cli`) in MCP `env` |

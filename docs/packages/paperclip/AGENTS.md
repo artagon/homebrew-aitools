@@ -3,7 +3,7 @@
 - **Kind:** Homebrew Formula (`Formula/paperclip.rb`)
 - **Upstream:** `https://github.com/paperclipai/paperclip` (`MIT`, npm `paperclipai`)
 - **Binary:** `paperclipai` (Node >= 24.11 server, React UI, embedded PostgreSQL 18, `paperclip-runnerd`)
-- **Passive skills:** `$(brew --prefix paperclip)/share/paperclip/skills` (9 skills: `paperclip`, `paperclip-board`, `paperclip-create-agent`, `paperclip-converting-plans-to-tasks`, `agentmail`, `para-memory-files`, `slack`, `complain`, `suggestion-box`)
+- **Passive skills:** `$(brew --prefix artagon/aitools/paperclip)/share/paperclip/skills` contains 10 skills, including `paperclip-lite`, `paperclip`, `paperclip-board`, `paperclip-create-agent`, `paperclip-converting-plans-to-tasks`, `agentmail`, `para-memory-files`, `slack`, `complain`, and `suggestion-box`.
 
 ## Configuration Paths & State
 
@@ -39,4 +39,4 @@
 2. **Never run `paperclipai install` or `paperclipai uninstall`:** Those upstream commands create a `~/.paperclip/cli` shadow shim and edit `~/.bashrc`/`~/.zshrc`.
 3. **Never run `paperclipai update`/`upgrade`/`self-update`:** Blocked (`exit 2`); use `brew upgrade artagon/aitools/paperclip`.
 4. **Linux note:** Codex's optional bundled `zsh` is pruned on Linux for glibc/tinfo bottle compatibility; Codex falls back cleanly to host `sh`/`bash`/`zsh`.
-5. **Agent skills:** Symlink or register skills explicitly from `$(brew --prefix paperclip)/share/paperclip/skills`.
+5. **Agent skills:** Symlink or register skills explicitly from `$(brew --prefix artagon/aitools/paperclip)/share/paperclip/skills`.

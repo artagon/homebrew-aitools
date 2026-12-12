@@ -1,6 +1,11 @@
 # `artagon-agent-beacon`
 
-Portable, local-first Agent Skills for [`Asymptote-Labs/agent-beacon`](https://github.com/Asymptote-Labs/agent-beacon) (`artagon/aitools/agent-beacon`, `v1.3.68`, `MIT`): hardened endpoint setup, local stdio MCP registration, cross-harness reviewed project memory, sandboxed dashboard lenses, and cross-runtime session handoff.
+These local-first [Agent Beacon](https://github.com/Asymptote-Labs/agent-beacon)
+skills cover endpoint setup, stdio MCP registration, reviewed project memory,
+dashboard lenses and session handoff between agents. Run
+`brew info artagon/aitools/agent-beacon` to check the current CLI version.
+The [source inventory](UPSTREAM.md) records the upstream release used to
+adapt the skills.
 
 ## Installation
 

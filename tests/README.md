@@ -13,6 +13,7 @@ rtk bats --tap tests/update_tap_docs.bats
 rtk bats --tap tests/tap_docs.bats
 rtk bats --tap tests/ci_workflow_plan.bats
 rtk bats --tap tests/cask_postflight_defaults.bats
+BATS_REQUIRE_APM=1 rtk bats --tap tests/plugin_apm_packaging.bats
 ```
 
 Override target interpreters or the Ripwire payload root with environment variables:
@@ -23,6 +24,14 @@ BATS_MODERN_BASH=/opt/homebrew/bin/bash \
 BATS_RIPWIRE_PKGSHARE=/opt/homebrew/opt/ripwire/share/ripwire \
   rtk bats --tap tests/*.bats
 ```
+
+The plugin suite uses Ruby to check direct README links and the
+[skill cases](skill-cases.md) for the editing, search, language server,
+Projections and Vale bundles. Each skill needs a prompt, a distinct near
+miss and an expected outcome. Use those cases in a disposable workspace
+to evaluate how an agent selects and uses each skill. The static check
+does not run an agent. With `BATS_REQUIRE_APM=1`, the suite requires OpenAPM
+for offline packaging and isolated install, audit and removal tests.
 
 ## 1. Agent installer integration suite (`tests/integration_agent_install.bats` + `tests/helpers/agent_install_helper.bash`)
 

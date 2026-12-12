@@ -1,0 +1,12 @@
+{
+  "name": "artagon-document-search",
+  "displayName": "Artagon Document Search",
+  "version": "0.1.0",
+  "description": "Portable skills for local document retrieval with ir, GrooveSeek, Meme, and QRST.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT"
+}

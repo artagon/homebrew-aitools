@@ -4,7 +4,7 @@
 - **Upstreams:** `msitarzewski/agency-agents` (catalog, `MIT`, untagged commit-pinned) and `msitarzewski/agency-agents-app` (Tauri desktop app, `MIT`, macOS 13+)
 - **Formula binaries:** `agency-agents`, `agency-agents-install`, `agency-agents-convert`
 - **Cask app:** `Agency Agents.app` (`com.zerologic.agency-agents-app`)
-- **Passive catalog:** `$(brew --prefix agency-agents)/share/agency-agents/` (`divisions.json`, `tools.json`, 18 persona divisions, `strategy/`, `examples/`, `scripts/`)
+- **Passive catalog:** `$(brew --prefix artagon/aitools/agency-agents)/share/agency-agents/` (`divisions.json`, `tools.json`, 18 persona divisions, `strategy/`, `examples/`, `scripts/`)
 
 ## Configuration Paths & State
 

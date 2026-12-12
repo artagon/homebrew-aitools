@@ -2,7 +2,11 @@
 
 Each guide below gives AI coding agents and operators the exact config file paths, environment variables, upstream defaults vs. `artagon/aitools` tap-hardened defaults, network/telemetry posture, opt-in activation commands, and caveats for each packaged tool.
 
-Formula packages also install a local copy at `$(brew --prefix <formula>)/share/doc/<formula>/AGENTS.md`. Published 3-OS formula bottles (`arm64_tahoe`, `arm64_linux`, `x86_64_linux`) carry SLSA v1 and Sigstore provenance verifiable via `HOMEBREW_VERIFY_ATTESTATIONS=1` or [`scripts/verify-provenance.sh`](../../scripts/verify-provenance.sh).
+Each formula listed below installs a short offline guide in
+`share/doc/<formula>/AGENTS.md`. The linked guides include more detail.
+Published bottles for `arm64_tahoe`, `arm64_linux` and `x86_64_linux` carry
+SLSA v1 and Sigstore provenance. Verify it with `HOMEBREW_VERIFY_ATTESTATIONS=1`
+or [`scripts/verify-provenance.sh`](../../scripts/verify-provenance.sh).
 
 | Package | Kind | Domain | Guide |
 | :--- | :--- | :--- | :--- |
@@ -18,8 +22,28 @@ Formula packages also install a local copy at `$(brew --prefix <formula>)/share/
 | `printing-press-library` | Formula | 4 (CLI Catalogs) | [`docs/packages/printing-press-library/AGENTS.md`](printing-press-library/AGENTS.md) |
 | `ui-ux-pro-max-cli` | Formula | 4 (Design Intelligence) | [`docs/packages/ui-ux-pro-max-cli/AGENTS.md`](ui-ux-pro-max-cli/AGENTS.md) |
 
-For offline inspection after installing any formula that installs a package guide (including `aitools-skills`), read `$(brew --prefix <formula>)/share/doc/<formula>/AGENTS.md` or run `brew info artagon/aitools/<formula>`.
+For example, after installing OpenViking, read
+`$(brew --prefix artagon/aitools/openviking)/share/doc/openviking/AGENTS.md`
+offline or run `brew info artagon/aitools/openviking`. The `aitools-skills`
+formula also installs a guide.
 
-For the 12 repo-hosted OpenAPM tool plugins (including [`artagon-agent-beacon`](../../plugins/artagon-agent-beacon/README.md) and [`artagon-squeez`](../../plugins/artagon-squeez/README.md)) and all passively staged `pkgshare` / `apm/<formula>/` skill bundles, see [`plugins/`](../../plugins) and [`README.md` — Bundled Agent Skills & Plugins](../../README.md#bundled-agent-skills--plugins).
+Before upgrading Beads to 1.4.0, follow the
+[backup and migration instructions](../../README.md#3-multi-agent-orchestration-messaging--workspaces).
+Each shared database needs one designated operator for the schema change.
+
+Compare [editing tools](../../README.md#editing-tool-comparison) for AST rewrites,
+count-checked replacements, and line or range references.
+See the [language server reference](../../README.md#language-server-reference)
+for editor launch commands and the [Markdown search pilot](../../README.md#markdown-search-pilot)
+for the QMD alternatives.
+
+See [Bundled Agent Skills & Plugins](../../README.md#bundled-agent-skills--plugins)
+for the 17 repo-hosted OpenAPM plugins and passive `pkgshare` bundles.
+The [code editing](../../plugins/artagon-code-editing/README.md),
+[language server](../../plugins/artagon-language-servers/README.md),
+[document search](../../plugins/artagon-document-search/README.md),
+[Projections](../../plugins/artagon-projections/README.md), and
+[Vale](../../plugins/artagon-vale/README.md) plugins provide tool-specific
+skills. Vale also stages the [official agent marketplace](../../README.md#vale-agent-plugins).
 
 For tap-wide hardening, bottle provenance, and maintenance invariants, see [`docs/agent-context.md`](../agent-context.md).

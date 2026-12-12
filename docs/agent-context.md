@@ -21,7 +21,9 @@ version numbers so parallel formula pull requests do not conflict.
   `~/.gemini*`, `~/.config/*`, `~/.hammerspoon`, shell profiles,
   `~/.homebrew/trust.json`, or `~/.sigstore`). Activation happens only through
   explicit user-invoked commands (such as `ripwire-agent-install` or
-  `scripts/install-agent-skills.sh`). Cask `postflight_steps` write only the
+  `scripts/install-agent-skills.sh`). Both Ripwire installers must leave
+  Claude settings unchanged unless the user selects `--hook`. Test each
+  entry point with the full hooks payload. Cask `postflight_steps` write only the
   cask app's own `UserDefaults` and guarded single-UTI LaunchServices defaults
   (opt-out via `HOMEBREW_*_SKIP_DEFAULTS=1`).
 - **Build & runtime wrapper defaults**: Where upstream tools perform startup
@@ -148,6 +150,58 @@ version numbers so parallel formula pull requests do not conflict.
   filename contains both. See the [package guide](packages/headroom-zantos/AGENTS.md)
   for the cask’s install flags.
 
+## Beads upgrades
+
+Homebrew upgrades the executable only. Before installing `bd` 1.4.0, follow
+the [backup and migration sequence](../README.md#3-multi-agent-orchestration-messaging--workspaces).
+Keep `BD_ALLOW_MIGRATE` and `BD_ALLOW_REMOTE_MIGRATE` unset. An operator must
+authorize the one-way migration. Only one clone migrates a Dolt remote.
+
+## Editing tools
+
+The [editing comparison](../README.md#editing-tool-comparison) covers six
+CLI and MCP workflows. The `ast-grep-mcp` and `rust-fs-mcp` wrappers select
+`ast-grep-valhalla`. Their overrides are `AST_GREP_BIN` and
+`RUST_FS_MCP_AST_GREP`, respectively. TrueLine runs the published Node
+bundles directly. Hashline disables startup checks and blocks its in-place
+updater. Morfx stages MCP edits for review and skips project `.env` loading.
+The ast-bro parser is independent of the tap's Java grammar.
+
+Test previews on a disposable checkout and compare source bytes before and
+after each call. Keep a fresh anchor or range for each edit. A Hashline
+text range checks only the first line, so compare every line of the diff.
+
+## Language servers and document search
+
+The [language server reference](../README.md#language-server-reference) lists
+stdio entry points. The `gopls` source build removes startup Go telemetry.
+TypeScript packages the native compiler with its adjacent declaration files.
+Java-index uses a native relay and a JVM daemon on a Unix socket. Give each
+JDT LS worktree a separate `-data` directory.
+
+The [navigation pilot](language-server-pilot.md) checks the returned file
+and declaration line. Record initialization and the first correct definition
+separately. A Rust workspace can still be loading after a successful lookup.
+
+The [Markdown search pilot](../README.md#markdown-search-pilot) uses a separate
+`IR_CONFIG_DIR`. The `ir` source build binds its MCP HTTP listener to
+`127.0.0.1`. GrooveSeek and Meme's Linux release binaries require glibc 2.39.
+QRST uses the Apple Silicon release and a locked Linux source build. The
+Linux build verifies the static ONNX Runtime download through `ort-sys`.
+
+Projections compares repository-defined structures across Git revisions. The
+[Projections review skill](../plugins/artagon-projections/skills/projections-review/SKILL.md)
+starts without `--trust` and uses project-scoped stdio MCP only when requested.
+The viewer listens on `127.0.0.1`.
+
+Vale stages its pinned [official agent marketplace](../README.md#vale-agent-plugins)
+under `pkgshare/plugins/agent-tools`. Register it explicitly to enable its
+hooks or modules. Vale LS uses the tap's Vale binary. The separate
+[`artagon-vale`](../plugins/artagon-vale/README.md) bundle contains two skills.
+
+The [skill cases](../tests/skill-cases.md) cover routing, near misses, and
+expected behavior. Keep them outside the distributed plugin directories.
+
 ## Java grammar patch
 
 - The patch is the `__END__` section of `Formula/tree-sitter-java-valhalla.rb`. It
@@ -235,9 +289,11 @@ version numbers so parallel formula pull requests do not conflict.
 - Publish with `gh workflow run publish.yml -f pull_request=<number> -f head_sha=<sha>`;
   GitHub dispatches only workflows that exist on `main`. Merging a formula pull
   request directly skips bottle publishing and leaves `Formula/*.rb` unbottled.
-- Installs need the tap trusted (`brew trust`); isolated verification jobs export
-  `USER="${USER:-$(id -un)}"` (`trust/store.rb` requires `ENV.fetch("USER")`) and
-  a temporary `XDG_CONFIG_HOME` while preserving `GH_CONFIG_DIR`.
+- Fully qualified installs grant [package-level trust](https://docs.brew.sh/Tap-Trust).
+  For pre-install lookups, see the [individual trust commands](../README.md#quick-start).
+  Isolated verification jobs export `USER="${USER:-$(id -un)}"`
+  (`trust/store.rb` requires `ENV.fetch("USER")`) and a temporary
+  `XDG_CONFIG_HOME` while preserving `GH_CONFIG_DIR`.
 
 ## Build provenance
 
@@ -264,6 +320,10 @@ version numbers so parallel formula pull requests do not conflict.
   `cargo-auditable` Rust binaries carry full embedded module lists, whereas
   compiled C/C++/Rust binaries without audit tables and single-file JS bundles
   report archive-level and package/lockfile metadata visible in the bottle tarball.
+- If the GitHub attestations API reaches its rate limit, use
+  [`--save-bundles`](../README.md#2-multi-layer--air-gapped-offline-verification-scriptsverify-provenancesh)
+  to verify signed release files. This online export keeps the same workflow
+  identity and source branch requirements.
 - Air-gapped verification (`scripts/verify-provenance.sh --offline`) requires an
   explicit `--trusted-root` outside `--bundle-dir`, passes `trusted_root.jsonl` to
   `gh attestation verify --custom-trusted-root`, and extracts the Sigstore Public

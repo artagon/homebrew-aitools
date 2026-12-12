@@ -15,14 +15,21 @@ Live formula and macOS cask definitions, upstream versions, SHA-256 checksums, a
 
 ## Capability Domains
 
-1. **Code Intelligence, Valhalla Java AST & Safe Editing** (`9` formulae) — structural AST search/rewriting, call-graph orientation, trigram/hybrid code search, file ranking MCP servers, and hash-anchored patching
-2. **Agent Memory, Context Databases & Token Compression** (`6` formulae) — local knowledge graphs, cross-session memory, agent-native context/RAG databases, vector + BM25 Markdown retrieval, and CLI output token compression
+1. **Code Intelligence, Valhalla Java AST & Safe Editing** (`25` formulae) — language servers for Rust, Python, Go, TypeScript, Java, and prose, plus structural review, rewrites, call graphs, code search, and hash-anchored editing
+2. **Agent Memory, Context Databases & Token Compression** (`10` formulae) — local knowledge graphs, cross-session memory, BM25 and vector retrieval for Markdown and mixed document collections, and CLI output compression
 3. **Multi-Agent Orchestration, Messaging & Workspaces** (`12` formulae) — multi-agent control planes, agent mail servers, Tailscale MCP relays, pub/sub NATS buses, terminal session multiplexers, Git worktrees, and Beads task graphs
 4. **Agent Skills, Personas & Design Intelligence** (`10` formulae) — tap skill registrar (`aitools-skills`), skill managers/compilers/optimizers, native OpenAPM (`pkgshare/apm/<formula>/`) skill packs, multi-division persona catalogs, UI/UX & editorial diagram intelligence, and generated Go CLI catalogs
 5. **Evaluation Harnesses & OpenTelemetry Observability** (`8` formulae) — live coding-agent trial runners, workflow/skill benchmarkers, versioned skill registries, and local OTLP trace collectors, cross-harness telemetry & memory, and workbenches
 6. **Coding Agents, Subscription Gateways & AI Companions** (`4` formulae) — subscription-first OAuth routers, terminal coding agents without API-key spend, and agent-native learning companions
-7. **Governance, Security Hooks, Templating & Build Speed** (`6` formulae) — ADR governance, credential-guarding hooks, sandboxed MiniJinja CLI and Python 3 template engines, content-addressed build caches, and statistical CLI benchmarking
+7. **Governance, Security Hooks, Templating & Build Speed** (`7` formulae) — ADR governance, Vale prose linting, credential-guarding hooks, sandboxed MiniJinja CLI and Python 3 template engines, content-addressed build caches, and statistical CLI benchmarking
 8. **macOS Native Desktop Casks** (`7` casks) — signed and notarized macOS apps for terminals, automation, Markdown, personas, learning, design, and AI usage monitoring
+
+Compare [CLI and MCP editing tools](README.md#editing-tool-comparison) for
+structural rewrites, staged refactoring, and hash-verified patches.
+Use the [language server reference](README.md#language-server-reference) for
+stdio launch commands and the [Markdown search pilot](README.md#markdown-search-pilot)
+to evaluate `ir`, GrooveSeek, Meme, and QRST alongside QMD.
+Before upgrading Beads, [back up each store and coordinate the migration](README.md#3-multi-agent-orchestration-messaging--workspaces).
 
 ## Packaged Tools
 
@@ -109,25 +116,25 @@ This tap currently packages **83** tools: **76** formulae (**75** bottled, **1**
 | [`vale`](Formula/vale.rb) | Formula | `3.31.0` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [vale.sh](https://vale.sh/) — Syntax-aware prose linter with official coding-agent plugins |
 | [`waza`](Formula/waza.rb) | Formula | `0.42.5` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [microsoft.github.io/waza](https://microsoft.github.io/waza/) — Evaluate and benchmark AI agent workflows, custom agents, and skills |
 | [`worktrunk`](Formula/worktrunk.rb) | Formula | `0.84.0` | `Apache-2.0 OR MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [worktrunk.dev](https://worktrunk.dev) — CLI for Git worktree management, designed for parallel AI agent workflows |
-| [`agency-agents`](Casks/agency-agents.rb) | Cask | `0.3.2` | — | macOS cask | [agencyagents.app](https://agencyagents.app/) — Native desktop manager for installing and tracking AI agent personas |
-| [`deeptutor`](Casks/deeptutor.rb) | Cask | `1.7.4` | — | macOS cask | [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) — Agent-native intelligent learning companion desktop app |
+| [`agency-agents`](Casks/agency-agents.rb) | Cask | `0.3.3` | — | macOS cask | [agencyagents.app](https://agencyagents.app/) — Native desktop manager for installing and tracking AI agent personas |
+| [`deeptutor`](Casks/deeptutor.rb) | Cask | `1.7.6` | — | macOS cask | [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) — Agent-native intelligent learning companion desktop app |
 | [`ghostty`](Casks/ghostty.rb) | Cask | `1.4.0` | — | macOS cask | [ghostty.org](https://ghostty.org/) — Terminal emulator that uses platform-native UI and GPU acceleration |
 | [`hammerspoon`](Casks/hammerspoon.rb) | Cask | `1.1.1` | — | macOS cask | [www.hammerspoon.org](https://www.hammerspoon.org/) — Desktop automation application |
 | [`headroom-zantos`](Casks/headroom-zantos.rb) | Cask | `1.8.5,52` | — | macOS cask | [headroom.zantos.co](https://headroom.zantos.co/) — Menu bar monitor for AI usage limits and API spend |
-| [`markdown-preview`](Casks/markdown-preview.rb) | Cask | `0.0.74` | — | macOS cask | [markdownpreview.app](https://markdownpreview.app/) — Markdown previewer with bundled Quick Look extension |
-| [`open-design`](Casks/open-design.rb) | Cask | `0.27.2` | — | macOS cask | [open-design.ai](https://open-design.ai/) — Collaborative AI design agent workspace |
+| [`markdown-preview`](Casks/markdown-preview.rb) | Cask | `0.0.77` | — | macOS cask | [markdownpreview.app](https://markdownpreview.app/) — Markdown previewer with bundled Quick Look extension |
+| [`open-design`](Casks/open-design.rb) | Cask | `0.27.4` | — | macOS cask | [open-design.ai](https://open-design.ai/) — Collaborative AI design agent workspace |
 <!-- END ABOUT_INVENTORY -->
 
 ## Pipeline & Verification
 
 - **Continuous verification**: Pull requests run `lint` (`ubuntu-24.04`), structural `ast-grep` rules ([`sgconfig.yml`](sgconfig.yml)), isolated `bats-core` suites (including OpenAPM plugin packaging and hook tests in [`tests/plugin_apm_packaging.bats`](tests/plugin_apm_packaging.bats) and tap documentation completeness checks in [`tests/tap_docs.bats`](tests/tap_docs.bats)), and Linux `brew test-bot` builds (`ubuntu-24.04`, `ubuntu-24.04-arm`) via [`.github/workflows/tests.yml`](.github/workflows/tests.yml), opting into `macos-26` (`arm64_tahoe`) bottle builds via `include_macos=true` or the `build-macos-bottles` PR label before publishing.
-- **OpenAPM & 4-harness plugin marketplace**: Twelve standalone per-tool plugins under [`plugins/`](plugins) (shipping native `.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`, and `.github/plugin` manifests, zero-fork Bash 3.2 opt-in hooks on `artagon-{ck,herdr,tgrep}` with Antigravity root `hooks.json`, and read-only subagents on `artagon-qmd`) are cataloged in [`apm.yml`](apm.yml), [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json), [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json), and [`.github/plugin/marketplace.json`](.github/plugin/marketplace.json) for native Claude, Codex, Antigravity (`agy`), and Copilot CLI installs, 7-target OpenAPM (`apm marketplace add artagon/homebrew-aitools`) and zero-hook single-skill installs, and always-current offline access at `$(brew --repository artagon/aitools)/plugins/artagon-<name>`.
+- **OpenAPM and native marketplaces** package 17 opt-in plugins with skills for supported tools. The [editing](plugins/artagon-code-editing/README.md), [language servers](plugins/artagon-language-servers/README.md), [document search](plugins/artagon-document-search/README.md), [Projections](plugins/artagon-projections/README.md), and [Vale](plugins/artagon-vale/README.md) bundles cover 22 tools. The Vale formula stages [four official Vale plugins](README.md#vale-agent-plugins).
 - **Automated publishing & daily livecheck**: Bottles are attested via [`.github/workflows/sign-bottles.yml`](.github/workflows/sign-bottles.yml), published atomically through [`.github/workflows/publish.yml`](.github/workflows/publish.yml) (with backfill via [`.github/workflows/attest.yml`](.github/workflows/attest.yml)), and checked daily for upstream releases via [`.github/workflows/autobump.yml`](.github/workflows/autobump.yml).
 
 ## Quick Links
 
 - [`README.md`](README.md) — quickstart, 8-domain taxonomy, categorized formula catalog, MCP server registration, bundled skills, repo-hosted OpenAPM plugins, and bottle provenance table
-- [`apm.yml`](apm.yml) & [`plugins/`](plugins) — OpenAPM marketplace definition (`artagon-aitools`) and 12 standalone per-tool plugins (`artagon-{agent-beacon,ast-grep,basic-memory,ck,entire-graph,fff,herdr,hindsight,minijinja,qmd,squeez,tgrep}`)
+- [`apm.yml`](apm.yml) and [`plugins/`](plugins) contain the OpenAPM catalog and 17 plugin bundles (`artagon-{agent-beacon,ast-grep,basic-memory,ck,code-editing,document-search,entire-graph,fff,herdr,hindsight,language-servers,minijinja,projections,qmd,squeez,tgrep,vale}`).
 - [`docs/packages/README.md`](docs/packages/README.md) — per-package `AGENTS.md` guides with configuration paths, upstream vs. tap-hardened defaults, and opt-in setup rules
 - [`AGENTS.md`](AGENTS.md) & [`CLAUDE.md`](CLAUDE.md) — tap maintenance contract for contributors and coding agents
 - [`TOOLS.md`](TOOLS.md) & [`docs/ast-grep.md`](docs/ast-grep.md) — code-intelligence tool routing, static-analysis boundaries, and structural rules

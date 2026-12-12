@@ -1,0 +1,12 @@
+{
+  "name": "artagon-language-servers",
+  "version": "0.1.0",
+  "description": "Portable skills for Rust, Python, Go, TypeScript, and Java language servers in artagon/aitools.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/"
+}

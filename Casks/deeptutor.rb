@@ -1,9 +1,9 @@
 cask "deeptutor" do
   arch arm: "Apple-Silicon", intel: "Intel"
 
-  version "1.7.4"
-  sha256 arm:   "afe5bb50e9b29af77dbf1a03ab1e04e4db6112dcacb61d11ef7f822b9321dd79",
-         intel: "ecc86b15873e80d0d8353af06d7a191276bd74bc08f5c577c28eea060bfe66aa"
+  version "1.7.6"
+  sha256 arm:   "6f6068be43ed72782df15bdea82c6d2ece876652c0bbce79c6041d15afa5ec51",
+         intel: "8efb417225ccfc94b74f59e2fc14df6cf37e311ede9d11994616a437792d57b5"
 
   url "https://github.com/HKUDS/DeepTutor/releases/download/v#{version}/Open-DeepTutor-MacOS-#{arch}-v#{version}.dmg"
   name "Open DeepTutor"
