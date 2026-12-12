@@ -153,6 +153,19 @@ class Openviking < Formula
                                     "examples/workspace-config.example.json"
     end
 
+    # Dev mode requires model and vector-store settings even for a local health check.
+    (pkgshare/"examples/ov.local.conf.example").write JSON.pretty_generate({
+      server:    { host: "127.0.0.1", port: 1933, cors_origins: [] },
+      storage:   { workspace: "./data", vectordb: { backend: "local" } },
+      vlm:       { provider: "litellm", model: "ollama/llama3.1", api_base: "http://127.0.0.1:11434" },
+      embedding: {
+        dense: {
+          provider: "ollama", model: "nomic-embed-text", dimension: 768,
+          api_base: "http://127.0.0.1:11434/v1"
+        },
+      },
+    })
+
     (doc/"AGENTS.md").write <<~MARKDOWN
       # `openviking` (`artagon/aitools/openviking`)
 
@@ -161,6 +174,7 @@ class Openviking < Formula
       - **Non-interactive CLI requirement:** Set `OPENVIKING_LANG=en` (or run `ov language en` once) so non-interactive `ov`/`openviking` does not exit `2`.
       - **Hardening:** `openviking-server` defaults `--host 127.0.0.1` (`OPENVIKING_HOST` / `--host` overrides), `openviking-gateway` defaults `OPENVIKING_GATEWAY_HOST=127.0.0.1`, all 4 wrappers disable telemetry/OTel (`DO_NOT_TRACK=1`, `OTEL_SDK_DISABLED=true`, `SCARF_NO_ANALYTICS=true`, `LITELLM_LOCAL_MODEL_COST_MAP=True`) and block top-level `update`/`self-update`/`upgrade` (`exit 2`, preserving `ov skills update`).
       - **Workspace hygiene:** Set an explicit absolute `storage.workspace` in `ov.conf` to avoid `./data` in the current repo.
+      - For **local models**, copy `#{opt_pkgshare}/examples/ov.local.conf.example` to `ov.conf`. It uses local vector storage and Ollama on loopback. Configure both models before starting the worker.
       - **Passive assets:** `#{opt_pkgshare}/{agent-plugins,skills,plugins,examples}`
       - **Upgrade:** `brew upgrade artagon/aitools/openviking`
     MARKDOWN
@@ -335,6 +349,11 @@ class Openviking < Formula
       First non-interactive CLI invocation requires a display language (`ov language en`
       or `OPENVIKING_LANG=en`).
 
+      For local dev mode, copy #{opt_pkgshare}/examples/ov.local.conf.example
+      and set storage.workspace. It uses local vector storage. Before starting
+      the worker, run Ollama on 127.0.0.1:11434 with llama3.1 and nomic-embed-text.
+      This formula installs neither model.
+
       Note: `bin/ov` conflicts with Homebrew core's `ov` terminal pager; use `openviking`
       or keep only one formula linked.
 
@@ -402,10 +421,16 @@ class Openviking < Formula
     # root_api_key, the wrapper enforces --host 127.0.0.1 so local dev mode starts cleanly.
     port = free_port
     ov_conf = testpath/"ov.conf"
-    ov_conf.write JSON.pretty_generate({
-      server:  { host: "0.0.0.0", port: port },
-      storage: { workspace: (testpath/"data").to_s },
-    })
+    config = JSON.parse((pkgshare/"examples/ov.local.conf.example").read)
+    assert_equal "127.0.0.1", config.dig("server", "host")
+    assert_empty config.dig("server", "cors_origins")
+    assert_equal "local", config.dig("storage", "vectordb", "backend")
+    assert_equal "http://127.0.0.1:11434", config.dig("vlm", "api_base")
+    assert_equal "http://127.0.0.1:11434/v1", config.dig("embedding", "dense", "api_base")
+    # Exercise the real API without starting background jobs that call a model server.
+    config.fetch("server").merge!("host" => "0.0.0.0", "port" => port, "roles" => ["api"])
+    config.fetch("storage")["workspace"] = (testpath/"data").to_s
+    ov_conf.write JSON.pretty_generate(config)
 
     cli_conf = testpath/"ovcli.conf"
     cli_conf.write JSON.pretty_generate({ url: "http://127.0.0.1:#{port}" })
