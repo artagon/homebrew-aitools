@@ -3,7 +3,7 @@
 - **Kind:** Homebrew Formula (`Formula/openviking.rb`)
 - **Upstream:** `https://github.com/volcengine/OpenViking` (`AGPL-3.0-only`)
 - **Binaries:** `openviking`, `ov` (conflicts with Homebrew core `ov` pager), `openviking-server`, `openviking-gateway`
-- **Passive assets:** `$(brew --prefix openviking)/share/openviking/` (`agent-plugins/`, `skills/` [8 skills, including `ov-live-context-arranger`], `plugins/{claude-code,codex,opencode,agent-hook}`, `examples/`, `.claude-plugin/`, `.agents/`)
+- **Passive assets:** `$(brew --prefix artagon/aitools/openviking)/share/openviking/` (`agent-plugins/`, `skills/` [8 skills, including `ov-live-context-arranger`], `plugins/{claude-code,codex,opencode,agent-hook}`, `examples/`, `.claude-plugin/`, `.agents/`)
 
 ## Configuration Paths & State
 

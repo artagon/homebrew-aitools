@@ -3,7 +3,7 @@
 - **Kind:** Homebrew Formula (`Formula/agent-skills.rb`)
 - **Upstream:** `https://github.com/addyosmani/agent-skills` (`MIT`)
 - **Binary:** `addy-agent-skills` (read-only path/catalog inspector)
-- **Passive assets:** `$(brew --prefix agent-skills)/share/agent-skills/`
+- **Passive assets:** `$(brew --prefix artagon/aitools/agent-skills)/share/agent-skills/`
   - `skills/` — 26 SDLC workflow skills (`spec-driven-development`, `test-driven-development`, `code-review-and-quality`, etc.)
   - `agents/` — 5 specialist review personas
   - `references/` — 8 engineering guides including `agent-first-clis.md` and `definition-of-done.md`

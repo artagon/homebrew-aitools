@@ -39,4 +39,4 @@
 2. **Never run `paperclipai install` or `paperclipai uninstall`:** Those upstream commands create a `~/.paperclip/cli` shadow shim and edit `~/.bashrc`/`~/.zshrc`.
 3. **Never run `paperclipai update`/`upgrade`/`self-update`:** Blocked (`exit 2`); use `brew upgrade artagon/aitools/paperclip`.
 4. **Linux note:** Codex's optional bundled `zsh` is pruned on Linux for glibc/tinfo bottle compatibility; Codex falls back cleanly to host `sh`/`bash`/`zsh`.
-5. **Agent skills:** Symlink or register skills explicitly from `$(brew --prefix paperclip)/share/paperclip/skills`.
+5. **Agent skills:** Symlink or register skills explicitly from `$(brew --prefix artagon/aitools/paperclip)/share/paperclip/skills`.

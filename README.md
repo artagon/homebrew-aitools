@@ -634,9 +634,17 @@ agy mcp add hashline --command "$(brew --prefix)/opt/hashline/bin/hashline" --ar
 
 ## Bundled Agent Skills & Plugins
 
-Formulae staging reusable `SKILL.md` bundles, native OpenAPM (`pkgshare/apm/<formula>/{apm.yml,skills/}`) packages, guides, or harness plugins passively under `pkgshare` without touching live agent directories (manage tap-wide opt-in skill registration with `aitools-skills` / `brew aitools-skills`; per-package config paths, defaults, and agent rules live in [`docs/packages/README.md`](docs/packages/README.md) and `$(brew --prefix <formula>)/share/doc/<formula>/AGENTS.md` for new packages; `magpie`, `omp`, `kache`, and `agenthooks` also stage local-first config templates, JSON schemas, or Go hook modules under `share/<formula>/`):
+The formulae below stage skills, OpenAPM packages and plugins under
+`pkgshare`. Homebrew leaves live agent directories unchanged. Use
+`aitools-skills` or `brew aitools-skills` to register skills explicitly.
 
-| Formula | Installed Asset Path (`$(brew --prefix <formula>)/share/<formula>/...`) | Opt-In Activation |
+The [package guides](docs/packages/README.md) list configuration paths,
+defaults and available offline guides. Magpie, OMP, Kache and Agenthooks
+also include configuration templates, JSON schemas or Go hook modules.
+The paths below are relative to each formula's share directory. For example,
+Hashline uses `$(brew --prefix artagon/aitools/hashline)/share/hashline/`.
+
+| Formula | Installed Asset Path | Opt-In Activation |
 | :--- | :--- | :--- |
 | `ripwire` | `skills/ripwire-*`, `apm/ripwire/{apm.yml,skills/}`, `hooks/*` | `ripwire-agent-install --claude --codex --agy --opencode --gemini --qwen`, `aitools-skills sync --tap artagon/aitools --formula ripwire`, or `apm install` |
 | `entire-graph` | `skills/entire-graph-{search,diff,setup,stats}`, `apm/entire-graph/{apm.yml,skills/}`, `plugins/artagon-entire-graph/`, `hooks/hooks.json`, `.claude-plugin/`, `scripts/` | Opt-in `entire-graph setup --repo .`, `aitools-skills sync --tap artagon/aitools --formula entire-graph`, or `apm install` |

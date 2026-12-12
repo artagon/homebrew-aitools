@@ -2,7 +2,10 @@
 
 Each guide below gives AI coding agents and operators the exact config file paths, environment variables, upstream defaults vs. `artagon/aitools` tap-hardened defaults, network/telemetry posture, opt-in activation commands, and caveats for each packaged tool.
 
-Formulas that include a package guide install a local copy at `$(brew --prefix <formula>)/share/doc/<formula>/AGENTS.md`. Published 3-OS formula bottles (`arm64_tahoe`, `arm64_linux`, `x86_64_linux`) carry SLSA v1 and Sigstore provenance verifiable via `HOMEBREW_VERIFY_ATTESTATIONS=1` or [`scripts/verify-provenance.sh`](../../scripts/verify-provenance.sh).
+Formulae with a package guide install a copy in `share/doc/<formula>/AGENTS.md`.
+Published bottles for `arm64_tahoe`, `arm64_linux` and `x86_64_linux` carry
+SLSA v1 and Sigstore provenance. Verify it with `HOMEBREW_VERIFY_ATTESTATIONS=1`
+or [`scripts/verify-provenance.sh`](../../scripts/verify-provenance.sh).
 
 | Package | Kind | Domain | Guide |
 | :--- | :--- | :--- | :--- |
@@ -18,7 +21,10 @@ Formulas that include a package guide install a local copy at `$(brew --prefix <
 | `printing-press-library` | Formula | 4 (CLI Catalogs) | [`docs/packages/printing-press-library/AGENTS.md`](printing-press-library/AGENTS.md) |
 | `ui-ux-pro-max-cli` | Formula | 4 (Design Intelligence) | [`docs/packages/ui-ux-pro-max-cli/AGENTS.md`](ui-ux-pro-max-cli/AGENTS.md) |
 
-For offline inspection after installing any formula that installs a package guide (including `aitools-skills`), read `$(brew --prefix <formula>)/share/doc/<formula>/AGENTS.md` or run `brew info artagon/aitools/<formula>`.
+For example, after installing OpenViking, read
+`$(brew --prefix artagon/aitools/openviking)/share/doc/openviking/AGENTS.md`
+offline or run `brew info artagon/aitools/openviking`. The `aitools-skills`
+formula also installs a guide.
 
 Compare [editing tools](../../README.md#editing-tool-comparison) for AST rewrites,
 count-checked replacements, and line or range references.
