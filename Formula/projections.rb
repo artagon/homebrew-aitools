@@ -8,6 +8,13 @@ class Projections < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/projections-0.4.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "2cc22670781198285b7d08d2daee1aaaf1a24bd0ddf7d36d65d9fc5d3a1cbe7b"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "b82d57ab60cd6f2246aeab123531df534d940c0cb4cf0fd2c43f47d9538f81a0"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "c089933f4d23aef1c9998bd8b3e7fbeef5b6b078465159229790fed693e2bbad"
+  end
+
   on_macos do
     on_arm do
       url "https://github.com/githubnext/projections/releases/download/v0.4.0/projections-cli-aarch64-apple-darwin.tar.xz"
