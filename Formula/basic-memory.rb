@@ -11,6 +11,13 @@ class BasicMemory < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/basic-memory-1.1.0"
+    sha256 cellar: :any, arm64_tahoe:  "ea4684890aa02213c420a10adccc01bd41c76f0741dba03b31cbb022cf1fa5de"
+    sha256 cellar: :any, arm64_linux:  "50acd4a1975eb6591b3152c2a2efd0700967f82745692edaddff4ffc17df72be"
+    sha256 cellar: :any, x86_64_linux: "ea374741adc7daab4206a40443daf2138483c7395e2b73215371f8fe61100d66"
+  end
+
   depends_on "uv" => :build
 
   on_linux do

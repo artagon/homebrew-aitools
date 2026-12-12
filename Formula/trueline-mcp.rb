@@ -10,6 +10,13 @@ class TruelineMcp < Formula
     strategy :npm
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/trueline-mcp-2.13.1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "b4be9019e97fbd6aa2506e3f83ba1a392f53f9a5e5894232229f501e9cdcad85"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "da53deb5e4c145b756c387c41916b916b2a33508724565550c8a205b3549c960"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "b88c462cbbd785d5aab0f508d1e8438b5be2a8797847aafd07a5f8647d85b7d7"
+  end
+
   depends_on "node"
 
   def install

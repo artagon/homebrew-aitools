@@ -10,6 +10,13 @@ class Vale < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/vale-3.31.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "3f3c58b7a5006ea2b0af4e6b27bbd501d54c93c1dff138371f96e2d670bf3a24"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "db429afb9384baa47c9c456c47bdd213b8eef89e980194919bbbcb0fa3543295"
+    sha256 cellar: :any,                 x86_64_linux: "d807d0777ed93fbf9724e3ae9cf3476e86790b3802bf518398828a33b6e8705f"
+  end
+
   depends_on "go" => :build
   depends_on "jq"
 

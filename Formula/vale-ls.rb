@@ -8,6 +8,13 @@ class ValeLs < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/vale-ls-0.6.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "9a3c697f2dd72f9618fb377fca8b02a6de01de5e6ca604e5c27aeeacdf443094"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "dcacfeb9ba89b90efa25b9d7408b33d4eb6e2c2c6d7edae7b3b44e038961a12e"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "c6fa54914a3314af2bbb9f3e071cd9a8221537ba11396b5b7c83778bfbbe4d25"
+  end
+
   depends_on "artagon/aitools/vale"
 
   on_macos do

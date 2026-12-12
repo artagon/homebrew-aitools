@@ -11,6 +11,13 @@ class Worktrunk < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/worktrunk-0.84.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "e1552496d3257007632f2bbbb4887242b5c79a179c17f554c9c2788d9194a352"
+    sha256 cellar: :any,                 arm64_linux:  "c3c331873b56d716d974bfb27af1c59e900ed9e182c1f6b3519b2d2bfb398066"
+    sha256 cellar: :any,                 x86_64_linux: "39c7f3ee8118ea891611687e2bfacfd31b1c1bf2bf0a5a1b9e3626f842cd41c5"
+  end
+
   depends_on "rust" => :build
 
   conflicts_with "wiredtiger", because: "both install `wt` binaries"
