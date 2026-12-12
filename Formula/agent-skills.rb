@@ -37,7 +37,7 @@ class AgentSkills < Formula
       # `agent-skills` (`artagon/aitools/agent-skills`)
 
       - **Binary:** `addy-agent-skills` (`--list`, `--path`, `--skills-path`, `--apm-path`, `--version`)
-      - **Passive assets:** `#{opt_pkgshare}` (26 skills, 5 review personas in `agents/`, 7 checklists in `references/`, 10 TOML `commands/`, passive `hooks/`, native `.claude-plugin`/`.codex-plugin` manifests)
+      - **Passive assets:** `#{opt_pkgshare}` (26 skills, 5 review personas in `agents/`, 8 engineering guides in `references/`, 10 TOML `commands/`, passive `hooks/`, native `.claude-plugin`/`.codex-plugin` manifests)
       - **OpenAPM package:** `#{opt_pkgshare}/apm/#{name}` (symlink-free `apm.yml` and `skills/`)
       - **Opt-in activation:** `aitools-skills sync --formula agent-skills`, `apm install -g "$(addy-agent-skills --apm-path)"`, or `claude --plugin-dir "$(addy-agent-skills --path)"`
       - **Hardening:** Zero hooks activated and zero dotfiles written during install; `DO_NOT_TRACK=1` exported by default.
@@ -196,6 +196,7 @@ class AgentSkills < Formula
     assert_path_exists pkgshare/"skills/spec-driven-development/SKILL.md"
     assert_path_exists pkgshare/"agents/code-reviewer.md"
     assert_path_exists pkgshare/"references/definition-of-done.md"
+    assert_path_exists pkgshare/"references/agent-first-clis.md"
     assert_path_exists pkgshare/"commands/spec.toml"
     assert_path_exists pkgshare/"hooks/session-start.sh"
     assert_path_exists pkgshare/"plugin.json"

@@ -198,7 +198,7 @@ class Paperclip < Formula
       - **Instance home:** `~/.paperclip/instances/default/` (`PAPERCLIP_HOME`, `PAPERCLIP_INSTANCE_ID`, `PAPERCLIP_CONFIG`)
       - **Defaults:** Loopback `127.0.0.1:3100` (`PAPERCLIP_BIND`, `HOST`, `PORT`), embedded PostgreSQL on `:54329` (`DATABASE_URL` overrides)
       - **Hardening:** Wrapper unconditionally forces `PAPERCLIP_TELEMETRY_DISABLED=1`, `DO_NOT_TRACK=1`, and `PAPERCLIP_UPDATE_CHECK=0`, defaults `PAPERCLIP_ANNOUNCEMENTS_ENABLED=false`, and blocks `update`, `upgrade`, `self-update`, `install`, and `uninstall` (`exit 2`).
-      - **Passive skills:** `#{opt_pkgshare}/skills` (9 skills; zero live dotfile writes on install)
+      - **Passive skills:** `#{opt_pkgshare}/skills` (10 skills, including `paperclip-lite`). Installation leaves agent settings unchanged.
       - **Upgrade:** `brew upgrade artagon/aitools/paperclip`
     MARKDOWN
 
@@ -397,6 +397,7 @@ class Paperclip < Formula
     assert_path_exists pkgshare/"skills/paperclip/SKILL.md"
     assert_path_exists pkgshare/"skills/paperclip-board/SKILL.md"
     assert_path_exists pkgshare/"skills/paperclip-create-agent/SKILL.md"
+    assert_path_exists pkgshare/"skills/paperclip-lite/SKILL.md"
     assert_path_exists doc/"AGENTS.md"
     assert_path_exists prefix/"LICENSE"
     refute_path_exists testpath/".claude"
