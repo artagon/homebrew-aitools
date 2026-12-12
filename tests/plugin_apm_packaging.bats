@@ -106,6 +106,7 @@ expected_plugins() {
     artagon-ast-grep \
     artagon-basic-memory \
     artagon-ck \
+    artagon-code-editing \
     artagon-document-search \
     artagon-entire-graph \
     artagon-fff \
@@ -1024,7 +1025,7 @@ case_tgrep_and_ck_hooks_functional() {
     and (has("targets") | not)
     and (has("dependencies") | not)
     and (.marketplace.outputs | has("claude") and has("codex") and has("copilot"))
-    and (.marketplace.packages | type == "array" and length == 16)
+    and (.marketplace.packages | type == "array" and length == 17)
   ' <<<"${apm_json}" >/dev/null
 
   local plugins_canonical="" apm_canonical="" claude_canonical="" codex_canonical="" copilot_canonical="" plugins_no_ver=""
@@ -1042,7 +1043,7 @@ case_tgrep_and_ck_hooks_functional() {
   )"
   jq -e '
     .name == "artagon-aitools"
-    and (.plugins | type == "array" and length == 16)
+    and (.plugins | type == "array" and length == 17)
     and ([.plugins[].source.source] | all(. == "local"))
   ' "${codex_mp}" >/dev/null
   codex_canonical="$(
@@ -1051,7 +1052,7 @@ case_tgrep_and_ck_hooks_functional() {
   )"
   jq -e '
     .name == "artagon-aitools"
-    and (.plugins | type == "array" and length == 16)
+    and (.plugins | type == "array" and length == 17)
   ' "${copilot_mp}" >/dev/null
   copilot_canonical="$(
     jq '.plugins | map({name: .name, source: .source, version: .version}) | sort_by(.name)' \
@@ -1540,7 +1541,7 @@ EOF
       run_apm audit --ci --no-policy
 
       case "${pkg}" in
-      artagon-document-search | artagon-language-servers | artagon-projections | artagon-vale)
+      artagon-code-editing | artagon-document-search | artagon-language-servers | artagon-projections | artagon-vale)
         local skill="" skill_name=""
         for skill in "${PLUGIN_REPO_ROOT}/plugins/${pkg}/skills"/*/SKILL.md; do
           skill_name="${skill%/SKILL.md}"

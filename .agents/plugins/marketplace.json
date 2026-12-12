@@ -53,6 +53,18 @@
       "category": "code-intelligence"
     },
     {
+      "name": "artagon-code-editing",
+      "source": {
+        "source": "local",
+        "path": "./plugins/artagon-code-editing"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "code-intelligence"
+    },
+    {
       "name": "artagon-document-search",
       "source": {
         "source": "local",
