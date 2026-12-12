@@ -427,7 +427,7 @@ main()
         then
           shard_added_csv="${shard_added_csv:+${shard_added_csv},}${TAP_PREFIX}/${member}"
         fi
-        if [[ "${member}" = "ripwire" ]]
+        if [[ "${member}" == "ripwire" ]]
         then
           has_ripwire="true"
         fi
@@ -474,22 +474,22 @@ main()
   fi
 
   local include_macos="false"
-  if [[ "${event_name}" = "workflow_dispatch" && "${input_include_macos}" = "true" ]]
+  if [[ "${event_name}" == "workflow_dispatch" && "${input_include_macos}" == "true" ]]
   then
     include_macos="true"
-  elif [[ "${event_name}" = "pull_request" ]] && jq -e --arg lbl "${MACOS_BOTTLE_LABEL}" 'any(.[]; . == $lbl)' <<<"${pr_labels_json}" >/dev/null
+  elif [[ "${event_name}" == "pull_request" ]] && jq -e --arg lbl "${MACOS_BOTTLE_LABEL}" 'any(.[]; . == $lbl)' <<<"${pr_labels_json}" >/dev/null
   then
     include_macos="true"
   fi
 
   local matrix_oses_json="${LINUX_MATRIX_OSES_JSON}"
-  if [[ "${include_macos}" = "true" ]]
+  if [[ "${include_macos}" == "true" ]]
   then
     matrix_oses_json="${ALL_MATRIX_OSES_JSON}"
   fi
 
   local is_push="false"
-  if [[ "${event_name}" = "push" ]]
+  if [[ "${event_name}" == "push" ]]
   then
     is_push="true"
   fi
@@ -628,55 +628,55 @@ main()
     esac
   done <"${all_changed_file}"
 
-  if [[ "${is_push}" = "true" || "${changed_style_files_json}" != "[]" ]]
+  if [[ "${is_push}" == "true" || "${changed_style_files_json}" != "[]" ]]
   then
     run_brew_style="true"
   fi
-  if [[ "${is_push}" = "true" || "${touched_formula_or_cask}" = "true" ]]
+  if [[ "${is_push}" == "true" || "${touched_formula_or_cask}" == "true" ]]
   then
     run_brew_readall="true"
   fi
-  if [[ "${is_push}" = "true" ]]
+  if [[ "${is_push}" == "true" ]]
   then
     run_brew_audit_tap="true"
   fi
-  if [[ "${is_push}" = "true" || "${touched_ast_grep}" = "true" ]]
+  if [[ "${is_push}" == "true" || "${touched_ast_grep}" == "true" ]]
   then
     run_ast_grep="true"
   fi
-  if [[ "${is_push}" = "true" || "${touched_tests}" = "true" ]]
+  if [[ "${is_push}" == "true" || "${touched_tests}" == "true" ]]
   then
     run_bats_lint="true"
   fi
-  if [[ "${is_push}" = "true" || "${touched_provenance}" = "true" ]]
+  if [[ "${is_push}" == "true" || "${touched_provenance}" == "true" ]]
   then
     run_provenance_bats="true"
   fi
-  if [[ "${is_push}" = "true" || "${touched_cask_bats}" = "true" ]]
+  if [[ "${is_push}" == "true" || "${touched_cask_bats}" == "true" ]]
   then
     run_cask_bats="true"
   fi
-  if [[ "${is_push}" = "true" || "${touched_plugin_bats}" = "true" ]]
+  if [[ "${is_push}" == "true" || "${touched_plugin_bats}" == "true" ]]
   then
     run_plugin_bats="true"
   fi
-  if [[ "${is_push}" = "true" || "${touched_qmd_bats}" = "true" ]]
+  if [[ "${is_push}" == "true" || "${touched_qmd_bats}" == "true" ]]
   then
     run_qmd_bats="true"
   fi
-  if [[ "${is_push}" != "true" && "${touched_installer}" = "true" ]] && ! file_has_line "ripwire" "${changed_formulae_file}"
+  if [[ "${is_push}" != "true" && "${touched_installer}" == "true" ]] && ! file_has_line "ripwire" "${changed_formulae_file}"
   then
     run_installer_bats_standalone="true"
   fi
-  if [[ "${is_push}" = "true" || "${touched_readme}" = "true" ]]
+  if [[ "${is_push}" == "true" || "${touched_readme}" == "true" ]]
   then
     run_readme_check="true"
   fi
-  if [[ "${is_push}" = "true" || "${touched_tap_docs}" = "true" ]]
+  if [[ "${is_push}" == "true" || "${touched_tap_docs}" == "true" ]]
   then
     run_tap_docs_check="true"
   fi
-  if [[ "${is_push}" = "true" || "${touched_lock}" = "true" ]]
+  if [[ "${is_push}" == "true" || "${touched_lock}" == "true" ]]
   then
     run_lock_check="true"
   fi
@@ -702,7 +702,7 @@ main()
   )
   for flag in "${homebrew_lint_flags[@]}"
   do
-    if [[ "${flag}" = "true" ]]
+    if [[ "${flag}" == "true" ]]
     then
       needs_homebrew_in_lint="true"
       break
@@ -718,7 +718,7 @@ main()
   )
   for flag in "${lint_job_flags[@]}"
   do
-    if [[ "${flag}" = "true" ]]
+    if [[ "${flag}" == "true" ]]
     then
       run_lint_job="true"
       break

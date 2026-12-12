@@ -44,7 +44,7 @@ ci::require_repo_slug()
 ci::require_main_ref()
 {
   local ref="${GITHUB_REF:-}"
-  [[ "${ref}" = "refs/heads/main" ]] ||
+  [[ "${ref}" == "refs/heads/main" ]] ||
     ci::fail "Workflow must run from refs/heads/main, not ${ref:-<unset>}"
 }
 
@@ -72,7 +72,7 @@ ci::require_uint()
 ci::require_bool()
 {
   local val="$1" label="${2:-boolean}"
-  [[ "${val}" = "true" || "${val}" = "false" ]] ||
+  [[ "${val}" == "true" || "${val}" == "false" ]] ||
     ci::fail "${label} must be true or false (got: ${val})"
 }
 
