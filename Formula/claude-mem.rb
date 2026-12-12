@@ -11,6 +11,13 @@ class ClaudeMem < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/claude-mem-17.3.7"
+    sha256               arm64_tahoe:  "bf8383f9f060cbe8da1fb1dbf165928a9a2342cd6d29f25f56101c18ca34874c"
+    sha256 cellar: :any, arm64_linux:  "4a9ecf52621f23cabfc230eab5472fd9c50c4e58a179a9fb4b337b6ca87b509d"
+    sha256 cellar: :any, x86_64_linux: "13965f94b7a175a44a240de4febcf0666541867aad500b5cee4299af569586b7"
+  end
+
   depends_on "bun"
   depends_on "node"
   depends_on "tree-sitter-cli"
