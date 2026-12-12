@@ -137,7 +137,8 @@ brew install artagon/aitools/vale artagon/aitools/vale-ls
 vale --output=JSON --no-exit docs/guide.md
 ```
 
-Vale checks prose and source comments against project style rules. Rule coverage
+Use the [Vale prose skill](plugins/artagon-vale/skills/vale-prose/SKILL.md)
+to check prose and source comments against project style rules. Coverage
 depends on the configured styles and vocabulary. Some markup formats need
 additional parsers. See the [Vale skills](plugins/artagon-vale/README.md) and
 [official agent plugins](#vale-agent-plugins).
