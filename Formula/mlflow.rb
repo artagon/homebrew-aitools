@@ -1,22 +1,14 @@
 class Mlflow < Formula
   desc "AI evaluation, trace, dataset, and skill registry platform with agent CLIs"
   homepage "https://mlflow.org"
-  url "https://github.com/mlflow/mlflow/archive/refs/tags/v3.18.0.tar.gz"
-  sha256 "6dc9bc1289c123cd2e19c6d98810c2f6e1a1e8353f2b8988f6f924920ca93007"
+  url "https://github.com/mlflow/mlflow/archive/refs/tags/v3.18.1.tar.gz"
+  sha256 "d9ace85bf12a3e68d85aa94e6572c1cde771829880de06c4174a49f58ff01c70"
   license "Apache-2.0"
   head "https://github.com/mlflow/mlflow.git", branch: "master"
 
   livecheck do
     url :stable
     strategy :github_latest
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/mlflow-3.18.0"
-    rebuild 1
-    sha256 cellar: :any, arm64_tahoe:  "23caa9894139e5e620cd7efdea134a56da92b8b03c36dd8292eea1529320d6f0"
-    sha256 cellar: :any, arm64_linux:  "652851a72d151582724a90ce0eec85efae1526aa40f40ca02c77d32526401a78"
-    sha256 cellar: :any, x86_64_linux: "9d5b80295d9d69fb02ff4b10ec56081d9b26207257e34084a4a7bc385cabd922"
   end
 
   depends_on "uv" => :build
@@ -89,7 +81,7 @@ class Mlflow < Formula
     ENV["UV_TOOL_DIR"] = libexec/"tools"
     ENV["UV_TOOL_BIN_DIR"] = libexec/"bin"
 
-    uv_cutoff = "2026-11-18T00:00:00Z"
+    uv_cutoff = "2026-12-11T00:00:00Z"
     wheels_dir = buildpath/"wheels"
     rm(".python-version") if File.exist?(".python-version")
     system "uv", "build", "--wheel", "--python", python_arg,
