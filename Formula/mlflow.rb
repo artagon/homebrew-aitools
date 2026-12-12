@@ -1,8 +1,8 @@
 class Mlflow < Formula
   desc "AI evaluation, trace, dataset, and skill registry platform with agent CLIs"
   homepage "https://mlflow.org"
-  url "https://github.com/mlflow/mlflow/archive/refs/tags/v3.18.0.tar.gz"
-  sha256 "6dc9bc1289c123cd2e19c6d98810c2f6e1a1e8353f2b8988f6f924920ca93007"
+  url "https://github.com/mlflow/mlflow/archive/refs/tags/v3.18.1.tar.gz"
+  sha256 "d9ace85bf12a3e68d85aa94e6572c1cde771829880de06c4174a49f58ff01c70"
   license "Apache-2.0"
   head "https://github.com/mlflow/mlflow.git", branch: "master"
 
