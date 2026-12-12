@@ -10,6 +10,13 @@ class Qrst < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/qrst-0.1.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "d446df93ead8a61ce78ffcd2939800bb8eae6a46abdbfce7681063c8679b9640"
+    sha256 cellar: :any,                 arm64_linux:  "79388a8adeeac82deed627014e20090c4d0f2a11be0493d2b2ed432c9885453d"
+    sha256 cellar: :any,                 x86_64_linux: "efd4a1b8db3368f012b689c2555f13b0b91fa909e3f6d4b988f605f85b70f722"
+  end
+
   on_macos do
     depends_on arch: :arm64
     on_arm do
