@@ -274,7 +274,7 @@ class Hindsight < Formula
     end
 
     apm_dir = pkgshare/"apm/#{name}"
-    (apm_dir/"skills/hindsight-coding-agent").mkpath
+    (apm_dir/"skills").mkpath
     %w[
       hindsight-architect
       hindsight-docs
@@ -283,9 +283,7 @@ class Hindsight < Formula
     ].each do |skill_name|
       cp_r "skills/#{skill_name}", apm_dir/"skills"/skill_name
     end
-    (libexec/"coding-agents/skill").children.each do |entry|
-      cp_r entry, apm_dir/"skills/hindsight-coding-agent"/entry.basename
-    end
+    cp_r libexec/"coding-agents/skill/hindsight-coding-agent", apm_dir/"skills"
     resource("artagon-plugins").stage do
       cp_r "plugins/artagon-hindsight/skills/hindsight", apm_dir/"skills/hindsight"
       (pkgshare/"plugins").mkpath
