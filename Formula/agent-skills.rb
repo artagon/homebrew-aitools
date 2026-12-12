@@ -1,22 +1,14 @@
 class AgentSkills < Formula
   desc "Production-grade software engineering skills and checklists for AI agents"
   homepage "https://github.com/addyosmani/agent-skills"
-  url "https://github.com/addyosmani/agent-skills/archive/refs/tags/0.6.18.tar.gz"
-  sha256 "68d94627bffa6cc0689ba26d4bcf833ac1c6b0049c2abec1a7261faca440819d"
+  url "https://github.com/addyosmani/agent-skills/archive/refs/tags/0.6.19.tar.gz"
+  sha256 "0df9582f29a364c1b3fcdd956c788c6bac233a871a60f38db399e95502c8e60a"
   license "MIT"
-  revision 1
   head "https://github.com/addyosmani/agent-skills.git", branch: "main"
 
   livecheck do
     url :stable
     strategy :github_latest
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/agent-skills-0.6.18_1"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "d04ff65a94b2e919569172f0ffaf333812c2f9320f6a576e5ec9a344e8db3675"
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "2d361031293ce8ead2564fafcac073ecd2ec573132aae359d205702a41f217c9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "3f658ff370daabb495f4ce498d8c5915b751063b5edea0805b6a7cc3d3d1ebe9"
   end
 
   def install
@@ -45,7 +37,7 @@ class AgentSkills < Formula
       # `agent-skills` (`artagon/aitools/agent-skills`)
 
       - **Binary:** `addy-agent-skills` (`--list`, `--path`, `--skills-path`, `--apm-path`, `--version`)
-      - **Passive assets:** `#{opt_pkgshare}` (26 skills, 5 review personas in `agents/`, 7 checklists in `references/`, 10 TOML `commands/`, passive `hooks/`, native `.claude-plugin`/`.codex-plugin` manifests)
+      - **Passive assets:** `#{opt_pkgshare}` (26 skills, 5 review personas in `agents/`, 8 engineering guides in `references/`, 10 TOML `commands/`, passive `hooks/`, native `.claude-plugin`/`.codex-plugin` manifests)
       - **OpenAPM package:** `#{opt_pkgshare}/apm/#{name}` (symlink-free `apm.yml` and `skills/`)
       - **Opt-in activation:** `aitools-skills sync --formula agent-skills`, `apm install -g "$(addy-agent-skills --apm-path)"`, or `claude --plugin-dir "$(addy-agent-skills --path)"`
       - **Hardening:** Zero hooks activated and zero dotfiles written during install; `DO_NOT_TRACK=1` exported by default.
@@ -204,6 +196,7 @@ class AgentSkills < Formula
     assert_path_exists pkgshare/"skills/spec-driven-development/SKILL.md"
     assert_path_exists pkgshare/"agents/code-reviewer.md"
     assert_path_exists pkgshare/"references/definition-of-done.md"
+    assert_path_exists pkgshare/"references/agent-first-clis.md"
     assert_path_exists pkgshare/"commands/spec.toml"
     assert_path_exists pkgshare/"hooks/session-start.sh"
     assert_path_exists pkgshare/"plugin.json"

@@ -1,22 +1,14 @@
 class BasicMemory < Formula
   desc "Local-first knowledge graph and stdio MCP server for AI agents"
   homepage "https://github.com/basicmachines-co/basic-memory"
-  url "https://github.com/basicmachines-co/basic-memory/archive/refs/tags/v1.0.0.tar.gz"
-  sha256 "712c6e19fe6b05da6db706d22bb92436486a789805d2202dee1c32cfc688391a"
+  url "https://github.com/basicmachines-co/basic-memory/archive/refs/tags/v1.1.0.tar.gz"
+  sha256 "1095af6fed433a8ca94a4045f270748d8284e13943e1c76d3f2534eeb5bcc167"
   license "AGPL-3.0-or-later"
-  revision 1
   head "https://github.com/basicmachines-co/basic-memory.git", branch: "main"
 
   livecheck do
     url :stable
     strategy :github_latest
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/basic-memory-1.0.0_1"
-    sha256 cellar: :any, arm64_tahoe:  "dbb1b4794be0f4456aded1b8431e34f082e41f3f0470db4ed497f4d171d7ccc7"
-    sha256 cellar: :any, arm64_linux:  "667c817c82bd54a6a6f09ea6eb143954b0d571904b0be0c3dafdf4a0ca7eddc9"
-    sha256 cellar: :any, x86_64_linux: "db59b20ded89dd8a506d221919696e613080dc76fd171823ef4824a695b4afea"
   end
 
   depends_on "uv" => :build
@@ -48,7 +40,8 @@ class BasicMemory < Formula
     ENV["UV_DYNAMIC_VERSIONING_BYPASS"] = version.to_s
 
     # Python 3.13 is required for onnxruntime/fastembed wheels.
-    system "uv", "tool", "install", ".", "--python", python_arg, "--no-cache"
+    system "uv", "tool", "install", ".", "--python", python_arg,
+           "--exclude-newer", "2026-12-11T00:00:00Z", "--no-cache"
 
     # Set @rpath dylib IDs on bundled wheel dylibs (e.g. Pillow's PIL/.dylibs) on macOS,
     # and append HOMEBREW_PREFIX/lib to Linux wheel shared objects needing libz.so.1.

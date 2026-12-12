@@ -1,8 +1,8 @@
 class Paperclip < Formula
   desc "Open-source orchestration platform and CLI for teams of AI agents"
   homepage "https://paperclip.ing"
-  url "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1117.0.tgz"
-  sha256 "1e4600b2c6b0ae360a152cac0be734122e2b6a00bed633db93b9eae990adc6fc"
+  url "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1207.0.tgz"
+  sha256 "4ba1ae682b37194076e34f36dfa07f9e424aca4d8ae9a0bbb3662175d1c7537a"
   license "MIT"
 
   livecheck do
@@ -10,15 +10,37 @@ class Paperclip < Formula
     strategy :npm
   end
 
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/paperclip-2026.1117.0"
-    rebuild 1
-    sha256               arm64_tahoe:  "2b79696a5d59732965189682bda120c053337098dcb1ac7abf49cbd5d8ca88a7"
-    sha256 cellar: :any, arm64_linux:  "e13ca16f4ef519dae33120eccd363aa52e3c08547d915fd2c4ed9513c1579a8b"
-    sha256 cellar: :any, x86_64_linux: "43da94749d2f8a6666614dcefa4e0a03a67431fcac7be4dc99876d57d44f72d3"
+  depends_on "node"
+
+  on_macos do
+    on_arm do
+      resource "fs-safe-native" do
+        url "https://registry.npmjs.org/@openclaw/fs-safe-darwin-arm64/-/fs-safe-darwin-arm64-0.27.2.tgz"
+        sha256 "255520eccbb48a8a3d2f6f663aa0f66d8ec74fe7ffa076d37ce7310b4518b521"
+      end
+    end
+    on_intel do
+      resource "fs-safe-native" do
+        url "https://registry.npmjs.org/@openclaw/fs-safe-darwin-x64/-/fs-safe-darwin-x64-0.27.2.tgz"
+        sha256 "591e3d804bc9b17c88592ce6224109859bbdeb25e49e674438b3d6ec279fc11c"
+      end
+    end
   end
 
-  depends_on "node"
+  on_linux do
+    on_arm do
+      resource "fs-safe-native" do
+        url "https://registry.npmjs.org/@openclaw/fs-safe-linux-arm64-gnu/-/fs-safe-linux-arm64-gnu-0.27.2.tgz"
+        sha256 "8f2ae6f5e2e3c9d93531b79c6c64af99681cf279b19173aa1edba264862c9e94"
+      end
+    end
+    on_intel do
+      resource "fs-safe-native" do
+        url "https://registry.npmjs.org/@openclaw/fs-safe-linux-x64-gnu/-/fs-safe-linux-x64-gnu-0.27.2.tgz"
+        sha256 "dd35a9cffb7870b3a44404329d1a9dee2fc5a71b2b3ad13b2c81e481363c2262"
+      end
+    end
+  end
 
   preserve_rpath
 
@@ -54,6 +76,22 @@ class Paperclip < Formula
     os_tag = OS.mac? ? "darwin" : "linux"
     arch_tag = Hardware::CPU.arm? ? "arm64" : "x64"
     native_tag = "#{os_tag}-#{arch_tag}"
+
+    # Both bundled acpx trees ship Linux x64 bindings on every host. Share one native build.
+    fs_safe = resource("fs-safe-native")
+    fs_safe_package = "@openclaw/fs-safe-#{native_tag}"
+    fs_safe_package += "-gnu" if OS.linux?
+    %w[adapter-utils server].each do |component|
+      scope = nm/"@paperclipai/#{component}/node_modules/@openclaw"
+      manifest = JSON.parse((scope/"fs-safe/package.json").read)
+      expected = manifest.fetch("optionalDependencies").fetch(fs_safe_package)
+      odie "Update fs-safe-native to #{expected} for #{component}" if expected != fs_safe.version.to_s
+
+      scope.glob("fs-safe-*/fs-safe-native.node").each { |addon| rm_r addon.dirname }
+      windows_helper = scope/"fs-safe/dist/windows-security-helper.exe"
+      rm windows_helper if windows_helper.exist?
+    end
+    fs_safe.stage(nm/fs_safe_package)
 
     # Hydrate @embedded-postgres/<os>-<arch> relative library symlinks (skipped by --ignore-scripts).
     epg_pkg = nm/"@embedded-postgres/#{native_tag}"
@@ -160,7 +198,7 @@ class Paperclip < Formula
       - **Instance home:** `~/.paperclip/instances/default/` (`PAPERCLIP_HOME`, `PAPERCLIP_INSTANCE_ID`, `PAPERCLIP_CONFIG`)
       - **Defaults:** Loopback `127.0.0.1:3100` (`PAPERCLIP_BIND`, `HOST`, `PORT`), embedded PostgreSQL on `:54329` (`DATABASE_URL` overrides)
       - **Hardening:** Wrapper unconditionally forces `PAPERCLIP_TELEMETRY_DISABLED=1`, `DO_NOT_TRACK=1`, and `PAPERCLIP_UPDATE_CHECK=0`, defaults `PAPERCLIP_ANNOUNCEMENTS_ENABLED=false`, and blocks `update`, `upgrade`, `self-update`, `install`, and `uninstall` (`exit 2`).
-      - **Passive skills:** `#{opt_pkgshare}/skills` (9 skills; zero live dotfile writes on install)
+      - **Passive skills:** `#{opt_pkgshare}/skills` (10 skills, including `paperclip-lite`). Installation leaves agent settings unchanged.
       - **Upgrade:** `brew upgrade artagon/aitools/paperclip`
     MARKDOWN
 
@@ -310,8 +348,16 @@ class Paperclip < Formula
     # under wrapper-enforced env (telemetry disabled, loopback 127.0.0.1, announcements off).
     verify_js = testpath/"verify-runtime.mjs"
     verify_js.write <<~JS
+      import { createRequire } from "node:module";
       import { resolveTelemetryConfig } from "#{pkg_root}/node_modules/@paperclipai/shared/dist/telemetry/index.js";
       import { loadConfig } from "#{pkg_root}/node_modules/@paperclipai/server/dist/config.js";
+
+      for (const component of ["adapter-utils", "server"]) {
+        const require = createRequire(`#{pkg_root}/node_modules/@paperclipai/${component}/package.json`);
+        const { getFsSafeNativeStatus } = require("@openclaw/fs-safe/config");
+        const status = await getFsSafeNativeStatus({ probe: true });
+        if (!status.loaded) throw new Error(`${component}: fs-safe ${status.reason}`);
+      }
 
       const telemetry = resolveTelemetryConfig({ enabled: true });
       const config = loadConfig(null);
@@ -351,6 +397,7 @@ class Paperclip < Formula
     assert_path_exists pkgshare/"skills/paperclip/SKILL.md"
     assert_path_exists pkgshare/"skills/paperclip-board/SKILL.md"
     assert_path_exists pkgshare/"skills/paperclip-create-agent/SKILL.md"
+    assert_path_exists pkgshare/"skills/paperclip-lite/SKILL.md"
     assert_path_exists doc/"AGENTS.md"
     assert_path_exists prefix/"LICENSE"
     refute_path_exists testpath/".claude"
