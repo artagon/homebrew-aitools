@@ -41,10 +41,12 @@ class Morfx < Formula
 
   test do
     assert_match version.to_s, shell_output("#{bin}/morfx --version")
-    (testpath/"example.go").write <<~GO
+    source = <<~GO
       package example
       func Example() int { return 1 }
     GO
+    file = testpath/"example.go"
+    file.write source
     query = { scope: { path: testpath.to_s, language: "go" }, dsl: "func:Example" }
     assert_match "Example", pipe_output(bin/"morfx-file-query", query.to_json, 0)
 
@@ -53,8 +55,16 @@ class Morfx < Formula
       {"jsonrpc":"2.0","method":"notifications/initialized"}
       {"jsonrpc":"2.0","id":2,"method":"tools/list"}
     JSON
-    output = pipe_output("#{bin}/morfx mcp --db #{testpath}/stages.db", requests, 0)
+    args = {
+      path: file.to_s, language: "go", target_dsl: "func:Example",
+      replacement: "func Example() int { return 2 }"
+    }
+    call = { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "replace", arguments: args } }
+    output = pipe_output("#{bin}/morfx mcp --db #{testpath}/stages.db", requests + call.to_json + "\n", 0)
     assert_match '"replace"', output
     assert_match '"apply"', output
+    assert_match "Staged for review", output
+    assert_match "func Example() int { return 2 }", output
+    assert_equal source, file.read
   end
 end

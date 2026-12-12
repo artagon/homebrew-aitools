@@ -36,13 +36,24 @@ class RustFsMcp < Formula
 
   test do
     ENV["RUST_FS_MCP_CONFIG"] = "none"
+    file = testpath/"Shapes.java"
+    source = "value record Point(int x, int y) {}\n"
+    file.write source
     requests = <<~JSON
       {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"homebrew","version":"1"}}}
       {"jsonrpc":"2.0","method":"notifications/initialized"}
       {"jsonrpc":"2.0","id":2,"method":"tools/list"}
     JSON
-    output = pipe_output(bin/"rust-fs-mcp", requests, 0)
+    item = {
+      file_path: file.to_s, mode: "ast", lang: "java", pattern: "value record $NAME($$$ARGS) {}",
+      replacement: "value record Renamed($$$ARGS) {}", expectedReplacements: 1, dryRun: true
+    }
+    params = { name: "file-replace", arguments: { items: [item] } }
+    call = { jsonrpc: "2.0", id: 3, method: "tools/call", params: }
+    output = pipe_output(bin/"rust-fs-mcp", requests + call.to_json + "\n", 0)
     assert_match "file-replace", output
     assert_match "expectedReplacements", output
+    assert_match "+value record Renamed(int x, int y) {}", output
+    assert_equal source, file.read
   end
 end

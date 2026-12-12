@@ -31,6 +31,13 @@ class AstBro < Formula
 
   test do
     assert_match version.to_s, shell_output("#{bin}/ast-bro --version")
+    source = "console.log('sample');\n"
+    (testpath/"sample.js").write source
+    preview = shell_output("#{bin}/ast-bro run --lang javascript --pattern 'console.log($A)' " \
+                           "--rewrite 'console.info($A)' sample.js")
+    assert_match "console.info('sample')", preview
+    assert_equal source, (testpath/"sample.js").read
+
     requests = <<~JSON
       {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"homebrew","version":"1"}}}
       {"jsonrpc":"2.0","method":"notifications/initialized"}

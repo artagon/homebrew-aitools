@@ -59,8 +59,11 @@ class AstGrepMcp < Formula
         },
       }
     }
-    requests = [initialize_request, { jsonrpc: "2.0", method: "notifications/initialized" }, request]
+    list = { jsonrpc: "2.0", id: 3, method: "tools/list" }
+    requests = [initialize_request, { jsonrpc: "2.0", method: "notifications/initialized" }, list, request]
     output = pipe_output(bin/"ast-grep-mcp", requests.map(&:to_json).join("\n") + "\n", 0)
+    assert_match '"ast_grep_scan"', output
+    assert_match '"ast_grep_version"', output
     assert_match "value record Renamed(int x, int y) {}", output
     assert_equal "value record Point(int x, int y) {}\n", (testpath/"Shapes.java").read
   end

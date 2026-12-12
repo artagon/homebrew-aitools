@@ -38,7 +38,7 @@ class TruelineMcp < Formula
 
   test do
     (testpath/"sample.txt").write "alpha\nbeta\nomega\n"
-    output = shell_output("#{bin}/trueline read sample.txt")
+    output = shell_output("#{bin}/trueline read sample.txt --ranges 1-2")
     ref = output[/^ref: (\S+)/, 1]
     refute_nil ref, output
     range = ref.split("/", 2).first
@@ -52,8 +52,13 @@ class TruelineMcp < Formula
       {"jsonrpc":"2.0","method":"notifications/initialized"}
       {"jsonrpc":"2.0","id":2,"method":"tools/list"}
     JSON
-    output = pipe_output(bin/"trueline-mcp", requests, 0)
+    edit = { ref:, range:, content: "replacement" }
+    args = { file_path: "sample.txt", edits: [edit], dry_run: true }
+    call = { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "trueline_edit", arguments: args } }
+    output = pipe_output(bin/"trueline-mcp", requests + call.to_json + "\n", 0)
     assert_match "trueline_read", output
     assert_match "trueline_edit", output
+    assert_match "+replacement", output
+    assert_equal "alpha\nbeta\nomega\n", (testpath/"sample.txt").read
   end
 end

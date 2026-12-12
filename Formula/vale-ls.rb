@@ -69,6 +69,13 @@ class ValeLs < Formula
     assert_equal "vale-ls #{version}", shell_output("#{bin}/vale-ls --version").strip
     assert_path_exists prefix/"LICENSE"
 
+    ENV["HOME"] = testpath.to_s
+    ENV["XDG_DATA_HOME"] = (testpath/"data").to_s
+    # A PATH lookup would run this stub instead of the tap's Vale.
+    (testpath/"shadow-bin/vale").write "#!/bin/sh\nexit 1\n"
+    chmod 0755, testpath/"shadow-bin/vale"
+    ENV.prepend_path "PATH", testpath/"shadow-bin"
+
     (testpath/".vale.ini").write <<~INI
       StylesPath = styles
 
@@ -110,8 +117,9 @@ class ValeLs < Formula
       end
 
       Timeout.timeout(20) do
+        options = { noGlobal: true, installVale: false, syncOnStartup: false }
         send_message.call(id: 1, method: "initialize",
-                          params: { capabilities: {}, initializationOptions: { noGlobal: true } })
+                          params: { capabilities: {}, initializationOptions: options })
         initialized = read_until.call { |message| message["id"] == 1 }
         assert_kind_of Hash, initialized.dig("result", "capabilities")
         send_message.call(method: "initialized", params: {})
