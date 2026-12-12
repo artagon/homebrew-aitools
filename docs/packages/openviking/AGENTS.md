@@ -3,7 +3,7 @@
 - **Kind:** Homebrew Formula (`Formula/openviking.rb`)
 - **Upstream:** `https://github.com/volcengine/OpenViking` (`AGPL-3.0-only`)
 - **Binaries:** `openviking`, `ov` (conflicts with Homebrew core `ov` pager), `openviking-server`, `openviking-gateway`
-- **Passive assets:** `$(brew --prefix openviking)/share/openviking/` (`agent-plugins/`, `skills/` [7 skills], `plugins/{claude-code,codex,opencode,agent-hook}`, `examples/`, `.claude-plugin/`, `.agents/`)
+- **Passive assets:** `$(brew --prefix openviking)/share/openviking/` (`agent-plugins/`, `skills/` [8 skills, including `ov-live-context-arranger`], `plugins/{claude-code,codex,opencode,agent-hook}`, `examples/`, `.claude-plugin/`, `.agents/`)
 
 ## Configuration Paths & State
 
@@ -34,5 +34,5 @@
    OPENVIKING_LANG=en openviking --output json health
    ```
 4. **Binary conflict with `ov` pager:** If `homebrew/core`'s `ov` pager is installed, unlink one formula (`brew unlink ov`) before linking `openviking`.
-5. **Opt-in agent plugins/skills:** Register explicitly from `$(brew --prefix openviking)/share/openviking/{skills,plugins,agent-plugins}`.
+5. **Opt-in agent plugins/skills:** Register explicitly from `$(brew --prefix artagon/aitools/openviking)/share/openviking/{skills,plugins,agent-plugins}`. The Claude Code and Codex aliases both point to `plugins/agent-hook`. Register only one path per client.
 6. **Security note:** Do not expose `openviking-server` beyond `127.0.0.1` without setting `server.root_api_key` and restricting `server.cors_origins` (upstream example sets `["*"]`).

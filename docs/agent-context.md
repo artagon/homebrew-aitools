@@ -148,6 +148,21 @@ version numbers so parallel formula pull requests do not conflict.
   filename contains both. See the [package guide](packages/headroom-zantos/AGENTS.md)
   for the cask’s install flags.
 
+## Editing tools
+
+The [editing comparison](../README.md#editing-tool-comparison) covers six
+CLI and MCP workflows. The `ast-grep-mcp` and `rust-fs-mcp` wrappers select
+`ast-grep-valhalla`. Their overrides are `AST_GREP_BIN` and
+`RUST_FS_MCP_AST_GREP`, respectively. TrueLine runs the published Node
+bundles directly. Hashline disables startup checks and blocks its in-place
+updater. Morfx stages MCP edits for review and skips project `.env` loading.
+The ast-bro parser is independent of the tap's Java grammar.
+
+Test previews on a disposable checkout and compare source bytes before and
+after each call. Keep a fresh anchor or range for each edit. Ripwire skills
+installation must leave Claude settings unchanged unless the user selects
+`--hook`. Exercise both installer entry points with the full hooks payload.
+
 ## Language servers and document search
 
 The [language server reference](../README.md#language-server-reference) lists

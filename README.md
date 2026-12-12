@@ -36,7 +36,7 @@ HOMEBREW_VERIFY_ATTESTATIONS=1 brew install artagon/aitools/ripwire
 Install curated domain bundles with fully qualified `artagon/aitools/<formula>` names:
 
 ```sh
-# 1. Code intelligence, Valhalla Java AST, and hash-anchored editing:
+# 1. Code intelligence, Valhalla Java AST, and hash-anchored editing
 brew install artagon/aitools/tree-sitter-java-valhalla artagon/aitools/ast-grep-valhalla \
   artagon/aitools/ripwire artagon/aitools/entire-graph artagon/aitools/tgrep \
   artagon/aitools/ck artagon/aitools/codesearch artagon/aitools/fff-mcp artagon/aitools/hashline
@@ -81,6 +81,25 @@ brew install --cask artagon/aitools/headroom-zantos
 
 ---
 
+### Structural rewrites and hash-anchored edits
+
+Start with ast-grep and Hashline. Use ast-grep for repeated syntax patterns
+and Hashline for a particular line you just read. Both have a CLI and an
+MCP route. The tap's ast-grep MCP server uses the same Valhalla engine as
+the CLI. Hashline ships both entry points in one binary.
+
+```sh
+brew install artagon/aitools/ast-grep-valhalla artagon/aitools/ast-grep-mcp artagon/aitools/hashline
+
+# Add range verification, replacement counts, staged edits, or a second parser.
+brew install artagon/aitools/trueline-mcp artagon/aitools/rust-fs-mcp \
+  artagon/aitools/morfx artagon/aitools/ast-bro
+```
+
+See the [editing tool comparison](#editing-tool-comparison) and the
+[stdio commands](#mcp-server-reference). Installing a formula leaves client
+settings unchanged.
+
 ### Language servers and local document search
 
 ```sh
@@ -122,11 +141,11 @@ additional parsers. See the [Vale skills](plugins/artagon-vale/README.md) and
 
 ## Domain Taxonomy
 
-The tap organizes **78** tools (**71** formulae + **7** macOS casks) into **8** capability domains.
+The tap organizes **83** tools (**76** formulae + **7** macOS casks) into **8** capability domains.
 
 ```mermaid
 flowchart LR
-  D1["1. Code Intelligence (20)"] --> D2["2. Memory & Context (10)"]
+  D1["1. Code Intelligence (25)"] --> D2["2. Memory & Context (10)"]
   D2 --> D3["3. Multi-Agent Runtime (12)"]
   D4["4. Skills, Personas & Design (10)"] --> D3
   D3 --> D6["6. Coding Agents & Companions (4)"]
@@ -137,7 +156,7 @@ flowchart LR
 
 | Layer | Domain | Kind & Count | Primary Role |
 | :--- | :--- | :--- | :--- |
-| **1** | [Code Intelligence, Valhalla Java AST & Safe Editing](#1-code-intelligence-valhalla-java-ast--safe-editing) | 20 formulae | Language servers, structural review and rewrites, call graphs, code search, hash-anchored editing |
+| **1** | [Code Intelligence, Valhalla Java AST & Safe Editing](#1-code-intelligence-valhalla-java-ast--safe-editing) | 25 formulae | Language servers, structural review and rewrites, call graphs, code search, hash-anchored editing |
 | **2** | [Agent Memory, Context Databases & Token Compression](#2-agent-memory-context-databases--token-compression) | 10 formulae | Knowledge graphs, memory, BM25 and vector document search, token compression |
 | **3** | [Multi-Agent Orchestration, Messaging & Workspaces](#3-multi-agent-orchestration-messaging--workspaces) | 12 formulae | Multi-agent control planes, agent mail, Tailscale MCP relays, NATS buses, multiplexers, Git worktrees, Beads task graphs |
 | **4** | [Agent Skills, Personas & Design Intelligence](#4-agent-skills-personas--design-intelligence) | 10 formulae | Tap skill registrar, skill managers/compilers/optimizers, OpenAPM skill packs, persona catalogs, UI/UX & diagram intelligence, Go CLI catalogs |
@@ -164,7 +183,12 @@ flowchart LR
 | [`ck`](Formula/ck.rb) | [BeaconBay/ck](https://github.com/BeaconBay/ck) (`MIT OR Apache-2.0`) | `ck` (`--lex`, `--sem`, `--hybrid`, `--serve` MCP) | SHA-256-pinned release binary (`glibc >= 2.39` on Linux); `--lex`/`--regex` fully offline; ONNX models cached on first `--sem` |
 | [`codesearch`](Formula/codesearch.rb) | [flupkede/codesearch](https://github.com/flupkede/codesearch) (`Apache-2.0`) | `codesearch` CLI + `mcp` / `serve`, native hook subcommands, `pkgshare/integrations/{claude-code,opencode}` | Source Rust build (`cargo install --locked`, `protobuf`, Linux `openssl@4`); defaults `CODESEARCH_SERVE_HOST=127.0.0.1`, `CODESEARCH_EMBED_PROVIDER=fastembed`, `DO_NOT_TRACK=true`, and blocks `update`/`self-update`/`upgrade` (`exit 2`) |
 | [`fff-mcp`](Formula/fff-mcp.rb) | [dmtrKovalenko/fff](https://github.com/dmtrKovalenko/fff) (`MIT`) | `fff-mcp` stdio MCP server | SHA-256-pinned release binary + tag `LICENSE`; wrapper automatically passes `--no-update-check` |
-| [`hashline`](Formula/hashline.rb) | [quangdang46/hashline](https://github.com/quangdang46/hashline) (`MIT OR Apache-2.0`) | `hashline` CLI + `hashline mcp` + `pkgshare/skills/hashline` | Source Rust build (`cargo install --locked`); wrapper exports `HASHLINE_NO_UPDATE_CHECK=1` |
+| [`ast-grep-mcp`](Formula/ast-grep-mcp.rb) | [spiritledsoftware/ast-grep-mcp](https://github.com/spiritledsoftware/ast-grep-mcp) (`MIT`) | `ast-grep-mcp` | The Node server defaults to the tap's Valhalla engine. Set `apply: false` to preview a pattern or rule fix. |
+| [`hashline`](Formula/hashline.rb) | [quangdang46/hashline](https://github.com/quangdang46/hashline) (`MIT OR Apache-2.0`) | `hashline` CLI + `hashline mcp` + `pkgshare/skills/hashline` | The wrapper disables update checks and blocks the in-place updater. Use `brew upgrade artagon/aitools/hashline`. |
+| [`trueline-mcp`](Formula/trueline-mcp.rb) | [rjkaes/trueline-mcp](https://github.com/rjkaes/trueline-mcp) (`Apache-2.0`) | `trueline`, `trueline-mcp` | Both entry points verify range references. The wrappers run the published Node bundles directly to avoid startup installs. |
+| [`rust-fs-mcp`](Formula/rust-fs-mcp.rb) | [jungho-dev/rust-fs-mcp](https://github.com/jungho-dev/rust-fs-mcp) (`Apache-2.0`) | `rust-fs-mcp` | Batch replacements support previews and match counts. AST mode defaults to the tap's Valhalla engine. |
+| [`ast-bro`](Formula/ast-bro.rb) | [aeroxy/ast-bro](https://github.com/aeroxy/ast-bro) (`MIT`) | `ast-bro`, `ast-bro mcp` | Uses its own grammar. The wrapper requires TLS certificate verification for model downloads. |
+| [`morfx`](Formula/morfx.rb) | [oxhq/morfx](https://github.com/oxhq/morfx) (`MIT`) | `morfx mcp`, `morfx-file-query`, `morfx-file-replace`, `morfx-recipe` | The tap stages MCP edits by default and skips automatic project `.env` loading. |
 | [`rust-analyzer`](Formula/rust-analyzer.rb) | [rust-lang/rust-analyzer](https://github.com/rust-lang/rust-analyzer) (`MIT OR Apache-2.0`) | `rust-analyzer` | Pinned standalone release and tag licenses. Requires `rust-src` for the project toolchain. |
 | [`rust-glancer`](Formula/rust-glancer.rb) | [rust-glancer/rust-glancer](https://github.com/rust-glancer/rust-glancer) (`MIT OR Apache-2.0`) | `rust-glancer lsp` | Pinned release. Uses `rust-src` and a disk-backed Rust index. |
 | [`ty`](Formula/ty.rb) | [astral-sh/ty](https://github.com/astral-sh/ty) (`MIT`) | `ty server` | Pinned native release. The wrapper defaults to `TY_UV=off`. |
@@ -191,7 +215,7 @@ Opt-in Ripwire skill and hook activation (`ripwire-agent-install` / [`scripts/in
 ```sh
 ripwire-agent-install --list                                        # inspect detected CLIs (no writes)
 ripwire-agent-install --claude --codex --agy --opencode --gemini --qwen  # install skills only
-ripwire-agent-install --claude --hook                               # opt-in PreToolUse hook registration
+ripwire-agent-install --claude --hook                               # explicitly register Claude hooks
 "$(brew --prefix ripwire)/share/ripwire/skills/install.sh" --uninstall --target ~/.claude/skills
 ```
 
@@ -214,9 +238,16 @@ ripwire-agent-install --claude --hook                               # opt-in Pre
 
 ### 3. Multi-Agent Orchestration, Messaging & Workspaces
 
+> [!WARNING]
+> **Back up Beads stores before upgrading to 1.4.0.** The new `bd` refuses
+> to read or write older stores until an operator runs `bd migrate schema`.
+> The migration is one-way. Coordinate every client that shares the store
+> and follow the [upstream upgrade instructions](https://github.com/gastownhall/beads/releases/tag/v1.4.0),
+> including the separate Gas City steps if applicable. Homebrew does not migrate stores.
+
 | Formula | Sub-Domain | Upstream & License | Binaries & Assets | Tap Build & Runtime Hardening |
 | :--- | :--- | :--- | :--- | :--- |
-| [`paperclip`](Formula/paperclip.rb) | Orchestration | [paperclipai/paperclip](https://github.com/paperclipai/paperclip) (`MIT`) | `paperclipai` (CLI, React UI, embedded PostgreSQL 18, `paperclip-runnerd`), `pkgshare/skills` | Official npm tarball build (`preserve_rpath`) deduplicating agent SDKs, hydrating host-only `@embedded-postgres`, pruning foreign binaries/source maps/Linux `codex-resources/zsh`; unconditionally enforces `PAPERCLIP_TELEMETRY_DISABLED=1`, `DO_NOT_TRACK=1`, `PAPERCLIP_UPDATE_CHECK=0`, defaults `PAPERCLIP_ANNOUNCEMENTS_ENABLED=false` and loopback `127.0.0.1:3100`, and blocks `update`/`upgrade`/`self-update`/`install`/`uninstall` (`exit 2`) |
+| [`paperclip`](Formula/paperclip.rb) | Orchestration | [paperclipai/paperclip](https://github.com/paperclipai/paperclip) (`MIT`) | `paperclipai` (CLI, React UI, embedded PostgreSQL 18, `paperclip-runnerd`), `pkgshare/skills` | Official npm tarball build (`preserve_rpath`) deduplicating agent SDKs, staging native `@embedded-postgres` and `@openclaw/fs-safe` for the host, pruning foreign binaries/source maps/Linux `codex-resources/zsh`; unconditionally enforces `PAPERCLIP_TELEMETRY_DISABLED=1`, `DO_NOT_TRACK=1`, `PAPERCLIP_UPDATE_CHECK=0`, defaults `PAPERCLIP_ANNOUNCEMENTS_ENABLED=false` and loopback `127.0.0.1:3100`, and blocks `update`/`upgrade`/`self-update`/`install`/`uninstall` (`exit 2`) |
 | [`autoswarm`](Formula/autoswarm.rb) | Orchestration | [HKUDS/AutoSwarm](https://github.com/HKUDS/AutoSwarm) (`MIT`) | `autoswarm` (`desk`), `pkgshare/{skills/autoswarm,plugins/opencode}` | Source `uv` Python `3.13` build (`preserve_rpath`); patches `setup.py` to persist `opt_libexec` Python across upgrades, blocks `update`/`self-update`/`upgrade` (`exit 2`); opt-in `autoswarm setup --host <host>` |
 | [`cairn`](Formula/cairn.rb) | Orchestration | [oritera/Cairn](https://github.com/oritera/Cairn) (`AGPL-3.0-only`) | `cairn` (`serve`, `dispatch`), `pkgshare/{examples,docs,skills}` | Source `uv` Python `3.13` build (`preserve_rpath`) stripping upstream Aliyun PyPI mirror/lockfile; `cairn serve` binds `127.0.0.1:8000`, exports `DO_NOT_TRACK=1`, and blocks `update`/`self-update`/`upgrade` (`exit 2`) |
 | [`agent-mail`](Formula/agent-mail.rb) | Messaging | [Dicklesworthstone/mcp_agent_mail_rust](https://github.com/Dicklesworthstone/mcp_agent_mail_rust) (`:cannot_represent` — MIT + Rider) | `mcp-agent-mail`, `am`, `LICENSE`, `pkgshare/skills/agent-mail` | SHA-256-pinned archive; wraps both `am` and `mcp-agent-mail` to default `HTTP_HOST=127.0.0.1`, `CONVERT_IMAGES=false`, `DO_NOT_TRACK=1`, and block `self-update`/`update` (`exit 2`) while preserving `am upgrade` |
@@ -224,7 +255,7 @@ ripwire-agent-install --claude --hook                               # opt-in Pre
 | [`nats`](Formula/nats.rb) | Event Bus | [nats-io/natscli](https://github.com/nats-io/natscli) (`Apache-2.0`) | `nats`, `bash`/`zsh` completions, `pkgshare/skills/nats` | Offline Go source build (`def fetch` + `deny_network_access!`); wrapper injects `NATS_URL=nats://127.0.0.1:4222` only when no server/context flag, `NATS_URL`, `NATS_CONTEXT`, or saved `context.txt` is set |
 | [`nats-server`](Formula/nats-server.rb) | Event Bus | [nats-io/nats-server](https://github.com/nats-io/nats-server) (`Apache-2.0`) | `nats-server`, `libexec/bin/nats-bind-preflight` | Offline Go source build (`def fetch`, no `service do`); preflight resolves client address/port independently (`127.0.0.1`/`4222`), rejects blank CLI bind addresses and duplicate top-level config setters (`exit 78`), and defaults JetStream `--store_dir` under XDG state |
 | [`herdr`](Formula/herdr.rb) | Workspaces | [herdrdev/herdr](https://github.com/herdrdev/herdr) (`Apache-2.0`) | `herdr`, shell completions, `LICENSE` | SHA-256-pinned binary + tag `LICENSE`; local Unix socket session multiplexer; wrapper blocks `herdr update` and `herdr channel set` (`exit 2`) |
-| [`worktrunk`](Formula/worktrunk.rb) | Workspaces | [max-sixty/worktrunk](https://github.com/max-sixty/worktrunk) (`Apache-2.0 OR MIT`) | `wt`, shell completions, `pkgshare/{skills,plugins,hooks,gemini-extension.json,examples}` | Source Rust build (`cargo fetch` + `deny_network_access!`, `conflicts_with "wiredtiger"`); local-first Git worktree CLI with zero telemetry or startup update checks, opt-in shell integration (`wt config shell install`), and opt-in `[commit.generation]` |
+| [`worktrunk`](Formula/worktrunk.rb) | Workspaces | [max-sixty/worktrunk](https://github.com/max-sixty/worktrunk) (`Apache-2.0 OR MIT`) | `wt`, shell completions, `pkgshare/{skills,plugins,examples}` | Source Rust build (`cargo fetch` + `deny_network_access!`, `conflicts_with "wiredtiger"`); local-first Git worktree CLI with zero telemetry or startup update checks, opt-in shell integration (`wt config shell install`), and opt-in `[commit.generation]` |
 | [`bd`](Formula/bd.rb) | Task Graphs | [gastownhall/beads](https://github.com/gastownhall/beads) (`MIT`) | `bd`, shell completions, `LICENSE` | SHA-256-pinned archive with embedded pure-Go Dolt (`conflicts_with "beads"`); wrapper unconditionally forces `BD_DISABLE_METRICS=1`, `BD_DISABLE_EVENT_FLUSH=1`, `DOLT_METRICS_DISABLED=1`, and `DO_NOT_TRACK=1` |
 | [`br`](Formula/br.rb) | Task Graphs | [Dicklesworthstone/beads_rust](https://github.com/Dicklesworthstone/beads_rust) (`:cannot_represent` — MIT + Rider) | `br`, shell completions, `LICENSE` | SHA-256-pinned archive; full custom `LICENSE` in `prefix`; wrapper exports `DO_NOT_TRACK=1` and blocks `br upgrade` (`exit 2`) |
 | [`bv`](Formula/bv.rb) | Task Graphs | [Dicklesworthstone/beads_viewer](https://github.com/Dicklesworthstone/beads_viewer) (`:cannot_represent` — MIT + Rider) | `bv`, shell completions, `LICENSE` | SHA-256-pinned archive; full custom `LICENSE` (`conflicts_with "beads_viewer"`); read-only `--robot-*` graph triage |
@@ -380,10 +411,10 @@ Total packaged tools: **83** (**76** formulae: **29** bottled, **47** source-onl
 | [`bv`](Formula/bv.rb) | `0.29.1` | Custom (`LICENSE`) | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [Dicklesworthstone/beads_viewer](https://github.com/Dicklesworthstone/beads_viewer) — Graph-aware terminal viewer and triage engine for Beads projects |
 | [`cairn`](Formula/cairn.rb) | `0.2.1` | `AGPL-3.0-only` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [oritera/Cairn](https://github.com/oritera/Cairn) — Blackboard fact-intent graph server and dispatcher for AI agents |
 | [`ck`](Formula/ck.rb) | `0.8.1_1` | `MIT OR Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [BeaconBay/ck](https://github.com/BeaconBay/ck) — Local semantic and hybrid BM25 code search with an MCP server |
-| [`claude-mem`](Formula/claude-mem.rb) | `17.3.6` | `Apache-2.0` | source | [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem) — Persistent cross-session memory CLI and local MCP server for coding agents |
+| [`claude-mem`](Formula/claude-mem.rb) | `17.3.7` | `Apache-2.0` | source | [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem) — Persistent cross-session memory CLI and local MCP server for coding agents |
 | [`codesearch`](Formula/codesearch.rb) | `1.9.9` | `Apache-2.0` | source | [flupkede/codesearch](https://github.com/flupkede/codesearch) — Multi-repo semantic code search CLI and MCP server |
 | [`deeptutor`](Formula/deeptutor.rb) | `1.7.6` | `Apache-2.0` | source | [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) — Agent-native intelligent learning companion CLI and SDK |
-| [`diagram-design`](Formula/diagram-design.rb) | `2.6.233` | `MIT` | source | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) — Editorial HTML and SVG diagram skill across 54 types for AI coding agents |
+| [`diagram-design`](Formula/diagram-design.rb) | `2.6.235` | `MIT` | source | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) — Editorial HTML and SVG diagram skill across 54 types for AI coding agents |
 | [`entire-graph`](Formula/entire-graph.rb) | `0.6.0_1` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [entireio/entire-graph](https://github.com/entireio/entire-graph) — Deterministic local code graph for coding agents |
 | [`fff-mcp`](Formula/fff-mcp.rb) | `0.11.0_1` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [dmtrKovalenko/fff](https://github.com/dmtrKovalenko/fff) — Fast, frecency-ranked file search MCP server for AI agents |
 | [`gopls`](Formula/gopls.rb) | `0.25.0` | `BSD-3-Clause` | source | [go.dev/gopls](https://go.dev/gopls/) — Official Go language server and stdio MCP server |
@@ -398,7 +429,7 @@ Total packaged tools: **83** (**76** formulae: **29** bottled, **47** source-onl
 | [`jdtls`](Formula/jdtls.rb) | `1.64.0` | `EPL-2.0` | source | [eclipse-jdtls/eclipse.jdt.ls](https://github.com/eclipse-jdtls/eclipse.jdt.ls) — Eclipse Java language server for Maven and Gradle workspaces |
 | [`kache`](Formula/kache.rb) | `2.5.1` | `Apache-2.0` | source | [kunobi-ninja/kache](https://github.com/kunobi-ninja/kache) — Zero-copy, content-addressed build cache for Rust, C/C++, and CUDA |
 | [`langfuse-cli`](Formula/langfuse-cli.rb) | `1.4.0` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [langfuse/langfuse-cli](https://github.com/langfuse/langfuse-cli) — Command-line client for Langfuse API and versioned agent skills |
-| [`magpie`](Formula/magpie.rb) | `0.1.6264` | `MIT` | source | [usemagpie.ai](https://usemagpie.ai) — Subscription-first local gateway and router for AI coding agents |
+| [`magpie`](Formula/magpie.rb) | `0.1.6270` | `MIT` | source | [usemagpie.ai](https://usemagpie.ai) — Subscription-first local gateway and router for AI coding agents |
 | [`meme`](Formula/meme.rb) | `1.0.0` | `MIT OR Apache-2.0` | source | [qntx/meme](https://github.com/qntx/meme) — Local Markdown retrieval CLI and MCP server ported from QMD |
 | [`minijinja-cli`](Formula/minijinja-cli.rb) | `3.1.0_1` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [mitsuhiko/minijinja](https://github.com/mitsuhiko/minijinja) — Render Jinja2 templates directly from the command-line to stdout |
 | [`mlflow`](Formula/mlflow.rb) | `3.18.1` | `Apache-2.0` | source | [mlflow.org](https://mlflow.org) — AI evaluation, trace, dataset, and skill registry platform with agent CLIs |
@@ -452,6 +483,32 @@ Total packaged tools: **83** (**76** formulae: **29** bottled, **47** source-onl
 
 ---
 
+## Editing Tool Comparison
+
+| Tool and skill | Choose it for | Trade-off |
+| --- | --- | --- |
+| [ast-grep MCP](plugins/artagon-code-editing/skills/ast-grep-mcp/SKILL.md) and [CLI](plugins/artagon-ast-grep/skills/ast-grep/SKILL.md) | Preview the same pattern or YAML fix in an agent and a terminal. | An MCP apply updates every match in the selected paths. Check name binding with an LSP first. |
+| [Hashline](plugins/artagon-code-editing/skills/hashline-preview/SKILL.md) | A small patch against lines with fresh content hashes. | Short hashes can repeat. Check the surrounding text, especially after concurrent changes. |
+| [TrueLine](plugins/artagon-code-editing/skills/trueline/SKILL.md) | Verify a whole range and share its reference between clients. | Keep the full reference and the selected line labels. A changed range requires another read. |
+| [Rust FS MCP](plugins/artagon-code-editing/skills/rust-fs-mcp/SKILL.md) | Require a specific number of replacements in a batch. | The server inherits process permissions. Its AST mode requires UTF-8 without a BOM. |
+| [Morfx](plugins/artagon-code-editing/skills/morfx/SKILL.md) | Review a staged Tree-sitter transformation before applying it. | Stages need a database. Verify the target revision again before approval. |
+| [ast-bro](plugins/artagon-code-editing/skills/ast-bro/SKILL.md) | Combine code navigation and pattern rewrites in one executable. | Its grammar can differ from the tap's Valhalla build. Semantic search may download a model. |
+
+Preview first. The following commands leave the source files unchanged.
+
+```sh
+ast-grep run --lang javascript --pattern 'console.log($A)' \
+  --rewrite 'console.info($A)' sample.js
+hashline read note.txt
+trueline read note.txt --ranges 10-20
+```
+
+Use `ast-grep run --interactive` with the same pattern to select individual
+edits. For anchored previews, pass the fresh reference to
+`hashline patch --dry-run` or `trueline edit --dry-run`. The two tools use
+different reference formats. Re-read the target after a formatter or a
+concurrent change.
+
 ## Language Server Reference
 
 Set `PREFIX="$(brew --prefix)"` and use these stdio commands in an LSP client.
@@ -504,10 +561,16 @@ keywords. `ir sync` generates embeddings and can download local models.
 
 ## MCP Server Reference
 
-Formulae shipping local MCP servers (`PREFIX="$(brew --prefix)"`, e.g. `/opt/homebrew` on Apple Silicon or `/home/linuxbrew/.linuxbrew` on Linux; for `ast-grep` MCP, point `ast-grep-mcp` at `AST_GREP_BINARY="$PREFIX/opt/ast-grep-valhalla/bin/ast-grep"`):
+Set `PREFIX="$(brew --prefix)"` and launch local editing servers from the
+project root. Limit each client to the tools and paths required for its task.
 
 | Formula | Transport | Stable Entrypoint & Arguments | Required Env / Notes |
 | :--- | :--- | :--- | :--- |
+| `ast-grep-mcp` | stdio | `"$PREFIX/opt/ast-grep-mcp/bin/ast-grep-mcp"` | Uses the tap's ast-grep by default. Override with `AST_GREP_BIN`. |
+| `trueline-mcp` | stdio | `"$PREFIX/opt/trueline-mcp/bin/trueline-mcp"` | Shares range references with `trueline`. Use `dry_run: true` to preview. |
+| `rust-fs-mcp` | stdio | `"$PREFIX/opt/rust-fs-mcp/bin/rust-fs-mcp"` | Select the engine with `RUST_FS_MCP_AST_GREP`. Set `dryRun: true` and verify `expectedReplacements`. |
+| `ast-bro` | stdio | `"$PREFIX/opt/ast-bro/bin/ast-bro" mcp` | Uses the bundled parser for structural edits. |
+| `morfx` | stdio | `"$PREFIX/opt/morfx/bin/morfx" mcp` | Stages edits by default. Use `--db` to select a local SQLite path. |
 | `ripwire` | stdio | `"$PREFIX/opt/ripwire/bin/ripwire" --mcp` | Read-only call-graph & symbol queries |
 | `ck` | stdio | `"$PREFIX/opt/ck/bin/ck" --serve` | Local BM25 + semantic hybrid code search |
 | `codesearch` | stdio / HTTP | `"$PREFIX/opt/codesearch/bin/codesearch" mcp` | Or `codesearch serve` on loopback `127.0.0.1:39725` (`fastembed` offline CPU embeddings) |
@@ -579,7 +642,7 @@ Formulae staging reusable `SKILL.md` bundles, native OpenAPM (`pkgshare/apm/<for
 | `autoswarm` | `skills/autoswarm`, `plugins/opencode` | Opt-in `autoswarm setup --host <host>` (`codex`, `claude-code`, `opencode`, etc.) |
 | `agent-mail` | `skills/agent-mail/SKILL.md` | `./scripts/install-agent-skills.sh --tool agent-mail --claude --codex --agy` or symlink |
 | `nats` | `skills/nats/SKILL.md` | Symlink or `agentsync` / `skillfile` |
-| `worktrunk` | `skills/{worktrunk,wt-switch-create}`, `plugins/{worktrunk,worktrunk-markers}`, `hooks/hooks.json`, `gemini-extension.json`, `examples/` | Symlink from `share/worktrunk/skills` or opt-in `wt config plugins <agent> install` (`claude`, `codex`, `opencode`, `pi`, `omp`) |
+| `worktrunk` | `skills/{worktrunk,wt-switch-create}`, `plugins/{worktrunk,worktrunk-markers}`, `plugins/worktrunk/hooks.json`, `examples/` | Symlink from `share/worktrunk/skills` or opt in with `wt config plugins <agent> install` (`claude`, `codex`, `antigravity`, `opencode`, `pi`, `omp`) |
 | `agent-tincan` | `extension/` (unpacked Chrome extension), `docs/{agents.txt,llms.txt,quickstart.md,...}` | Load unpacked extension in Chrome or point agents at `share/agent-tincan/docs/agents.txt` |
 | `printing-press-library` | `skills/printing-press-library/SKILL.md` | Symlink or `agentsync` / `skillfile` |
 | `agency-agents` | `divisions.json`, `tools.json`, 18 persona divisions, `scripts/{install,convert}.sh` | Opt-in `agency-agents-install --tool <tool> --division <div...> --dry-run` |
@@ -588,11 +651,11 @@ Formulae staging reusable `SKILL.md` bundles, native OpenAPM (`pkgshare/apm/<for
 | `agent-skills` | `skills/` (26 skills), `agents/`, `references/`, `commands/`, `hooks/`, `.{claude,codex}-plugin/`, `apm/agent-skills/{apm.yml,skills/}` | `aitools-skills sync --formula agent-skills`, `apm install -g "$(addy-agent-skills --apm-path)"`, or `addy-agent-skills --list` |
 | `paperclip` | `skills/{paperclip,paperclip-board,paperclip-create-agent,...}` (9 skills) | Symlink from `share/paperclip/skills` or `aitools-skills` / `agentsync` / `skillfile` |
 | `deeptutor` | `skills/deeptutor-cli/SKILL.md`, `apm/deeptutor/{apm.yml,skills/}` | `aitools-skills sync --formula deeptutor`, `apm install -g "$(brew --prefix deeptutor)/share/deeptutor/apm/deeptutor"`, or symlink |
-| `openviking` | `agent-plugins/`, `skills/` (7 skills), `plugins/{claude-code,codex,opencode,agent-hook}`, `examples/`, `.{claude-plugin,agents}/` | Symlink from `share/openviking/skills` or register plugin from `share/openviking/plugins/` |
+| `openviking` | `agent-plugins/`, `skills/` (8 skills), `plugins/{claude-code,codex,opencode,agent-hook}`, `examples/`, `.{claude-plugin,agents}/` | The Claude Code and Codex paths both point to `plugins/agent-hook`. Register it once per client. |
 
 ### Repo-Hosted OpenAPM Tool Plugins (`plugins/`)
 
-This tap ships **16** opt-in plugins under [`plugins/`](plugins). OpenAPM uses [`apm.yml`](apm.yml). Native catalogs cover [Claude Code](.claude-plugin/marketplace.json), [Codex](.agents/plugins/marketplace.json), and [Copilot CLI](.github/plugin/marketplace.json). Antigravity can load a plugin directly. Find the local files at `$(brew --repository artagon/aitools)/plugins/artagon-<name>` after tapping or updating.
+This tap ships **17** opt-in plugins under [`plugins/`](plugins). OpenAPM uses [`apm.yml`](apm.yml). Native catalogs cover [Claude Code](.claude-plugin/marketplace.json), [Codex](.agents/plugins/marketplace.json), and [Copilot CLI](.github/plugin/marketplace.json). Antigravity can load a plugin directly. Find the local files at `$(brew --repository artagon/aitools)/plugins/artagon-<name>` after tapping or updating.
 
 ```sh
 # Claude Code (native marketplace):
@@ -625,6 +688,7 @@ apm install "$(brew --repository artagon/aitools)/plugins/artagon-ck" --target c
 | [`artagon-ast-grep`](plugins/artagon-ast-grep/README.md) | `artagon/aitools/ast-grep-valhalla` | 4 skills (`ast-grep`, `ast-grep-outline`, `ast-grep-rules`, `ast-grep-setup`) + read-only `ast-grep-doctor.sh` | Skills only |
 | [`artagon-basic-memory`](plugins/artagon-basic-memory/README.md) | `artagon/aitools/basic-memory` | `basic-memory` skill (local-stdio-only wrapper, `bm` CLI, `bm_*` MCP tools) | Skills only |
 | [`artagon-ck`](plugins/artagon-ck/README.md) | `artagon/aitools/ck` | 3 skills (`ck-search`, `ck-setup`, `ck-troubleshoot`) + `ck-doctor.sh` | Opt-in zero-fork `SessionStart` warm-up (`ARTAGON_CK_WARMUP=1`) |
+| [`artagon-code-editing`](plugins/artagon-code-editing/README.md) | Six tools in the [editing comparison](#editing-tool-comparison) | One skill per tool for structural rewrites, staged edits and hash-verified previews | Skills only |
 | [`artagon-document-search`](plugins/artagon-document-search/README.md) | `artagon/aitools/ir`, `artagon/aitools/grooveseek`, `artagon/aitools/meme`, `artagon/aitools/qrst` | One skill per retrieval engine, including the isolated ir pilot | Skills only |
 | [`artagon-entire-graph`](plugins/artagon-entire-graph/README.md) | `artagon/aitools/entire-graph` | 4 skills (`entire-graph-{search,diff,setup,stats}`) + pinned v0.6.0 references | Skills only |
 | [`artagon-fff`](plugins/artagon-fff/README.md) | `artagon/aitools/fff-mcp` | 2 skills (`fff-search`, `fff-setup`) | Skills only |
@@ -838,8 +902,8 @@ All published bottles are attested on `refs/heads/main` and indexed in the [GitH
 </details>
 
 **Scope & SBOM coverage notes**:
-- **Source-built formulae** attest compilation in `tests.yml` on GitHub-hosted `macos-26` (`arm64_tahoe`), `ubuntu-24.04-arm` (`arm64_linux`), and `ubuntu-24.04` (`x86_64_linux`) runners; **upstream-binary, wheel, and npm-bundle formulae** (`tgrep`, `ck`, `fff-mcp`, `agent-mail`, `br`, `bd`, `bv`, `herdr`, `agentsync`, `omp`, `pi-agent-rust`, `openviking`, `paperclip`, `printing-press-library`) attest bottle packaging of SHA-256-pinned upstream release archives, PyPI wheels, or npm tarballs; and **macOS casks** (`ghostty`, `hammerspoon`, `markdown-preview`, `agency-agents`, `deeptutor`, `open-design`) verify upstream release archives by pinned `sha256` checksums.
-- Go binaries (`agent-beacon`, `agent-tincan`, `bd`, `bv`, `entire-graph`, `nats`, `nats-server`, `tgrep`, `agenthooks`, `waza`, `magpie`, `openlit`), Python wheel metadata (`basic-memory`, `autoswarm`, `cairn`, `deeptutor`, `openviking`, `skillopt`, `mlflow`, `inspect-ai`, `arize-phoenix`), Node/Bun `package.json` inventories (`hindsight`, `claude-mem`, `paperclip`, `printing-press-library`, `qmd`, `langfuse-cli`, `phoenix-cli`), and `cargo-auditable` Rust binaries expose full package inventories to `syft`, whereas standard Rust/C/C++ binaries without embedded audit tables, pure-asset skill catalogs (`agency-agents`, `agent-skills`, `diagram-design`), and single-file `bun` bundles (`adrkit`, `ui-ux-pro-max-cli`) expose bottle archive and manifest files only.
+- **Source-built formulae** attest compilation in `tests.yml` on GitHub-hosted `macos-26` (`arm64_tahoe`), `ubuntu-24.04-arm` (`arm64_linux`), and `ubuntu-24.04` (`x86_64_linux`) runners; **upstream-binary, wheel, and npm-bundle formulae** (`tgrep`, `ck`, `fff-mcp`, `agent-mail`, `br`, `bd`, `bv`, `herdr`, `agentsync`, `omp`, `pi-agent-rust`, `openviking`, `paperclip`, `printing-press-library`, `ast-grep-mcp`, `trueline-mcp`, `rust-analyzer`, `rust-glancer`, `ty`, `pyrefly`, `typescript`, `jdtls`, `java-index`, `grooveseek`, `meme`, `qrst` on macOS, `projections`, `vale-ls`) attest bottle packaging of SHA-256-pinned upstream release archives, PyPI wheels, or npm tarballs; and **macOS casks** (`ghostty`, `hammerspoon`, `markdown-preview`, `agency-agents`, `deeptutor`, `open-design`, `headroom-zantos`) verify upstream release archives by pinned `sha256` checksums.
+- Go binaries (`gopls`, `morfx`, `vale`, `agent-beacon`, `agent-tincan`, `bd`, `bv`, `entire-graph`, `nats`, `nats-server`, `tgrep`, `agenthooks`, `waza`, `magpie`, `openlit`), Python wheel metadata (`basic-memory`, `autoswarm`, `cairn`, `deeptutor`, `openviking`, `skillopt`, `mlflow`, `inspect-ai`, `arize-phoenix`), Node/Bun `package.json` inventories (`ast-grep-mcp`, `trueline-mcp`, `hindsight`, `claude-mem`, `paperclip`, `printing-press-library`, `qmd`, `langfuse-cli`, `phoenix-cli`), and `cargo-auditable` Rust binaries expose full package inventories to `syft`, whereas standard Rust/C/C++ binaries without embedded audit tables, pure-asset skill catalogs (`agency-agents`, `agent-skills`, `diagram-design`), and single-file `bun` bundles (`adrkit`, `ui-ux-pro-max-cli`) expose bottle archive and manifest files only.
 
 ---
 

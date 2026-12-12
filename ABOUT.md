@@ -15,7 +15,7 @@ Live formula and macOS cask definitions, upstream versions, SHA-256 checksums, a
 
 ## Capability Domains
 
-1. **Code Intelligence, Valhalla Java AST & Safe Editing** (`20` formulae) — language servers for Rust, Python, Go, TypeScript, Java, and prose, plus structural review, rewrites, call graphs, code search, and hash-anchored editing
+1. **Code Intelligence, Valhalla Java AST & Safe Editing** (`25` formulae) — language servers for Rust, Python, Go, TypeScript, Java, and prose, plus structural review, rewrites, call graphs, code search, and hash-anchored editing
 2. **Agent Memory, Context Databases & Token Compression** (`10` formulae) — local knowledge graphs, cross-session memory, BM25 and vector retrieval for Markdown and mixed document collections, and CLI output compression
 3. **Multi-Agent Orchestration, Messaging & Workspaces** (`12` formulae) — multi-agent control planes, agent mail servers, Tailscale MCP relays, pub/sub NATS buses, terminal session multiplexers, Git worktrees, and Beads task graphs
 4. **Agent Skills, Personas & Design Intelligence** (`10` formulae) — tap skill registrar (`aitools-skills`), skill managers/compilers/optimizers, native OpenAPM (`pkgshare/apm/<formula>/`) skill packs, multi-division persona catalogs, UI/UX & editorial diagram intelligence, and generated Go CLI catalogs
@@ -24,6 +24,8 @@ Live formula and macOS cask definitions, upstream versions, SHA-256 checksums, a
 7. **Governance, Security Hooks, Templating & Build Speed** (`7` formulae) — ADR governance, Vale prose linting, credential-guarding hooks, sandboxed MiniJinja CLI and Python 3 template engines, content-addressed build caches, and statistical CLI benchmarking
 8. **macOS Native Desktop Casks** (`7` casks) — signed and notarized macOS apps for terminals, automation, Markdown, personas, learning, design, and AI usage monitoring
 
+Compare [CLI and MCP editing tools](README.md#editing-tool-comparison) for
+structural rewrites, staged refactoring, and hash-verified patches.
 Use the [language server reference](README.md#language-server-reference) for
 stdio launch commands and the [Markdown search pilot](README.md#markdown-search-pilot)
 to evaluate `ir`, GrooveSeek, Meme, and QRST alongside QMD.
@@ -57,10 +59,10 @@ This tap currently packages **83** tools: **76** formulae (**29** bottled, **47*
 | [`bv`](Formula/bv.rb) | Formula | `0.29.1` | Custom (`LICENSE`) | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [Dicklesworthstone/beads_viewer](https://github.com/Dicklesworthstone/beads_viewer) — Graph-aware terminal viewer and triage engine for Beads projects |
 | [`cairn`](Formula/cairn.rb) | Formula | `0.2.1` | `AGPL-3.0-only` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [oritera/Cairn](https://github.com/oritera/Cairn) — Blackboard fact-intent graph server and dispatcher for AI agents |
 | [`ck`](Formula/ck.rb) | Formula | `0.8.1_1` | `MIT OR Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [BeaconBay/ck](https://github.com/BeaconBay/ck) — Local semantic and hybrid BM25 code search with an MCP server |
-| [`claude-mem`](Formula/claude-mem.rb) | Formula | `17.3.6` | `Apache-2.0` | source | [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem) — Persistent cross-session memory CLI and local MCP server for coding agents |
+| [`claude-mem`](Formula/claude-mem.rb) | Formula | `17.3.7` | `Apache-2.0` | source | [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem) — Persistent cross-session memory CLI and local MCP server for coding agents |
 | [`codesearch`](Formula/codesearch.rb) | Formula | `1.9.9` | `Apache-2.0` | source | [flupkede/codesearch](https://github.com/flupkede/codesearch) — Multi-repo semantic code search CLI and MCP server |
 | [`deeptutor`](Formula/deeptutor.rb) | Formula | `1.7.6` | `Apache-2.0` | source | [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) — Agent-native intelligent learning companion CLI and SDK |
-| [`diagram-design`](Formula/diagram-design.rb) | Formula | `2.6.233` | `MIT` | source | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) — Editorial HTML and SVG diagram skill across 54 types for AI coding agents |
+| [`diagram-design`](Formula/diagram-design.rb) | Formula | `2.6.235` | `MIT` | source | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) — Editorial HTML and SVG diagram skill across 54 types for AI coding agents |
 | [`entire-graph`](Formula/entire-graph.rb) | Formula | `0.6.0_1` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [entireio/entire-graph](https://github.com/entireio/entire-graph) — Deterministic local code graph for coding agents |
 | [`fff-mcp`](Formula/fff-mcp.rb) | Formula | `0.11.0_1` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [dmtrKovalenko/fff](https://github.com/dmtrKovalenko/fff) — Fast, frecency-ranked file search MCP server for AI agents |
 | [`gopls`](Formula/gopls.rb) | Formula | `0.25.0` | `BSD-3-Clause` | source | [go.dev/gopls](https://go.dev/gopls/) — Official Go language server and stdio MCP server |
@@ -75,7 +77,7 @@ This tap currently packages **83** tools: **76** formulae (**29** bottled, **47*
 | [`jdtls`](Formula/jdtls.rb) | Formula | `1.64.0` | `EPL-2.0` | source | [eclipse-jdtls/eclipse.jdt.ls](https://github.com/eclipse-jdtls/eclipse.jdt.ls) — Eclipse Java language server for Maven and Gradle workspaces |
 | [`kache`](Formula/kache.rb) | Formula | `2.5.1` | `Apache-2.0` | source | [kunobi-ninja/kache](https://github.com/kunobi-ninja/kache) — Zero-copy, content-addressed build cache for Rust, C/C++, and CUDA |
 | [`langfuse-cli`](Formula/langfuse-cli.rb) | Formula | `1.4.0` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [langfuse/langfuse-cli](https://github.com/langfuse/langfuse-cli) — Command-line client for Langfuse API and versioned agent skills |
-| [`magpie`](Formula/magpie.rb) | Formula | `0.1.6264` | `MIT` | source | [usemagpie.ai](https://usemagpie.ai) — Subscription-first local gateway and router for AI coding agents |
+| [`magpie`](Formula/magpie.rb) | Formula | `0.1.6270` | `MIT` | source | [usemagpie.ai](https://usemagpie.ai) — Subscription-first local gateway and router for AI coding agents |
 | [`meme`](Formula/meme.rb) | Formula | `1.0.0` | `MIT OR Apache-2.0` | source | [qntx/meme](https://github.com/qntx/meme) — Local Markdown retrieval CLI and MCP server ported from QMD |
 | [`minijinja-cli`](Formula/minijinja-cli.rb) | Formula | `3.1.0_1` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [mitsuhiko/minijinja](https://github.com/mitsuhiko/minijinja) — Render Jinja2 templates directly from the command-line to stdout |
 | [`mlflow`](Formula/mlflow.rb) | Formula | `3.18.1` | `Apache-2.0` | source | [mlflow.org](https://mlflow.org) — AI evaluation, trace, dataset, and skill registry platform with agent CLIs |
@@ -125,13 +127,13 @@ This tap currently packages **83** tools: **76** formulae (**29** bottled, **47*
 ## Pipeline & Verification
 
 - **Continuous verification**: Pull requests run `lint` (`ubuntu-24.04`), structural `ast-grep` rules ([`sgconfig.yml`](sgconfig.yml)), isolated `bats-core` suites (including OpenAPM plugin packaging and hook tests in [`tests/plugin_apm_packaging.bats`](tests/plugin_apm_packaging.bats) and tap documentation completeness checks in [`tests/tap_docs.bats`](tests/tap_docs.bats)), and Linux `brew test-bot` builds (`ubuntu-24.04`, `ubuntu-24.04-arm`) via [`.github/workflows/tests.yml`](.github/workflows/tests.yml), opting into `macos-26` (`arm64_tahoe`) bottle builds via `include_macos=true` or the `build-macos-bottles` PR label before publishing.
-- **OpenAPM and native marketplaces** package 16 opt-in plugins with skills for supported tools. The [language servers](plugins/artagon-language-servers/README.md), [document search](plugins/artagon-document-search/README.md), [Projections](plugins/artagon-projections/README.md), and [Vale](plugins/artagon-vale/README.md) bundles cover 16 tools. The Vale formula stages [four official Vale plugins](README.md#vale-agent-plugins).
+- **OpenAPM and native marketplaces** package 17 opt-in plugins with skills for supported tools. The [editing](plugins/artagon-code-editing/README.md), [language servers](plugins/artagon-language-servers/README.md), [document search](plugins/artagon-document-search/README.md), [Projections](plugins/artagon-projections/README.md), and [Vale](plugins/artagon-vale/README.md) bundles cover 22 tools. The Vale formula stages [four official Vale plugins](README.md#vale-agent-plugins).
 - **Automated publishing & daily livecheck**: Bottles are attested via [`.github/workflows/sign-bottles.yml`](.github/workflows/sign-bottles.yml), published atomically through [`.github/workflows/publish.yml`](.github/workflows/publish.yml) (with backfill via [`.github/workflows/attest.yml`](.github/workflows/attest.yml)), and checked daily for upstream releases via [`.github/workflows/autobump.yml`](.github/workflows/autobump.yml).
 
 ## Quick Links
 
 - [`README.md`](README.md) — quickstart, 8-domain taxonomy, categorized formula catalog, MCP server registration, bundled skills, repo-hosted OpenAPM plugins, and bottle provenance table
-- [`apm.yml`](apm.yml) and [`plugins/`](plugins) contain the OpenAPM catalog and 16 plugin bundles (`artagon-{agent-beacon,ast-grep,basic-memory,ck,document-search,entire-graph,fff,herdr,hindsight,language-servers,minijinja,projections,qmd,squeez,tgrep,vale}`).
+- [`apm.yml`](apm.yml) and [`plugins/`](plugins) contain the OpenAPM catalog and 17 plugin bundles (`artagon-{agent-beacon,ast-grep,basic-memory,ck,code-editing,document-search,entire-graph,fff,herdr,hindsight,language-servers,minijinja,projections,qmd,squeez,tgrep,vale}`).
 - [`docs/packages/README.md`](docs/packages/README.md) — per-package `AGENTS.md` guides with configuration paths, upstream vs. tap-hardened defaults, and opt-in setup rules
 - [`AGENTS.md`](AGENTS.md) & [`CLAUDE.md`](CLAUDE.md) — tap maintenance contract for contributors and coding agents
 - [`TOOLS.md`](TOOLS.md) & [`docs/ast-grep.md`](docs/ast-grep.md) — code-intelligence tool routing, static-analysis boundaries, and structural rules

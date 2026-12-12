@@ -2,7 +2,7 @@
 
 Each guide below gives AI coding agents and operators the exact config file paths, environment variables, upstream defaults vs. `artagon/aitools` tap-hardened defaults, network/telemetry posture, opt-in activation commands, and caveats for each packaged tool.
 
-Formula packages also install a local copy at `$(brew --prefix <formula>)/share/doc/<formula>/AGENTS.md`. Published 3-OS formula bottles (`arm64_tahoe`, `arm64_linux`, `x86_64_linux`) carry SLSA v1 and Sigstore provenance verifiable via `HOMEBREW_VERIFY_ATTESTATIONS=1` or [`scripts/verify-provenance.sh`](../../scripts/verify-provenance.sh).
+Formulas that include a package guide install a local copy at `$(brew --prefix <formula>)/share/doc/<formula>/AGENTS.md`. Published 3-OS formula bottles (`arm64_tahoe`, `arm64_linux`, `x86_64_linux`) carry SLSA v1 and Sigstore provenance verifiable via `HOMEBREW_VERIFY_ATTESTATIONS=1` or [`scripts/verify-provenance.sh`](../../scripts/verify-provenance.sh).
 
 | Package | Kind | Domain | Guide |
 | :--- | :--- | :--- | :--- |
@@ -20,13 +20,16 @@ Formula packages also install a local copy at `$(brew --prefix <formula>)/share/
 
 For offline inspection after installing any formula that installs a package guide (including `aitools-skills`), read `$(brew --prefix <formula>)/share/doc/<formula>/AGENTS.md` or run `brew info artagon/aitools/<formula>`.
 
+Compare [editing tools](../../README.md#editing-tool-comparison) for AST rewrites,
+count-checked replacements, and line or range references.
 See the [language server reference](../../README.md#language-server-reference)
 for editor launch commands and the [Markdown search pilot](../../README.md#markdown-search-pilot)
 for the QMD alternatives.
 
 See [Bundled Agent Skills & Plugins](../../README.md#bundled-agent-skills--plugins)
-for the 16 repo-hosted OpenAPM plugins and passive `pkgshare` bundles.
-The [language server](../../plugins/artagon-language-servers/README.md),
+for the 17 repo-hosted OpenAPM plugins and passive `pkgshare` bundles.
+The [code editing](../../plugins/artagon-code-editing/README.md),
+[language server](../../plugins/artagon-language-servers/README.md),
 [document search](../../plugins/artagon-document-search/README.md),
 [Projections](../../plugins/artagon-projections/README.md), and
 [Vale](../../plugins/artagon-vale/README.md) plugins provide tool-specific
