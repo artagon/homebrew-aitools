@@ -10,6 +10,13 @@ class AstBro < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/ast-bro-4.10.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "1e9b398b962546090975bca1244098adad29abbc60e7b2b9b3770df3fa98122d"
+    sha256 cellar: :any,                 arm64_linux:  "2b5b75290bc596c7d1b0ba898bddb7f7eeaff37ee201c6dbb4990ec7a9513d61"
+    sha256 cellar: :any,                 x86_64_linux: "066392f4a9778387602b7db4a3cddb68d5c6ea712f72ce366d7cc26e224a7f9a"
+  end
+
   depends_on "rust" => :build
 
   def install
