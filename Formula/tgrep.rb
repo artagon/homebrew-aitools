@@ -8,32 +8,25 @@ class Tgrep < Formula
     strategy :github_latest
   end
 
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/tgrep-1.2.10"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "31ac56f5a04f812d1d64fa1747e2d0abadf488b563257ad8904fb2c7233667a0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "3464c607634a8adee49d8707e2d0dd68b3df9b6a7b29e81270aa79b271b9b0ef"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "3110302579d3429d65b4240ad8a362bb9fb0e4d765aa6aa973d8390ab37ee1d6"
-  end
-
   on_macos do
     on_arm do
-      url "https://github.com/microsoft/tgrep/releases/download/v1.2.10/tgrep-v1.2.10-aarch64-apple-darwin.tar.gz"
-      sha256 "581a35eec469bcac65a5098bc2dcd707c3d8356c5afd6b4aca12752b90b8fc8f"
+      url "https://github.com/microsoft/tgrep/releases/download/v1.3.0/tgrep-v1.3.0-aarch64-apple-darwin.tar.gz"
+      sha256 "86e91a3d59d5c38af2ea49a2739dd4c06d1d7b119552732b2e37992adf8eebb3"
     end
     on_intel do
-      url "https://github.com/microsoft/tgrep/releases/download/v1.2.10/tgrep-v1.2.10-x86_64-apple-darwin.tar.gz"
-      sha256 "48150a5e4c608cc7abdaefa10bcb93a86fed3af920ef225574753a584fe2275b"
+      url "https://github.com/microsoft/tgrep/releases/download/v1.3.0/tgrep-v1.3.0-x86_64-apple-darwin.tar.gz"
+      sha256 "9e35b9972f44c6c4416106dc5fa5a33d894b2b4bab02a8bac2f1db088b58e4ee"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/microsoft/tgrep/releases/download/v1.2.10/tgrep-v1.2.10-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "9923b9ba3e7000946d28783c1f554138d3025d49a8e11199412a77d8fb623cbd"
+      url "https://github.com/microsoft/tgrep/releases/download/v1.3.0/tgrep-v1.3.0-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "4d1cf675791e6ed7352c88b99c36bb99552e8551ad5be2e0b84f42f14f7df68c"
     end
     on_intel do
-      url "https://github.com/microsoft/tgrep/releases/download/v1.2.10/tgrep-v1.2.10-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "aa9f304bbd2446af0bb3de8eb73d748b1b87688fdd0e10871128540410ac8fb5"
+      url "https://github.com/microsoft/tgrep/releases/download/v1.3.0/tgrep-v1.3.0-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "9d6966e6234243f9afc05d8e9c6644acbcc4c8f8b0d910c378adacc5921803b1"
     end
   end
 

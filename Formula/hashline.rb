@@ -1,21 +1,14 @@
 class Hashline < Formula
   desc "Hash-anchored line editing for AI coding agents"
   homepage "https://github.com/quangdang46/hashline"
-  url "https://github.com/quangdang46/hashline/archive/refs/tags/v0.9.26.tar.gz"
-  sha256 "7df4abbccfad832a0de41261e61ef319c82da4d872a5d01b591e80c94b8060e5"
+  url "https://github.com/quangdang46/hashline/archive/refs/tags/v0.10.0.tar.gz"
+  sha256 "4b58560bdc54140ba458288d9233ab24c23319f4abcd7bb82667edaf2ecf0d49"
   license any_of: ["MIT", "Apache-2.0"]
   head "https://github.com/quangdang46/hashline.git", branch: "main"
 
   livecheck do
     url :stable
     strategy :github_latest
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/hashline-0.9.26"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "705f5c87e6535edd30cc0431cf820a59bed7d3c3574a9e1531bec85256010583"
-    sha256 cellar: :any,                 arm64_linux:  "f561587c0e3e477beed6ab1440f2b948f0ce2b2bf94a56abb7dbf42413d5b938"
-    sha256 cellar: :any,                 x86_64_linux: "42623756b1911d4c190163ee4e3c2f5d4682e89cff76578f4db63ca28ede6dec"
   end
 
   depends_on "rust" => :build
