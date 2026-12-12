@@ -15,8 +15,18 @@ class Hashline < Formula
 
   def install
     system "cargo", "install", *std_cargo_args(path: "crates/core", root: libexec)
-    # Homebrew owns upgrades, so the wrapper turns off the upstream update notice.
-    (bin/"hashline").write_env_script libexec/"bin/hashline", HASHLINE_NO_UPDATE_CHECK: "1"
+    # The notice opt-out does not disable the explicit self-updater.
+    (bin/"hashline").write <<~SH
+      #!/bin/bash
+      set -euo pipefail
+      if [[ "${1:-}" == update ]]; then
+        echo "Homebrew manages hashline upgrades. Run: brew upgrade artagon/aitools/hashline" >&2
+        exit 2
+      fi
+      export HASHLINE_NO_UPDATE_CHECK=1
+      exec "#{libexec}/bin/hashline" "$@"
+    SH
+    chmod 0755, bin/"hashline"
 
     (pkgshare/"skills/hashline/SKILL.md").write <<~EOS
       ---
@@ -59,6 +69,7 @@ class Hashline < Formula
 
   test do
     assert_match version.to_s, shell_output("#{bin}/hashline --version")
+    assert_match "brew upgrade artagon/aitools/hashline", shell_output("#{bin}/hashline update --check 2>&1", 2)
     assert_path_exists pkgshare/"skills/hashline/SKILL.md"
     (testpath/"sample.txt").write("alpha\nbeta\n")
     assert_match "alpha", shell_output("#{bin}/hashline read sample.txt")
