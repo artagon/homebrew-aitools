@@ -10,6 +10,13 @@ class Grooveseek < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/grooveseek-1.24.3"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "f091e56657902929b070574d6ad6a6bfd1e9a19476f9f3f47322501d03ecc0fa"
+    sha256 cellar: :any,                 arm64_linux:  "c3e74dc808fa3cda141eae233d611a88cb3f2353c739e6196b9372ca5256a513"
+    sha256 cellar: :any,                 x86_64_linux: "f97e7c7596d55ac76e542b15acedf8d70e5875124efa9def495c9d56b00ca28f"
+  end
+
   on_macos do
     depends_on arch: :arm64
   end
