@@ -1,0 +1,43 @@
+class AstBro < Formula
+  desc "Code navigation, structural rewrites, and hybrid search CLI and MCP server"
+  homepage "https://github.com/aeroxy/ast-bro"
+  url "https://github.com/aeroxy/ast-bro/archive/refs/tags/4.10.0.tar.gz"
+  sha256 "0010aad2ce6dd0e40df7dc4f227d6257e1d6c0606e5b76b501ecdf4a20475b65"
+  license "MIT"
+
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
+
+  depends_on "rust" => :build
+
+  def install
+    system "cargo", "install", *std_cargo_args(root: libexec), "--bin", "ast-bro"
+    chmod 0755, libexec/"bin/ast-bro"
+    (bin/"ast-bro").write_env_script opt_libexec/"bin/ast-bro", AST_BRO_TLS_STRICT: "1"
+  end
+
+  def caveats
+    <<~EOS
+      Run #{opt_bin}/ast-bro mcp for stdio MCP. Pattern rewrites use the
+      bundled ast-grep grammar. Semantic search may fetch its model on first
+      use. The wrapper requires TLS certificate verification for downloads.
+
+      Upgrade with:
+        brew upgrade artagon/aitools/ast-bro
+    EOS
+  end
+
+  test do
+    assert_match version.to_s, shell_output("#{bin}/ast-bro --version")
+    requests = <<~JSON
+      {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"homebrew","version":"1"}}}
+      {"jsonrpc":"2.0","method":"notifications/initialized"}
+      {"jsonrpc":"2.0","id":2,"method":"tools/list"}
+    JSON
+    output = pipe_output("#{bin}/ast-bro mcp", requests, 0)
+    assert_match '"run"', output
+    assert_match '"write"', output
+  end
+end
