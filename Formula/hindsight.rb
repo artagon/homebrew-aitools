@@ -1,10 +1,9 @@
 class Hindsight < Formula
   desc "Semantic agent memory CLI and local MCP server"
   homepage "https://github.com/vectorize-io/hindsight"
-  url "https://github.com/vectorize-io/hindsight/archive/refs/tags/v1.3.0.tar.gz"
-  sha256 "9da37c0180d0ad86bbb457f981ec8a82e7ae535f1affc6068319e63889b145f1"
+  url "https://github.com/vectorize-io/hindsight/archive/refs/tags/v1.3.2.tar.gz"
+  sha256 "1df035594cb5e659605885e7f5cc80f05fc7d86d04dce8cd7c7c359f3b90ae4f"
   license "MIT"
-  revision 1
   head "https://github.com/vectorize-io/hindsight.git", branch: "main"
 
   livecheck do
@@ -28,8 +27,8 @@ class Hindsight < Formula
   end
 
   resource "artagon-plugins" do
-    url "https://github.com/artagon/homebrew-aitools/archive/a5991662d1904fae839527a0f184222967280c71.tar.gz"
-    sha256 "295342f5e14cdb13f3d7827f6a819d689622d902fe71213e4370d15d5609b9ca"
+    url "https://github.com/artagon/homebrew-aitools/archive/c48d0106353de40a61a9263d1663a45419db9ea0.tar.gz"
+    sha256 "a369649125343a940d115be472356aacc90af775794480c2675114e81abfa997"
   end
 
   def install
