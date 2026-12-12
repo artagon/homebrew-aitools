@@ -1,21 +1,14 @@
 class Kache < Formula
   desc "Zero-copy, content-addressed build cache for Rust, C/C++, and CUDA"
   homepage "https://github.com/kunobi-ninja/kache"
-  url "https://github.com/kunobi-ninja/kache/archive/refs/tags/v2.4.0.tar.gz"
-  sha256 "a04617f36fb1a1acb15c17adb9c2859c8bca8d6846a2ae0c9e74b4e8bebe4c6a"
+  url "https://github.com/kunobi-ninja/kache/archive/refs/tags/v2.5.1.tar.gz"
+  sha256 "fa718ce9d7cdd2cb4f4f56d1a90ebea8345edfd02ff7f276ab0a3242310d2c32"
   license "Apache-2.0"
   head "https://github.com/kunobi-ninja/kache.git", branch: "main"
 
   livecheck do
     url :stable
     strategy :github_latest
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/kache-2.4.0"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "3a2748e1dc881ac3f026a6f9e52c60e0a6f8730cb588ea9084eaa362a23f21e7"
-    sha256                               arm64_linux:  "2e924d5d6ba221c87c743bf1017eddfad0014cbc7b80f8db3534ba5f9fdcc09b"
-    sha256                               x86_64_linux: "400b5abd6e31e3e10d3f717cee44158c4d695ffa379bc83f764772ec09a16831"
   end
 
   depends_on "rust" => :build

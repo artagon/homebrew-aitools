@@ -8,32 +8,25 @@ class Agentsync < Formula
     strategy :github_latest
   end
 
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/agentsync-1.53.2"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "deef5b57b63e86bf5734f931ad28ce8baceab872acc2fb9c82892e323a2a8e90"
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "630f0787a825cfd3ea911f9ba3f5705b423df4b99ecc47d2fc6b1405d188d927"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "67ff2c4c03fd351b3fea346cf85ce098750d5c026d830b3587980251f330e4f9"
-  end
-
   on_macos do
     on_arm do
-      url "https://github.com/dallay/agentsync/releases/download/v1.53.2/agentsync-1.53.2-aarch64-apple-darwin.tar.gz"
-      sha256 "ef72f00ec7700503e2eae6f4b4d5afe529715af6256c03eec1fe82226c62171a"
+      url "https://github.com/dallay/agentsync/releases/download/v1.54.0/agentsync-1.54.0-aarch64-apple-darwin.tar.gz"
+      sha256 "21dbe41da183ee4c24067c96f6ef3940db759be5cee61651121e2310752fdddf"
     end
     on_intel do
-      url "https://github.com/dallay/agentsync/releases/download/v1.53.2/agentsync-1.53.2-x86_64-apple-darwin.tar.gz"
-      sha256 "4f4bc261d2948654a089fc5e81d3c4ac4ec078ebfe9916b6965a55c53e278b82"
+      url "https://github.com/dallay/agentsync/releases/download/v1.54.0/agentsync-1.54.0-x86_64-apple-darwin.tar.gz"
+      sha256 "f381e89ca406c8c6db4916fb89b851fc4bf57a6174486bc47ecf2c9125af8848"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/dallay/agentsync/releases/download/v1.53.2/agentsync-1.53.2-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "e56492dcea3d940382cb108bb3a7199b26b8e931e9ca15e9a2bc418e574d7f8f"
+      url "https://github.com/dallay/agentsync/releases/download/v1.54.0/agentsync-1.54.0-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "c097b308b8b5fd5e70bab4fc7ac5a5810bc699931f0277069b1fd76fbdd59483"
     end
     on_intel do
-      url "https://github.com/dallay/agentsync/releases/download/v1.53.2/agentsync-1.53.2-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "8de319217cc1797262b59f84a60d661b0621f540d9dab1695a06783717ffa4af"
+      url "https://github.com/dallay/agentsync/releases/download/v1.54.0/agentsync-1.54.0-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "1956f5d9a5952d52f72c27d53992d6bc8d6e665155a41ba34def590b1961299a"
     end
   end
 

@@ -1,22 +1,14 @@
 class DiagramDesign < Formula
-  desc "Editorial HTML and SVG diagram skill across 52 types for AI coding agents"
+  desc "Editorial HTML and SVG diagram skill across 54 types for AI coding agents"
   homepage "https://github.com/cathrynlavery/diagram-design"
-  url "https://github.com/cathrynlavery/diagram-design/archive/67dbb00176980741a909c84c124f86ef91bbf546.tar.gz"
-  version "2.6.178"
-  sha256 "f5c9d5f9dc11a5ad17296e1076117094c89e1dc7ecb4f93a10db1e1109b9e56c"
+  url "https://github.com/cathrynlavery/diagram-design/archive/65ed6104138fe07f21a5dd044241b81fa58d91a3.tar.gz"
+  version "2.6.235"
+  sha256 "fb741360708c742792a8bc1c0c5188bae3dc9f24eefd5aaf8d6f2936d2e668e4"
   license "MIT"
-  revision 1
   head "https://github.com/cathrynlavery/diagram-design.git", branch: "main"
 
   livecheck do
     skip "Upstream publishes versioned commits on main without git tags"
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/diagram-design-2.6.178_1"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "64942c8b8dc34d5d225248a806c915fbd1f80ed8b7b86afec782a92db27c4888"
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "309038104da97755498e60b5fa1227597714beeac2a03547627e5e985a2f435e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "890e1c38e2367d11d1bcd2d363cd177af811855c60501c3e76652df69cf22737"
   end
 
   depends_on "python@3.13"
@@ -35,7 +27,7 @@ class DiagramDesign < Formula
     (apm_dir/"apm.yml").write <<~YAML
       name: diagram-design
       version: "#{version}"
-      description: "Editorial diagram design skill for self-contained HTML and SVG diagrams across 52 diagram types."
+      description: "Editorial diagram design skill for self-contained HTML and SVG diagrams across 54 diagram types."
       author: Cathryn Lavery
       license: MIT
       dependencies:
@@ -50,7 +42,7 @@ class DiagramDesign < Formula
       # `diagram-design` (`artagon/aitools/diagram-design`)
 
       - **Binary:** `diagram-design` (`--list`, `--path`, `--skill-path`, `--apm-path`, `self-check [--offline] <file>`)
-      - **Passive assets:** `#{opt_pkgshare}` (52 HTML/SVG diagram types, stdlib Python 3.13 scripts, native `.claude-plugin`/`.codex-plugin`/`.factory-plugin`/`.qoder-plugin` manifests)
+      - **Passive assets:** `#{opt_pkgshare}` (54 HTML/SVG diagram types, stdlib Python 3.13 scripts, native `.claude-plugin`/`.codex-plugin`/`.factory-plugin`/`.qoder-plugin` manifests)
       - **OpenAPM package:** `#{opt_pkgshare}/apm/#{name}` (symlink-free `apm.yml` and `skills/diagram-design/`)
       - **Offline font rule:** Templates link Google Fonts by default; run `diagram-design self-check --offline <file>` to enforce system-font-only zero-egress diagrams.
       - **Hardening:** Exports `DO_NOT_TRACK=1`, `PYTHONNOUSERSITE=1`, `PYTHONUTF8=1`, `PYTHONDONTWRITEBYTECODE=1`, blocks `update`/`self-update`/`upgrade` (`exit 2`).
