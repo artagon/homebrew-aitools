@@ -193,6 +193,10 @@ class Magpie < Formula
     ENV["XDG_CONFIG_HOME"] = (testpath/".config").to_s
     ENV["XDG_DATA_HOME"] = (testpath/".local/share").to_s
     ENV["XDG_STATE_HOME"] = (testpath/".local/state").to_s
+    # An isolated HOME does not isolate the system keychain or agent sign-ins.
+    ENV["MAGPIE_NO_ACCOUNTS"] = "1"
+    ENV["MAGPIE_NO_KEYCHAIN"] = "1"
+    ENV.delete("MAGPIE_ALLOW_API_KEYS")
 
     assert_match "magpie v#{version}", shell_output("#{bin}/magpie --version")
     assert_match "brew upgrade artagon/aitools/magpie",
