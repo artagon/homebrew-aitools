@@ -2,7 +2,8 @@
 
 Each guide below gives AI coding agents and operators the exact config file paths, environment variables, upstream defaults vs. `artagon/aitools` tap-hardened defaults, network/telemetry posture, opt-in activation commands, and caveats for each packaged tool.
 
-Formulae with a package guide install a copy in `share/doc/<formula>/AGENTS.md`.
+Each formula listed below installs a short offline guide in
+`share/doc/<formula>/AGENTS.md`. The linked guides include more detail.
 Published bottles for `arm64_tahoe`, `arm64_linux` and `x86_64_linux` carry
 SLSA v1 and Sigstore provenance. Verify it with `HOMEBREW_VERIFY_ATTESTATIONS=1`
 or [`scripts/verify-provenance.sh`](../../scripts/verify-provenance.sh).
@@ -25,6 +26,10 @@ For example, after installing OpenViking, read
 `$(brew --prefix artagon/aitools/openviking)/share/doc/openviking/AGENTS.md`
 offline or run `brew info artagon/aitools/openviking`. The `aitools-skills`
 formula also installs a guide.
+
+Before upgrading Beads to 1.4.0, follow the
+[backup and migration instructions](../../README.md#3-multi-agent-orchestration-messaging--workspaces).
+Each shared database needs one designated operator for the schema change.
 
 Compare [editing tools](../../README.md#editing-tool-comparison) for AST rewrites,
 count-checked replacements, and line or range references.

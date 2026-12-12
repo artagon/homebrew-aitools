@@ -5,6 +5,11 @@
 - **Binaries:** `openviking`, `ov` (conflicts with Homebrew core `ov` pager), `openviking-server`, `openviking-gateway`
 - **Passive assets:** `$(brew --prefix artagon/aitools/openviking)/share/openviking/` (`agent-plugins/`, `skills/` [8 skills, including `ov-live-context-arranger`], `plugins/{claude-code,codex,opencode,agent-hook}`, `examples/`, `.claude-plugin/`, `.agents/`)
 
+The formula verifies separate checksums for the OpenViking platform wheel and
+[OpenViking SDK 0.1.23](https://pypi.org/project/openviking-sdk/0.1.23/).
+The server and Python client share an isolated environment. The Homebrew test
+checks that the client can reach the server on loopback.
+
 ## Configuration Paths & State
 
 - Pass `--config /path/to/ov.conf` to select the server configuration. The tap stages both the full upstream example and a local model template under `$(brew --prefix artagon/aitools/openviking)/share/openviking/examples`.
