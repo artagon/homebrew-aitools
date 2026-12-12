@@ -8,6 +8,13 @@ class Pyrefly < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/pyrefly-1.5.3"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "43248ace44e5dc3e6b5125ed0affe3fcbaf67c80db30fc49d8e24072a7589ad9"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "e67fb8f5ccba09b90bba503f17216e5ae2a691699052c3d76806f7f755e48232"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "073db4a39c2f0a0290c199b8735c3d5e2e664b8ca1e5c6f37b890479ec067c21"
+  end
+
   on_macos do
     on_arm do
       url "https://github.com/pyrefly-org/pyrefly/releases/download/1.5.3/pyrefly-macos-arm64.tar.gz"
