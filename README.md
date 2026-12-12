@@ -529,8 +529,8 @@ Set `PREFIX="$(brew --prefix)"` and use these stdio commands in an LSP client.
 | :--- | :--- | :--- | :--- | :--- |
 | Rust | [rust-analyzer](plugins/artagon-language-servers/skills/rust-analyzer/SKILL.md) | `"$PREFIX/opt/rust-analyzer/bin/rust-analyzer"` | Cargo-aware navigation, procedural macros, and semantic refactoring. | Large workspaces add startup work. Install `rust-src` for the active toolchain. The macOS build requires macOS 15+. |
 | Rust | [Rust Glancer](plugins/artagon-language-servers/skills/rust-glancer/SKILL.md) | `"$PREFIX/opt/rust-glancer/bin/rust-glancer" lsp` | A disk-backed index reduces work on warm restart. | Procedural macro expansion is unavailable. Build-script output comes from prior builds, and some post-save analysis can take longer. |
-| Python | [ty](plugins/artagon-language-servers/skills/ty/SKILL.md) | `"$PREFIX/opt/ty/bin/ty" server` | Low latency for completion and post-edit diagnostics in published evaluations. | Type inference and diagnostic policy can differ from existing Pyright or mypy settings. Validate the project's interpreter and checks. |
-| Python | [Pyrefly](plugins/artagon-language-servers/skills/pyrefly/SKILL.md) | `"$PREFIX/opt/pyrefly/bin/pyrefly" lsp` | Useful type inference and hover information for data science workloads. | An independent completion test favored ty. Project interpreter discovery can require explicit setup. |
+| Python | [ty](plugins/artagon-language-servers/skills/ty/SKILL.md) | `"$PREFIX/opt/ty/bin/ty" server` | Fast initial navigation in the tap pilot and first completion in [Posit's evaluation](https://opensource.posit.co/blog/2026-03-31_python-type-checkers/). | Type inference and diagnostics can differ from Pyright or mypy. Validate the project's interpreter and checks. |
+| Python | [Pyrefly](plugins/artagon-language-servers/skills/pyrefly/SKILL.md) | `"$PREFIX/opt/pyrefly/bin/pyrefly" lsp` | Useful type inference and hover information for data science workloads. | The first definition took longer than ty in the tap pilot. Project interpreter discovery can require explicit setup. |
 | Go | [gopls](plugins/artagon-language-servers/skills/gopls/SKILL.md) | `"$PREFIX/opt/gopls/bin/gopls" serve` | Official module-aware diagnostics, refactors, and code actions. | Broad `go.work` files increase analysis cost. The read-only MCP returns rename diffs for review. |
 | Go | [rs-gopls](plugins/artagon-language-servers/skills/rs-gopls/SKILL.md) | `"$PREFIX/opt/rs-gopls/bin/rs-gopls"` | Lean Rust server for navigation and selected code actions. | Early release with fewer diagnostics and actions. Benchmark evidence is workload-specific. |
 | TypeScript and JavaScript | [TypeScript 7](plugins/artagon-language-servers/skills/typescript-lsp/SKILL.md) | `"$PREFIX/opt/typescript/bin/tsc" --lsp --stdio` | Native compiler and LSP, with faster initial diagnostics in Microsoft's evaluation. | Some clients still need TS6's `tsserver` API or push diagnostics. JavaScript type acquisition can invoke npm. |
@@ -542,6 +542,11 @@ Start with rust-analyzer, ty, gopls, TypeScript 7, and JDT LS. Homebrew core
 also ships `rust-analyzer`, `ty`, `pyrefly`, `gopls`, `typescript`, and
 `jdtls`. Use the fully qualified install names above and run
 `brew list --full-name` to verify which tap supplied the installed build.
+
+The [local navigation pilot](docs/language-server-pilot.md) timed all nine
+code servers on single-file projects. Median time from launch to the first
+correct definition was 148 ms for TypeScript 7 and 470 ms for gopls.
+For Rust, wait for workspace indexing before relying on repeated lookups.
 
 ## Markdown Search Pilot
 

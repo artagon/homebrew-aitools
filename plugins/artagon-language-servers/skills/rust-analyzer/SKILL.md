@@ -27,9 +27,12 @@ can invoke rustup if sources are missing, and Cargo may fetch dependencies.
 
 ## Navigate
 
-1. Open a Rust file in the workspace. Run Go to Definition on an imported
-   symbol, then Find References on a known declaration. Confirm a known
-   cross-file usage resolves.
+1. Wait for workspace indexing. Clients that support the
+   [server status extension](https://rust-analyzer.github.io/book/contributing/lsp-extensions.html)
+   can check for `health: "ok"` and `quiescent: true`. A first definition can
+   appear while Cargo is still loading. Run Go to Definition on an imported
+   symbol and Find References on a known declaration. Confirm a cross-file
+   usage resolves.
 2. Use hover to check the resolved type. Use Go to Implementation for a trait
    or a trait method. Open the reported source before drawing conclusions.
 3. If results are missing, check the Cargo root, features, target, and

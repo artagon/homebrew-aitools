@@ -179,6 +179,10 @@ TypeScript packages the native compiler with its adjacent declaration files.
 Java-index uses a native relay and a JVM daemon on a Unix socket. Give each
 JDT LS worktree a separate `-data` directory.
 
+The [navigation pilot](language-server-pilot.md) checks the returned file
+and declaration line. Record initialization and the first correct definition
+separately. A Rust workspace can still be loading after a successful lookup.
+
 The [Markdown search pilot](../README.md#markdown-search-pilot) uses a separate
 `IR_CONFIG_DIR`. The `ir` source build binds its MCP HTTP listener to
 `127.0.0.1`. GrooveSeek and Meme's Linux release binaries require glibc 2.39.
