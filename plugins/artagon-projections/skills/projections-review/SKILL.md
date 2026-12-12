@@ -17,8 +17,9 @@ does not identify them.
    `brew install artagon/aitools/projections`. Install only on request.
 2. Run `projections -C "$repo" list` to find projection IDs. Run
    `projections -C "$repo" doctor` to identify missing toolchains without running
-   extractors. Read the matching definition in `.github/projections/` or
-   `.projections/` before executing an extraction.
+   extractors. In Projections 0.5, read `<id>/projection.json` under
+   `.github/projections/` or `.projections/` before running an extraction.
+   Check the folder for rules, a comparator and custom extractors.
 3. Inspect a revision or compare the requested revisions. Use a
    merge-base comparison for branch review and a direct comparison for two
    exact snapshots.
@@ -28,6 +29,17 @@ does not identify them.
    projections -C "$repo" compare "$base...$head" -p "$projection" --no-cache
    projections -C "$repo" compare "$base..$head" -p "$projection" --no-cache
    ```
+
+## Review older definitions
+
+- Version 0.5 can still read a flat `<id>.json` definition. If it warns,
+  preview file moves with `projections -C "$repo" migrate --dry-run`.
+  Leave files in place during review. A definition in both layouts is
+  invalid. Report both paths and stop before extracting that projection.
+- Use the same CLI and extractor version on both revisions. Version 0.5
+  changed how some extractors identify entities. Re-extract both sides
+  before reporting a large set of removals and additions. Check whether
+  a change to the extractor or `rewrite.yml` explains the difference.
 
 ## Keep execution scoped
 
@@ -40,8 +52,8 @@ does not identify them.
 - If no projection matches and the user asks to add one, list built-ins with
   `projections extractor list`. Use
   `projections -C "$repo" init repo-map --extractor repository-map --no-skill`
-  for a repository map. Run `projections -C "$repo" check -p repo-map` on the
-  result. `init` writes project files.
+  for a repository map. Run `projections -C "$repo" check -p repo-map --no-render`
+  to check the result without opening a browser. `init` writes project files.
 - Use `projections -C "$repo" view show -p "$projection"` only when the user
   wants the local viewer. Keep its loopback URL private.
 - For explicit MCP setup, configure a project-scoped stdio server with command
@@ -54,5 +66,6 @@ Give the projection ID, compared revisions, changed entities and relationships,
 and relevant paths verified in Git. State when an extractor was blocked or the
 requested structure was outside the projection.
 
-[Setup](https://github.com/githubnext/projections/blob/v0.4.0/SETUP.md) ·
-[MCP tool reference](https://github.com/githubnext/projections/blob/v0.4.0/docs/runner/agent-tools.md)
+[Setup](https://github.com/githubnext/projections/blob/v0.5.0/SETUP.md) ·
+[MCP tool reference](https://github.com/githubnext/projections/blob/v0.5.0/docs/runner/agent-tools.md) ·
+[Layout and extractor changes](https://github.com/githubnext/projections/releases/tag/v0.5.0)

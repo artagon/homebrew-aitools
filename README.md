@@ -140,6 +140,10 @@ projections list
 
 Use the [Projections review skill](plugins/artagon-projections/skills/projections-review/SKILL.md)
 to compare dependency graphs, public APIs, and other codebase structures across revisions.
+With [Projections 0.5](https://github.com/githubnext/projections/releases/tag/v0.5.0),
+each definition lives in its own folder. Run `projections migrate --dry-run`
+to preview moves from the older layout. Compare both revisions with the
+same extractor version to avoid mistaking new identifiers for code changes.
 
 ### Prose linting
 
