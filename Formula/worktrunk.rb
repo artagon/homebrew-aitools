@@ -1,21 +1,14 @@
 class Worktrunk < Formula
   desc "CLI for Git worktree management, designed for parallel AI agent workflows"
   homepage "https://worktrunk.dev"
-  url "https://github.com/max-sixty/worktrunk/archive/refs/tags/v0.83.0.tar.gz"
-  sha256 "66d22decd0484defc701c4df2ac141f8b000fb17bbc9e8b2d9f12d00f456ec20"
+  url "https://github.com/max-sixty/worktrunk/archive/refs/tags/v0.84.0.tar.gz"
+  sha256 "3fa4051e393b5c23d7f518db51435251ff7d9c9627aab1a499f322d582a143d4"
   license any_of: ["Apache-2.0", "MIT"]
   head "https://github.com/max-sixty/worktrunk.git", branch: "main"
 
   livecheck do
     url :stable
     strategy :github_latest
-  end
-
-  bottle do
-    root_url "https://github.com/artagon/homebrew-aitools/releases/download/worktrunk-0.83.0"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "fa7db20a60cc6410891e7414950697f2b26822e20166df0525b8898ccfa42a42"
-    sha256 cellar: :any,                 arm64_linux:  "4e89ce96479f239687950632f04f5b0620013fbc5dd31901994367f9e92ca3d3"
-    sha256 cellar: :any,                 x86_64_linux: "29b5bd255a5ca0b502d51265e36fef41528e7fde2235db3a023ff05ee4d5f07b"
   end
 
   depends_on "rust" => :build
@@ -36,8 +29,6 @@ class Worktrunk < Formula
 
     (pkgshare/"skills").install "skills/worktrunk", "skills/wt-switch-create"
     (pkgshare/"plugins").install "plugins/worktrunk", "plugins/worktrunk-markers"
-    (pkgshare/"hooks").install "hooks/hooks.json"
-    pkgshare.install "gemini-extension.json"
     (pkgshare/"examples").install "dev/config.example.toml",
                                   "dev/wt.example.toml",
                                   "dev/opencode-plugin.ts",
@@ -72,8 +63,8 @@ class Worktrunk < Formula
       are staged passively under:
         #{opt_pkgshare}/skills
         #{opt_pkgshare}/plugins
-        #{opt_pkgshare}/hooks/hooks.json
-        #{opt_pkgshare}/gemini-extension.json
+        #{opt_pkgshare}/plugins/worktrunk/hooks.json
+        #{opt_pkgshare}/plugins/worktrunk/.antigravity-plugin/plugin.json
         #{opt_pkgshare}/examples
     EOS
   end
@@ -102,8 +93,8 @@ class Worktrunk < Formula
     assert_predicate pkgshare/"plugins/worktrunk/hooks/wt.sh", :executable?
     assert_path_exists pkgshare/"plugins/worktrunk-markers/.codex-plugin/plugin.json"
     assert_predicate pkgshare/"plugins/worktrunk-markers/hooks/wt.sh", :executable?
-    assert_path_exists pkgshare/"hooks/hooks.json"
-    assert_path_exists pkgshare/"gemini-extension.json"
+    assert_path_exists pkgshare/"plugins/worktrunk/hooks.json"
+    assert_path_exists pkgshare/"plugins/worktrunk/.antigravity-plugin/plugin.json"
     assert_path_exists pkgshare/"examples/config.example.toml"
     assert_path_exists pkgshare/"examples/wt.example.toml"
     assert_path_exists pkgshare/"examples/opencode-plugin.ts"
