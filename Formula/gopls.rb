@@ -11,6 +11,13 @@ class Gopls < Formula
     strategy :git
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/gopls-0.25.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "68584b86b7ef6315b3e2792ad7a9e5542519dd2709805c8cbb667f6d67800481"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "7ea6ba3ec69544971ce8fbafdff8af39e695a7fb1102e156202fb17362f69ccf"
+    sha256 cellar: :any,                 x86_64_linux: "8e72c3d8a83ba89a0723ad28b2b9a6b3e61be9c51e871c24cd2400654f72ad06"
+  end
+
   depends_on "go"
 
   deny_network_access!
