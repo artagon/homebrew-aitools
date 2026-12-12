@@ -8,6 +8,13 @@ class Omp < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/omp-19.5.1"
+    sha256 arm64_tahoe:  "7b86061cc05ede982b665543a4a64db009daf8147e59b243329d4636225e33f6"
+    sha256 arm64_linux:  "fcd0d6cef260216813b95cc043c449914fe163f2e73a34a8a19d4bd2925f99e8"
+    sha256 x86_64_linux: "9ec247368911c7ea787aae2ff50a3be7dfd92a01babff9da342b369b2b8f3702"
+  end
+
   on_macos do
     on_arm do
       url "https://github.com/can1357/oh-my-pi/releases/download/v19.5.1/omp-darwin-arm64"
