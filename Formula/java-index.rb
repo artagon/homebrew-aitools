@@ -17,6 +17,8 @@ class JavaIndex < Formula
   end
 
   on_linux do
+    depends_on "patchelf" => :build
+    depends_on "zlib-ng-compat"
     on_arm do
       url "https://github.com/slgobinath/java-index/releases/download/v0.1.4/java-index-0.1.4-linux-arm64.tar.gz"
       sha256 "0fd38d3ad6aaded503d4c0290651a19e0ee1587b8fa86936f165383ef99ea2aa"
@@ -30,6 +32,7 @@ class JavaIndex < Formula
   def install
     libexec.install "bin", "lib"
     chmod 0755, libexec/"bin/jindex"
+    system "patchelf", "--add-rpath", formula_opt_lib("zlib-ng-compat"), libexec/"bin/jindex" if OS.linux?
     java = formula_opt_bin("openjdk")/"java"
     (bin/"jindex").write_env_script opt_libexec/"bin/jindex", JINDEX_JAVA: "${JINDEX_JAVA:-#{java}}"
     (bin/"java-index").write_env_script java, %Q(-jar "#{opt_libexec}/lib/java-index.jar"), {}

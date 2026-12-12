@@ -15,6 +15,7 @@ class Grooveseek < Formula
   end
 
   on_linux do
+    depends_on "patchelf" => :build
     depends_on "openssl@3"
     on_arm do
       url "https://github.com/alphabet-h/grooveseek/releases/download/v1.24.3/grooveseek-aarch64-unknown-linux-gnu.tar.xz"
@@ -28,6 +29,7 @@ class Grooveseek < Formula
 
   def install
     bin.install "groove"
+    system "patchelf", "--add-rpath", formula_opt_lib("openssl@3"), bin/"groove" if OS.linux?
     prefix.install "LICENSE-MIT", "LICENSE-APACHE", "THIRD-PARTY-LICENSES.md"
   end
 

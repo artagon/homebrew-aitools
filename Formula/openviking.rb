@@ -135,15 +135,19 @@ class Openviking < Formula
     resource("openviking-source").stage do
       prefix.install "LICENSE"
       inreplace "examples/ov.conf.example", '"host": "0.0.0.0"', '"host": "127.0.0.1"'
-      pkgshare.install ".claude-plugin", ".agents", "agent-plugins"
+      # Use the local marketplace manifests so both clients resolve the pinned, shared plugin.
+      inreplace %w[examples/.claude-plugin/marketplace.json examples/.agents/plugins/marketplace.json],
+                "./agent-hook-plugin", "./plugins/agent-hook"
+      pkgshare.install "examples/.claude-plugin", "examples/.agents", "agent-plugins"
       (pkgshare/"skills").mkpath
       (pkgshare/"agent-plugins/skills").children.each do |skill_dir|
         cp_r skill_dir, pkgshare/"skills"/skill_dir.basename
       end
-      (pkgshare/"plugins").install "examples/claude-code-memory-plugin" => "claude-code"
-      (pkgshare/"plugins").install "examples/codex-memory-plugin" => "codex"
       (pkgshare/"plugins").install "examples/opencode-plugin" => "opencode"
       (pkgshare/"plugins").install "examples/agent-hook-plugin" => "agent-hook"
+      %w[claude-code codex].each do |host|
+        (pkgshare/"plugins").install_symlink pkgshare/"plugins/agent-hook" => host
+      end
       (pkgshare/"examples").install "examples/ov.conf.example",
                                     "examples/ovcli.conf.example",
                                     "examples/workspace-config.example.json"
@@ -451,6 +455,11 @@ class Openviking < Formula
     assert_path_exists pkgshare/".agents/plugins/marketplace.json"
     assert_path_exists pkgshare/"agent-plugins/plugin.json"
     assert_path_exists pkgshare/"skills/openviking-memory/SKILL.md"
+    assert_path_exists pkgshare/"skills/ov-live-context-arranger/SKILL.md"
+    claude_marketplace = JSON.parse((pkgshare/".claude-plugin/marketplace.json").read)
+    codex_marketplace = JSON.parse((pkgshare/".agents/plugins/marketplace.json").read)
+    assert_equal "./plugins/agent-hook", claude_marketplace.dig("plugins", 0, "source")
+    assert_equal "./plugins/agent-hook", codex_marketplace.dig("plugins", 0, "source", "path")
     assert_path_exists pkgshare/"plugins/claude-code/.claude-plugin/plugin.json"
     assert_path_exists pkgshare/"plugins/codex/.codex-plugin/plugin.json"
     assert_path_exists pkgshare/"examples/ov.conf.example"

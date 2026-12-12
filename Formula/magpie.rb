@@ -105,6 +105,7 @@ class Magpie < Formula
     end
 
     system "go", "run", "./build/assetpack", "internal/gui/assets", "internal/gui/assets.zip"
+    system "go", "run", "./build/datapack"
 
     ldflags = "-s -w -X main.version=v#{version}"
     if OS.mac?

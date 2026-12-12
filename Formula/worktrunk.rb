@@ -29,8 +29,6 @@ class Worktrunk < Formula
 
     (pkgshare/"skills").install "skills/worktrunk", "skills/wt-switch-create"
     (pkgshare/"plugins").install "plugins/worktrunk", "plugins/worktrunk-markers"
-    (pkgshare/"hooks").install "hooks/hooks.json"
-    pkgshare.install "gemini-extension.json"
     (pkgshare/"examples").install "dev/config.example.toml",
                                   "dev/wt.example.toml",
                                   "dev/opencode-plugin.ts",
@@ -65,8 +63,8 @@ class Worktrunk < Formula
       are staged passively under:
         #{opt_pkgshare}/skills
         #{opt_pkgshare}/plugins
-        #{opt_pkgshare}/hooks/hooks.json
-        #{opt_pkgshare}/gemini-extension.json
+        #{opt_pkgshare}/plugins/worktrunk/hooks.json
+        #{opt_pkgshare}/plugins/worktrunk/.antigravity-plugin/plugin.json
         #{opt_pkgshare}/examples
     EOS
   end
@@ -95,8 +93,8 @@ class Worktrunk < Formula
     assert_predicate pkgshare/"plugins/worktrunk/hooks/wt.sh", :executable?
     assert_path_exists pkgshare/"plugins/worktrunk-markers/.codex-plugin/plugin.json"
     assert_predicate pkgshare/"plugins/worktrunk-markers/hooks/wt.sh", :executable?
-    assert_path_exists pkgshare/"hooks/hooks.json"
-    assert_path_exists pkgshare/"gemini-extension.json"
+    assert_path_exists pkgshare/"plugins/worktrunk/hooks.json"
+    assert_path_exists pkgshare/"plugins/worktrunk/.antigravity-plugin/plugin.json"
     assert_path_exists pkgshare/"examples/config.example.toml"
     assert_path_exists pkgshare/"examples/wt.example.toml"
     assert_path_exists pkgshare/"examples/opencode-plugin.ts"

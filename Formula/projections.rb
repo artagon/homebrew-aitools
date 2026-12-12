@@ -8,8 +8,6 @@ class Projections < Formula
     strategy :github_latest
   end
 
-  uses_from_macos "git"
-
   on_macos do
     on_arm do
       url "https://github.com/githubnext/projections/releases/download/v0.4.0/projections-cli-aarch64-apple-darwin.tar.xz"
