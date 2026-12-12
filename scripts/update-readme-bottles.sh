@@ -111,7 +111,7 @@ EOF
   printf '%s\n' "${END_MARKER}"
 }
 
-if [[ "${mode}" = "stdout" ]]
+if [[ "${mode}" == "stdout" ]]
 then
   render_block
   exit 0
@@ -128,7 +128,7 @@ render_block >"${tmp_block}"
 bash "${POLICY_HELPER}" replace-readme "${readme_path}" "${tmp_readme}" "${tmp_block}" ||
   die "Failed to update ${readme_path}"
 
-if [[ "${mode}" = "check" ]]
+if [[ "${mode}" == "check" ]]
 then
   if ! cmp -s "${readme_path}" "${tmp_readme}"
   then
