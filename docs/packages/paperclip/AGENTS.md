@@ -3,7 +3,7 @@
 - **Kind:** Homebrew Formula (`Formula/paperclip.rb`)
 - **Upstream:** `https://github.com/paperclipai/paperclip` (`MIT`, npm `paperclipai`)
 - **Binary:** `paperclipai` (Node >= 24.11 server, React UI, embedded PostgreSQL 18, `paperclip-runnerd`)
-- **Passive skills:** `$(brew --prefix paperclip)/share/paperclip/skills` (9 skills: `paperclip`, `paperclip-board`, `paperclip-create-agent`, `paperclip-converting-plans-to-tasks`, `agentmail`, `para-memory-files`, `slack`, `complain`, `suggestion-box`)
+- **Passive skills:** `$(brew --prefix artagon/aitools/paperclip)/share/paperclip/skills` contains 10 skills, including `paperclip-lite`, `paperclip`, `paperclip-board`, `paperclip-create-agent`, `paperclip-converting-plans-to-tasks`, `agentmail`, `para-memory-files`, `slack`, `complain`, and `suggestion-box`.
 
 ## Configuration Paths & State
 

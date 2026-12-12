@@ -6,8 +6,8 @@
 - **Passive assets:** `$(brew --prefix agent-skills)/share/agent-skills/`
   - `skills/` — 26 SDLC workflow skills (`spec-driven-development`, `test-driven-development`, `code-review-and-quality`, etc.)
   - `agents/` — 5 specialist review personas
-  - `references/` — 7 shared engineering checklists (`definition-of-done.md`, etc.)
-  - `commands/` — 10 TOML lifecycle commands (`/spec`, `/plan`, `/build`, `/test`, `/review`, `/ship`, etc.)
+  - `references/` — 8 engineering guides including `agent-first-clis.md` and `definition-of-done.md`
+  - `commands/` — 10 TOML lifecycle commands (`/spec`, `/planning`, `/build`, `/test`, `/review`, `/ship`, etc.)
   - `hooks/` — Session hooks (staged passively, **never activated** on install)
   - `.claude-plugin/`, `.codex-plugin/`, `.agents/`, `.claude/`, `.gemini/`, `.opencode/`, `plugin.json`
   - `apm/agent-skills/` — Self-contained, symlink-free OpenAPM package (`apm.yml` + `skills/`)
