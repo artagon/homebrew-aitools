@@ -1,9 +1,9 @@
 class DiagramDesign < Formula
   desc "Editorial HTML and SVG diagram skill across 54 types for AI coding agents"
   homepage "https://github.com/cathrynlavery/diagram-design"
-  url "https://github.com/cathrynlavery/diagram-design/archive/d7eeadb1825760c9181170647054294cc3b17ffd.tar.gz"
-  version "2.6.233"
-  sha256 "8ff9abab24d0a5504ef15c11baf6d9aec969b9ccf7c03d353f39f7871e7fd0ab"
+  url "https://github.com/cathrynlavery/diagram-design/archive/65ed6104138fe07f21a5dd044241b81fa58d91a3.tar.gz"
+  version "2.6.235"
+  sha256 "fb741360708c742792a8bc1c0c5188bae3dc9f24eefd5aaf8d6f2936d2e668e4"
   license "MIT"
   head "https://github.com/cathrynlavery/diagram-design.git", branch: "main"
 
