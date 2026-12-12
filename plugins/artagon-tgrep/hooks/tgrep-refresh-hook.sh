@@ -188,7 +188,8 @@ run_refresh()
   [[ -e "${tgrep_dir}/.indexing" ]] && return 0
 
   # Skip when a live `tgrep serve` already maintains the in-memory index.
-  if "${tgrep_bin}" status "${repo_root}" 2>/dev/null | grep -q '^Server status for '
+  # Drain the full response so pipefail observes the status command's exit code.
+  if "${tgrep_bin}" status "${repo_root}" 2>/dev/null | grep '^Server status for ' >/dev/null
   then
     return 0
   fi

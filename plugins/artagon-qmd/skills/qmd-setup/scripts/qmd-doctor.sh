@@ -112,6 +112,18 @@ qmd_doctor::add_warning()
   fi
 }
 
+# Keep errexit in command substitutions on Bash 3.2. Callers pass a literal variable name.
+qmd_doctor::capture()
+{
+  local destination="$1" captured=""
+  shift
+  captured="$(
+    set -e
+    "$@"
+  )"
+  printf -v "${destination}" '%s' "${captured}"
+}
+
 qmd_doctor::trim()
 {
   local s="${1}"
@@ -395,7 +407,7 @@ qmd_doctor::extract_yaml_path_value()
 {
   local raw="${1}"
   local val=""
-  val="$(qmd_doctor::trim "${raw}")"
+  qmd_doctor::capture val qmd_doctor::trim "${raw}"
   if [[ -z "${val}" ]]
   then
     printf '%s' ""
@@ -413,7 +425,7 @@ qmd_doctor::extract_yaml_path_value()
     *)
       val="${val%% #*}"
       val="${val%%	#*}"
-      val="$(qmd_doctor::trim "${val}")"
+      qmd_doctor::capture val qmd_doctor::trim "${val}"
       ;;
   esac
   printf '%s' "${val}"
@@ -510,7 +522,7 @@ qmd_doctor::audit_index_yml()
       continue
     fi
 
-    trimmed="$(qmd_doctor::trim "${line}")"
+    qmd_doctor::capture trimmed qmd_doctor::trim "${line}"
     if [[ -z "${trimmed}" || "${trimmed}" == \#* ]]
     then
       continue
@@ -524,7 +536,7 @@ qmd_doctor::audit_index_yml()
     esac
     case "${trimmed}" in
       path:*)
-        raw_val="$(qmd_doctor::extract_yaml_path_value "${trimmed#path:}")"
+        qmd_doctor::capture raw_val qmd_doctor::extract_yaml_path_value "${trimmed#path:}"
         if [[ -z "${raw_val}" ]]
         then
           continue
@@ -745,7 +757,7 @@ qmd_doctor::probe_one_launchd_service()
     local line="" trimmed="" depth=0 in_env=0 env_depth=0 val=""
     while IFS= read -r line || [[ -n "${line}" ]]
     do
-      trimmed="$(qmd_doctor::trim "${line}")"
+      qmd_doctor::capture trimmed qmd_doctor::trim "${line}"
       if [[ -z "${trimmed}" ]]
       then
         continue
@@ -782,14 +794,14 @@ qmd_doctor::probe_one_launchd_service()
       then
         case "${trimmed}" in
           CI\ =\>*)
-            val="$(qmd_doctor::trim "${trimmed#CI =>}")"
+            qmd_doctor::capture val qmd_doctor::trim "${trimmed#CI =>}"
             if [[ -n "${val}" ]]
             then
               hazards+=("CI")
             fi
             ;;
           QMD_METAL_KEEP_RESIDENCY\ =\>*)
-            val="$(qmd_doctor::trim "${trimmed#QMD_METAL_KEEP_RESIDENCY =>}")"
+            qmd_doctor::capture val qmd_doctor::trim "${trimmed#QMD_METAL_KEEP_RESIDENCY =>}"
             case "${val}" in
               "" | 0 | false | FALSE | no | NO)
                 ;;
@@ -808,21 +820,21 @@ qmd_doctor::probe_one_launchd_service()
       then
         case "${trimmed}" in
           state\ =\ *)
-            svc_state="$(qmd_doctor::trim "${trimmed#state =}")"
+            qmd_doctor::capture svc_state qmd_doctor::trim "${trimmed#state =}"
             if [[ "${svc_state}" == "running" ]]
             then
               svc_status="running"
             fi
             ;;
           pid\ =\ *)
-            val="$(qmd_doctor::trim "${trimmed#pid =}")"
+            qmd_doctor::capture val qmd_doctor::trim "${trimmed#pid =}"
             if [[ "${val}" =~ ^[1-9][0-9]*$ ]]
             then
               svc_pid="${val}"
             fi
             ;;
           last\ exit\ code\ =\ *)
-            svc_last_exit="$(qmd_doctor::trim "${trimmed#last exit code =}")"
+            qmd_doctor::capture svc_last_exit qmd_doctor::trim "${trimmed#last exit code =}"
             ;;
           *)
             ;;
@@ -955,52 +967,52 @@ qmd_doctor::emit_json()
   local warnings_json='[]' remediations_json='[]'
   if ((${#QMD_WARNINGS[@]} > 0))
   then
-    warnings_json="$(qmd_doctor::json_string_array "${QMD_WARNINGS[@]}")"
+    qmd_doctor::capture warnings_json qmd_doctor::json_string_array "${QMD_WARNINGS[@]}"
   fi
   if ((${#QMD_REMEDIATIONS[@]} > 0))
   then
-    remediations_json="$(qmd_doctor::json_string_array "${QMD_REMEDIATIONS[@]}")"
+    qmd_doctor::capture remediations_json qmd_doctor::json_string_array "${QMD_REMEDIATIONS[@]}"
   fi
 
   local mcp_hazards_json='[]' ref_hazards_json='[]'
   if ((${#QMD_MCP_SVC_HAZARDS[@]} > 0))
   then
-    mcp_hazards_json="$(qmd_doctor::json_string_array "${QMD_MCP_SVC_HAZARDS[@]}")"
+    qmd_doctor::capture mcp_hazards_json qmd_doctor::json_string_array "${QMD_MCP_SVC_HAZARDS[@]}"
   fi
   if ((${#QMD_REF_SVC_HAZARDS[@]} > 0))
   then
-    ref_hazards_json="$(qmd_doctor::json_string_array "${QMD_REF_SVC_HAZARDS[@]}")"
+    qmd_doctor::capture ref_hazards_json qmd_doctor::json_string_array "${QMD_REF_SVC_HAZARDS[@]}"
   fi
 
   local qmd_path_json qmd_ver_json embed_env_json no_res_env_json
-  qmd_path_json="$(qmd_doctor::json_nullable_str "${QMD_BIN}")"
-  qmd_ver_json="$(qmd_doctor::json_nullable_str "${QMD_VERSION}")"
-  embed_env_json="$(qmd_doctor::json_nullable_str "${QMD_EMBED_PAR_ENV}")"
-  no_res_env_json="$(qmd_doctor::json_nullable_str "${QMD_NO_RES_ENV}")"
+  qmd_doctor::capture qmd_path_json qmd_doctor::json_nullable_str "${QMD_BIN}"
+  qmd_doctor::capture qmd_ver_json qmd_doctor::json_nullable_str "${QMD_VERSION}"
+  qmd_doctor::capture embed_env_json qmd_doctor::json_nullable_str "${QMD_EMBED_PAR_ENV}"
+  qmd_doctor::capture no_res_env_json qmd_doctor::json_nullable_str "${QMD_NO_RES_ENV}"
 
   local ram_json rec_par_json status_rc_json status_out_json doctor_rc_json doctor_out_json
-  ram_json="$(qmd_doctor::json_nullable_int "${QMD_RAM_GIB}")"
-  rec_par_json="$(qmd_doctor::json_nullable_int "${QMD_REC_PARALLELISM}")"
-  status_rc_json="$(qmd_doctor::json_nullable_int "${QMD_STATUS_RC}")"
-  status_out_json="$(qmd_doctor::json_nullable_str "${QMD_STATUS_OUT}")"
-  doctor_rc_json="$(qmd_doctor::json_nullable_int "${QMD_DOCTOR_RC}")"
-  doctor_out_json="$(qmd_doctor::json_nullable_str "${QMD_DOCTOR_OUT}")"
+  qmd_doctor::capture ram_json qmd_doctor::json_nullable_int "${QMD_RAM_GIB}"
+  qmd_doctor::capture rec_par_json qmd_doctor::json_nullable_int "${QMD_REC_PARALLELISM}"
+  qmd_doctor::capture status_rc_json qmd_doctor::json_nullable_int "${QMD_STATUS_RC}"
+  qmd_doctor::capture status_out_json qmd_doctor::json_nullable_str "${QMD_STATUS_OUT}"
+  qmd_doctor::capture doctor_rc_json qmd_doctor::json_nullable_int "${QMD_DOCTOR_RC}"
+  qmd_doctor::capture doctor_out_json qmd_doctor::json_nullable_str "${QMD_DOCTOR_OUT}"
 
   local health_http_json health_body_json
-  health_http_json="$(qmd_doctor::json_nullable_int "${QMD_HEALTH_HTTP_STATUS}")"
-  health_body_json="$(qmd_doctor::json_nullable_str "${QMD_HEALTH_BODY}")"
+  qmd_doctor::capture health_http_json qmd_doctor::json_nullable_int "${QMD_HEALTH_HTTP_STATUS}"
+  qmd_doctor::capture health_body_json qmd_doctor::json_nullable_str "${QMD_HEALTH_BODY}"
 
   local mcp_target_json mcp_state_json mcp_pid_json mcp_exit_json
-  mcp_target_json="$(qmd_doctor::json_nullable_str "${QMD_MCP_SVC_TARGET}")"
-  mcp_state_json="$(qmd_doctor::json_nullable_str "${QMD_MCP_SVC_STATE}")"
-  mcp_pid_json="$(qmd_doctor::json_nullable_int "${QMD_MCP_SVC_PID}")"
-  mcp_exit_json="$(qmd_doctor::json_nullable_str "${QMD_MCP_SVC_LAST_EXIT}")"
+  qmd_doctor::capture mcp_target_json qmd_doctor::json_nullable_str "${QMD_MCP_SVC_TARGET}"
+  qmd_doctor::capture mcp_state_json qmd_doctor::json_nullable_str "${QMD_MCP_SVC_STATE}"
+  qmd_doctor::capture mcp_pid_json qmd_doctor::json_nullable_int "${QMD_MCP_SVC_PID}"
+  qmd_doctor::capture mcp_exit_json qmd_doctor::json_nullable_str "${QMD_MCP_SVC_LAST_EXIT}"
 
   local ref_target_json ref_state_json ref_pid_json ref_exit_json
-  ref_target_json="$(qmd_doctor::json_nullable_str "${QMD_REF_SVC_TARGET}")"
-  ref_state_json="$(qmd_doctor::json_nullable_str "${QMD_REF_SVC_STATE}")"
-  ref_pid_json="$(qmd_doctor::json_nullable_int "${QMD_REF_SVC_PID}")"
-  ref_exit_json="$(qmd_doctor::json_nullable_str "${QMD_REF_SVC_LAST_EXIT}")"
+  qmd_doctor::capture ref_target_json qmd_doctor::json_nullable_str "${QMD_REF_SVC_TARGET}"
+  qmd_doctor::capture ref_state_json qmd_doctor::json_nullable_str "${QMD_REF_SVC_STATE}"
+  qmd_doctor::capture ref_pid_json qmd_doctor::json_nullable_int "${QMD_REF_SVC_PID}"
+  qmd_doctor::capture ref_exit_json qmd_doctor::json_nullable_str "${QMD_REF_SVC_LAST_EXIT}"
 
   jq -nc \
     --arg overall "${overall}" \
@@ -1226,7 +1238,7 @@ qmd_doctor::main()
     local raw_ver=""
     raw_ver="$(env -u CI -u QMD_METAL_KEEP_RESIDENCY "${QMD_BIN}" --version 2>/dev/null || :)"
     raw_ver="${raw_ver%%$'\n'*}"
-    QMD_VERSION="$(qmd_doctor::trim "${raw_ver}")"
+    qmd_doctor::capture QMD_VERSION qmd_doctor::trim "${raw_ver}"
   fi
 
   qmd_doctor::detect_env

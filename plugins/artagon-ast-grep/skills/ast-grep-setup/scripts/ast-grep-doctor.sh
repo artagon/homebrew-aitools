@@ -62,7 +62,10 @@ ast_grep_doctor_others()
 
   if [[ -n "${active}" ]]
   then
-    active_dir="$(ast_grep_doctor_physical "${active}")"
+    active_dir="$(
+      set -e
+      ast_grep_doctor_physical "${active}"
+    )"
     active_dir="${active_dir%/*}"
   fi
 
@@ -77,14 +80,17 @@ ast_grep_doctor_others()
     for name in ast-grep sg
     do
       candidate="${dir}/${name}"
-      if [[ ! -x "${candidate}" || -d "${candidate}" || "${candidate}" = "${active}" ]]
+      if [[ ! -x "${candidate}" || -d "${candidate}" || "${candidate}" == "${active}" ]]
       then
         continue
       fi
       if [[ -n "${active_dir}" ]]
       then
-        real="$(ast_grep_doctor_physical "${candidate}")"
-        if [[ "${real%/*}" = "${active_dir}" ]]
+        real="$(
+          set -e
+          ast_grep_doctor_physical "${candidate}"
+        )"
+        if [[ "${real%/*}" == "${active_dir}" ]]
         then
           continue
         fi
@@ -205,11 +211,17 @@ ast_grep_doctor_main()
   fi
 
   active="$(command -v ast-grep 2>/dev/null || true)"
-  cellar="$(ast_grep_doctor_cellar)"
+  cellar="$(
+    set -e
+    ast_grep_doctor_cellar
+  )"
 
   if [[ -n "${active}" && -n "${cellar}" ]]
   then
-    active_real="$(ast_grep_doctor_physical "${active}")"
+    active_real="$(
+      set -e
+      ast_grep_doctor_physical "${active}"
+    )"
     case "${active_real}" in
       "${cellar}"/*/*/*)
         rest="${active_real#"${cellar}"/}"
@@ -228,7 +240,10 @@ ast_grep_doctor_main()
     version="$("${active}" --version 2>/dev/null | sed -n 's/^ast-grep \([0-9][0-9.]*\).*/\1/p' | head -n 1)" || version=""
   fi
 
-  others_raw="$(ast_grep_doctor_others "${active}")"
+  others_raw="$(
+    set -e
+    ast_grep_doctor_others "${active}"
+  )"
   while IFS= read -r line
   do
     if [[ -z "${line}" ]]
@@ -238,7 +253,10 @@ ast_grep_doctor_main()
     others="$(jq -c --arg p "${line}" '. + [$p]' <<<"${others}")"
   done <<<"${others_raw}"
 
-  kegs_raw="$(ast_grep_doctor_kegs "${cellar}")"
+  kegs_raw="$(
+    set -e
+    ast_grep_doctor_kegs "${cellar}"
+  )"
   while IFS=' ' read -r line keg_ver
   do
     if [[ -z "${line}" ]]
@@ -316,7 +334,7 @@ ast_grep_doctor_main()
   if [[ -n "${managed}" && -n "${proxy}" ]]
   then
     route="managed"
-  elif [[ "${uvx}" = "present" ]]
+  elif [[ "${uvx}" == "present" ]]
   then
     route="fallback"
   fi
