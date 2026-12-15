@@ -1,8 +1,8 @@
 class Ripwire < Formula
   desc "Codebase symbol maps and call graphs for AI agents"
   homepage "https://github.com/redhat-et/ripwire"
-  url "https://github.com/redhat-et/ripwire/archive/refs/tags/v0.7.1.tar.gz"
-  sha256 "e6610a89058111305dcdd4527fcea7386a4e0d818bf6167205dfbb713b068297"
+  url "https://github.com/redhat-et/ripwire/archive/refs/tags/v0.7.2.tar.gz"
+  sha256 "4f51e45a2dcd5a76746450259524a81a9e701cbff79adb3c230a905045aa549c"
   license "Apache-2.0"
 
   livecheck do
