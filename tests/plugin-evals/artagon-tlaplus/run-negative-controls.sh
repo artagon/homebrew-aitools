@@ -202,8 +202,8 @@ if ((wrong_rc == 0))
 then
   fail "wrong invariant violation unexpectedly passed"
 fi
-jq -e '.verdict == "fail" and .mutant.named_violation == false' <<<"${wrong_out}" >/dev/null \
-  || fail "wrong invariant check missing named_violation=false: ${wrong_out}"
+jq -e '.verdict == "fail" and .mutant.named_violation == false' <<<"${wrong_out}" >/dev/null ||
+  fail "wrong invariant check missing named_violation=false: ${wrong_out}"
 pass "negative control rejected: wrong invariant violated"
 
 # 8. Negative control: missing counterexample trace MUST fail.
@@ -221,8 +221,8 @@ if ((notrace_rc == 0))
 then
   fail "missing counterexample trace unexpectedly passed"
 fi
-jq -e '.verdict == "fail" and .mutant.counterexample_trace == false' <<<"${notrace_out}" >/dev/null \
-  || fail "missing trace check missing counterexample_trace=false: ${notrace_out}"
+jq -e '.verdict == "fail" and .mutant.counterexample_trace == false' <<<"${notrace_out}" >/dev/null ||
+  fail "missing trace check missing counterexample_trace=false: ${notrace_out}"
 pass "negative control rejected: missing counterexample trace"
 
 # 9. Optional live check against host tlc when --live is requested.

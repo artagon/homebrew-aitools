@@ -194,7 +194,7 @@ main()
     warnings+=("tla-mcp not found on PATH; install artagon/formal/tla-rs for zero-network stdio MCP checking.")
   fi
 
-  if [[ ( "${tlc_ok}" == "true" || "${apalache_ok}" == "true" ) && "${esc_suppressed}" != "true" ]]
+  if [[ ("${tlc_ok}" == "true" || "${apalache_ok}" == "true") && "${esc_suppressed}" != "true" ]]
   then
     if [[ "${status}" == "ok" ]]
     then

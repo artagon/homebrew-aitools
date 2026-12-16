@@ -208,8 +208,8 @@ if ((drift_rc == 0))
 then
   fail "statement drift unexpectedly passed"
 fi
-jq -e '.verdict == "fail" and .checks.target_statement.status == "fail"' <<<"${drift_out}" >/dev/null \
-  || fail "statement drift missing target_statement failure: ${drift_out}"
+jq -e '.verdict == "fail" and .checks.target_statement.status == "fail"' <<<"${drift_out}" >/dev/null ||
+  fail "statement drift missing target_statement failure: ${drift_out}"
 pass "negative control rejected: target statement drift"
 
 # 7. Stale .olean (lean4#15880 guard) MUST fail when .lean is newer than .olean.
@@ -228,8 +228,8 @@ if ((stale_rc == 0))
 then
   fail "stale .olean unexpectedly passed"
 fi
-jq -e '.verdict == "fail" and .checks.olean_freshness.status == "fail"' <<<"${stale_out}" >/dev/null \
-  || fail "stale .olean missing olean_freshness failure: ${stale_out}"
+jq -e '.verdict == "fail" and .checks.olean_freshness.status == "fail"' <<<"${stale_out}" >/dev/null ||
+  fail "stale .olean missing olean_freshness failure: ${stale_out}"
 pass "negative control rejected: stale .olean (lean4#15880 clean-build guard)"
 
 # 8. Optional live check against host lean binary when --live is requested.
@@ -240,8 +240,8 @@ then
     --theorem add_comm_nat \
     --challenge-file "${FIXTURES_DIR}/challenge_spec.lean" \
     --json)"
-  jq -e '.verdict == "pass" and .checks.axioms_allowlist.status == "pass"' <<<"${live_clean}" >/dev/null \
-    || fail "live lean clean_proof.lean failed: ${live_clean}"
+  jq -e '.verdict == "pass" and .checks.axioms_allowlist.status == "pass"' <<<"${live_clean}" >/dev/null ||
+    fail "live lean clean_proof.lean failed: ${live_clean}"
   live_bad_rc=0
   "${AUDIT_SH}" --file "${FIXTURES_DIR}/neg_axiom.lean" --theorem add_comm_nat --json >/dev/null 2>&1 || live_bad_rc=$?
   if ((live_bad_rc == 0))

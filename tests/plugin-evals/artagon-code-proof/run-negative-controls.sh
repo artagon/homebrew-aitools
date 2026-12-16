@@ -37,8 +37,8 @@ jq -s -e '
   "${PLUGIN_DIR}/.claude-plugin/plugin.json" \
   "${PLUGIN_DIR}/.codex-plugin/plugin.json" \
   "${PLUGIN_DIR}/.antigravity-plugin/plugin.json" \
-  "${PLUGIN_DIR}/.github/plugin/plugin.json" >/dev/null \
-  || fail "M2b 4-manifest SPDX MIT parity check failed"
+  "${PLUGIN_DIR}/.github/plugin/plugin.json" >/dev/null ||
+  fail "M2b 4-manifest SPDX MIT parity check failed"
 [[ -f "${PLUGIN_DIR}/LICENSE" ]] && [[ ! -L "${PLUGIN_DIR}/LICENSE" ]] || fail "MIT LICENSE missing or symlink"
 grep -Fq 'MIT License' "${PLUGIN_DIR}/LICENSE" || fail "LICENSE is not MIT"
 pass "clean-room SPDX MIT 4-manifest parity and LICENSE verified"

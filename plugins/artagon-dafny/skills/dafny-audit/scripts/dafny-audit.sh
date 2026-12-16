@@ -349,7 +349,7 @@ main()
     exit "${EX_USAGE}"
   fi
 
-  if [[ -n "${frozen_spec}" && ( -n "${expected_sha}" || -n "${spec_lines}" ) ]]
+  if [[ -n "${frozen_spec}" && (-n "${expected_sha}" || -n "${spec_lines}") ]]
   then
     printf 'dafny-audit: validate_args failed: use either --frozen-spec or --spec-sha256/--spec-lines, not both.\n' >&2
     exit "${EX_USAGE}"
@@ -362,7 +362,7 @@ main()
       exit "${EX_USAGE}"
     fi
   fi
-  if [[ -n "${frozen_spec}" && ( ! -f "${frozen_spec}" || ! -r "${frozen_spec}" ) ]]
+  if [[ -n "${frozen_spec}" && (! -f "${frozen_spec}" || ! -r "${frozen_spec}") ]]
   then
     printf 'dafny-audit: read_frozen_spec failed: "%s" does not exist or is unreadable.\n' "${frozen_spec}" >&2
     exit "${EX_USAGE}"

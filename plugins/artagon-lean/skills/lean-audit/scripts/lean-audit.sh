@@ -353,7 +353,7 @@ main()
     printf 'lean-audit: read_target failed: "%s" does not exist or is unreadable.\n' "${target_file}" >&2
     exit "${EX_USAGE}"
   fi
-  if [[ -n "${challenge_file}" && ( ! -f "${challenge_file}" || ! -r "${challenge_file}" ) ]]
+  if [[ -n "${challenge_file}" && (! -f "${challenge_file}" || ! -r "${challenge_file}") ]]
   then
     printf 'lean-audit: read_challenge failed: "%s" does not exist or is unreadable.\n' "${challenge_file}" >&2
     exit "${EX_USAGE}"

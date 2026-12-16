@@ -38,8 +38,8 @@ pass "dafny-doctor.sh --help"
 
 mkdir -p "${TMP_WORK}/doctor-cwd"
 doc_json="$(cd "${TMP_WORK}/doctor-cwd" && "${DOCTOR_SH}" --json)"
-jq -e '.doctor == "dafny-doctor" and .mutations == "none"' <<<"${doc_json}" >/dev/null \
-  || fail "dafny-doctor.sh --json missing required fields: ${doc_json}"
+jq -e '.doctor == "dafny-doctor" and .mutations == "none"' <<<"${doc_json}" >/dev/null ||
+  fail "dafny-doctor.sh --json missing required fields: ${doc_json}"
 cwd_entries="$(ls -A "${TMP_WORK}/doctor-cwd")"
 if [[ -n "${cwd_entries}" ]]
 then
@@ -150,8 +150,8 @@ if ((drift_rc == 0))
 then
   fail "neg_spec_drift.dfy unexpectedly passed"
 fi
-jq -e '.verdict == "fail" and .checks.spec_header.status == "fail"' <<<"${drift_out}" >/dev/null \
-  || fail "neg_spec_drift.dfy missing spec_header failure: ${drift_out}"
+jq -e '.verdict == "fail" and .checks.spec_header.status == "fail"' <<<"${drift_out}" >/dev/null ||
+  fail "neg_spec_drift.dfy missing spec_header failure: ${drift_out}"
 pass "negative control rejected: neg_spec_drift.dfy (spec_header SHA-256 mismatch)"
 
 # 6. dafny audit exiting 0 with non-zero findings MUST fail.
@@ -163,8 +163,8 @@ if ((audit_trap_rc == 0))
 then
   fail "dafny audit exit-0 with findings unexpectedly passed"
 fi
-jq -e '.verdict == "fail" and .checks.dafny_audit.status == "fail"' <<<"${audit_trap_out}" >/dev/null \
-  || fail "dafny audit trap missing dafny_audit fail: ${audit_trap_out}"
+jq -e '.verdict == "fail" and .checks.dafny_audit.status == "fail"' <<<"${audit_trap_out}" >/dev/null ||
+  fail "dafny audit trap missing dafny_audit fail: ${audit_trap_out}"
 pass "negative control rejected: dafny audit exit-0 with 1 finding"
 
 # 7. dafny verify failing while dafny audit reports 0 findings MUST fail.
@@ -176,8 +176,8 @@ if ((verify_fail_rc == 0))
 then
   fail "dafny verify failure unexpectedly passed"
 fi
-jq -e '.verdict == "fail" and .checks.dafny_verify.status == "fail"' <<<"${verify_fail_out}" >/dev/null \
-  || fail "dafny verify failure missing dafny_verify fail: ${verify_fail_out}"
+jq -e '.verdict == "fail" and .checks.dafny_verify.status == "fail"' <<<"${verify_fail_out}" >/dev/null ||
+  fail "dafny verify failure missing dafny_verify fail: ${verify_fail_out}"
 pass "negative control rejected: dafny verify failure"
 
 # 8. Optional live check against host dafny when --live is requested.

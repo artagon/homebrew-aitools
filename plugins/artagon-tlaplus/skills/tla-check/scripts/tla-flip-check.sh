@@ -221,37 +221,51 @@ main()
   do
     case "${1}" in
       --spec)
-        (($# >= 2)) || { printf 'tla-flip-check: --spec requires a file path.\n' >&2; exit "${EX_USAGE}"; }
+        (($# >= 2)) || {
+          printf 'tla-flip-check: --spec requires a file path.\n' >&2; exit "${EX_USAGE}"
+        }
         spec_file="${2}"
         shift 2
         ;;
       --cfg)
-        (($# >= 2)) || { printf 'tla-flip-check: --cfg requires a file path.\n' >&2; exit "${EX_USAGE}"; }
+        (($# >= 2)) || {
+          printf 'tla-flip-check: --cfg requires a file path.\n' >&2; exit "${EX_USAGE}"
+        }
         cfg_file="${2}"
         shift 2
         ;;
       --mutant)
-        (($# >= 2)) || { printf 'tla-flip-check: --mutant requires a file path.\n' >&2; exit "${EX_USAGE}"; }
+        (($# >= 2)) || {
+          printf 'tla-flip-check: --mutant requires a file path.\n' >&2; exit "${EX_USAGE}"
+        }
         mutant_file="${2}"
         shift 2
         ;;
       --mutant-cfg)
-        (($# >= 2)) || { printf 'tla-flip-check: --mutant-cfg requires a file path.\n' >&2; exit "${EX_USAGE}"; }
+        (($# >= 2)) || {
+          printf 'tla-flip-check: --mutant-cfg requires a file path.\n' >&2; exit "${EX_USAGE}"
+        }
         mutant_cfg="${2}"
         shift 2
         ;;
       --invariant)
-        (($# >= 2)) || { printf 'tla-flip-check: --invariant requires a name.\n' >&2; exit "${EX_USAGE}"; }
+        (($# >= 2)) || {
+          printf 'tla-flip-check: --invariant requires a name.\n' >&2; exit "${EX_USAGE}"
+        }
         invariant_name="${2}"
         shift 2
         ;;
       --checker)
-        (($# >= 2)) || { printf 'tla-flip-check: --checker requires auto|tlc|manyan|tlx|tla.\n' >&2; exit "${EX_USAGE}"; }
+        (($# >= 2)) || {
+          printf 'tla-flip-check: --checker requires auto|tlc|manyan|tlx|tla.\n' >&2; exit "${EX_USAGE}"
+        }
         checker_kind="${2}"
         shift 2
         ;;
       --checker-bin)
-        (($# >= 2)) || { printf 'tla-flip-check: --checker-bin requires an executable path.\n' >&2; exit "${EX_USAGE}"; }
+        (($# >= 2)) || {
+          printf 'tla-flip-check: --checker-bin requires an executable path.\n' >&2; exit "${EX_USAGE}"
+        }
         checker_bin="${2}"
         shift 2
         ;;
