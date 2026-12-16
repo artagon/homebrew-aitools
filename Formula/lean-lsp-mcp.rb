@@ -11,6 +11,13 @@ class LeanLspMcp < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/lean-lsp-mcp-0.33.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "49216f6e284557f4fae107c1bb9529fcf77672f16108fccdc299bf5f24ccb124"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "8dc83b301e1844bf3dd142342e96e7f1c097fc0c585216c4a88d2b9deb8dfa78"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "47a01dbae6e24419bb577fffca6b74bbdf214258cb47fb7bcc4cabc8ae464995"
+  end
+
   depends_on "uv" => :build
   depends_on "ripgrep"
 
