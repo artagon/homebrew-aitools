@@ -23,6 +23,7 @@ This directory collects primary-source engineering research and an architectural
 | [`beads-epics-proposal.md`](beads-epics-proposal.md) | Converged 8-epic, 43-task acyclic, policy-parameterized Beads DAG, wave schedule, acceptance gates, and live-verified locked `bd`/`br` importer script |
 | [`adr-0001-formal-toolchain-topology.md`](adr-0001-formal-toolchain-topology.md) | Ratified ADR (`E1.1`): Option C hybrid tap split (`homebrew-formal` + `homebrew-aitools`), standalone `artagon/formal-nix`, unified OpenAPM marketplace |
 | [`adr-0002-restricted-licenses.md`](adr-0002-restricted-licenses.md) | Ratified ADR (`E1.2`): Operator policy sign-off (`RESTRICTED_POLICY=allow`, `TLAPS_POLICY=mirror`, `DAFNY_POLICY=interim-pin`, `CACHE_POLICY=enabled` Cachix, Apalache solver audit gate) |
+| [`tree-sitter-ast-grep.md`](tree-sitter-ast-grep.md) | Verified Tree-sitter grammar & `ast-grep 0.51.3` `customLanguages` research (TLA+, TLA+ `.cfg`, Lean 4, Dafny, Quint) + Epic `E9` (`E9.1`–`E9.7`) packaging plan |
 
 ## Executive Landscape & Packaging Gap Matrix (Verified `2026-12-16`)
 
