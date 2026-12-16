@@ -107,17 +107,21 @@ expected_plugins() {
     artagon-basic-memory \
     artagon-ck \
     artagon-code-editing \
+    artagon-code-proof \
+    artagon-dafny \
     artagon-document-search \
     artagon-entire-graph \
     artagon-fff \
     artagon-herdr \
     artagon-hindsight \
     artagon-language-servers \
+    artagon-lean \
     artagon-minijinja \
     artagon-projections \
     artagon-qmd \
     artagon-squeez \
     artagon-tgrep \
+    artagon-tlaplus \
     artagon-vale
 }
 
