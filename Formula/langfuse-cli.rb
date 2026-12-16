@@ -1,8 +1,8 @@
 class LangfuseCli < Formula
   desc "Command-line client for Langfuse API and versioned agent skills"
   homepage "https://github.com/langfuse/langfuse-cli"
-  url "https://github.com/langfuse/langfuse-cli/archive/refs/tags/v1.4.0.tar.gz"
-  sha256 "9b843ad9d84bba066acb82b64eedbb8643fcc66de7be589c137ea0daac4669b8"
+  url "https://github.com/langfuse/langfuse-cli/archive/refs/tags/v1.6.0.tar.gz"
+  sha256 "e28eabd9acc66cac7cdf286e5dfbc03aad11d25efaca39ee62de085c06a2a3c9"
   license "MIT"
   head "https://github.com/langfuse/langfuse-cli.git", branch: "main"
 
