@@ -613,8 +613,8 @@ main()
     esac
 
     case "${path}" in
-      scripts/update-tap-docs.sh | scripts/update-readme-bottles.sh | scripts/ci/verify-patch-policy.sh | \
-        tests/tap_docs.bats | tests/helpers/tap_docs_helper.bash)
+      scripts/update-tap-docs.sh | scripts/update-readme-bottles.sh | scripts/assemble-readme.sh | \
+        scripts/ci/verify-patch-policy.sh | tests/tap_docs.bats | tests/helpers/tap_docs_helper.bash)
         touched_tap_docs="true"
         ;;
       *) ;;

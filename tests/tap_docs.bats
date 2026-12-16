@@ -25,6 +25,7 @@ setup_file() {
   export TAP_DOCS_REPO_ROOT_LIVE="${BATS_REPO_ROOT:-$(cd "${BATS_TEST_DIRNAME}/.." && pwd -P)}"
   export TAP_DOCS_HELPER="${TAP_DOCS_REPO_ROOT_LIVE}/tests/helpers/tap_docs_helper.bash"
   export TAP_DOCS_UPDATE_SCRIPT="${TAP_DOCS_REPO_ROOT_LIVE}/scripts/update-tap-docs.sh"
+  export TAP_DOCS_ASSEMBLE_SCRIPT="${TAP_DOCS_REPO_ROOT_LIVE}/scripts/assemble-readme.sh"
   export TAP_DOCS_HAS_BASH32=0
 
   [[ -f "${TAP_DOCS_HELPER}" ]] || {
@@ -33,6 +34,10 @@ setup_file() {
   }
   [[ -x "${TAP_DOCS_UPDATE_SCRIPT}" ]] || {
     printf 'Missing executable update-tap-docs.sh: %s\n' "${TAP_DOCS_UPDATE_SCRIPT}" >&2
+    return 1
+  }
+  [[ -x "${TAP_DOCS_ASSEMBLE_SCRIPT}" ]] || {
+    printf 'Missing executable assemble-readme.sh: %s\n' "${TAP_DOCS_ASSEMBLE_SCRIPT}" >&2
     return 1
   }
   [[ -n "${TAP_DOCS_MODERN_BASH}" && -x "${TAP_DOCS_MODERN_BASH}" ]] || {
@@ -260,8 +265,329 @@ EOF
   grep -Fq "docs/packages/orphan/AGENTS.md" <<<"${err}"
 }
 
+create_valid_card_fixture_repo() {
+  local repo="$1"
+  mkdir -p \
+    "${repo}/Formula" \
+    "${repo}/Casks" \
+    "${repo}/docs/catalog/partials" \
+    "${repo}/docs/packages/demo"
+
+  cat >"${repo}/Formula/demo.rb" <<'EOF'
+class Demo < Formula
+  desc "Demo CLI formula"
+  homepage "https://example.invalid/demo"
+  url "https://example.invalid/demo-1.0.0.tar.gz"
+  sha256 "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  license "MIT"
+
+  def install
+    apm_dir = pkgshare/"apm/#{name}"
+    apm_dir.mkpath
+  end
+end
+EOF
+
+  cat >"${repo}/Casks/demo.rb" <<'EOF'
+cask "demo" do
+  version "1.0.0"
+  sha256 "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  url "https://example.invalid/demo-#{version}.dmg"
+  name "Demo Desktop"
+  desc "Demo desktop cask sharing name with formula"
+  homepage "https://example.invalid/demo-app"
+end
+EOF
+
+  cat >"${repo}/docs/catalog/partials/core-note.md" <<'EOF'
+<details>
+<summary><strong>Core domain note</strong></summary>
+
+Core after-table partial marker.
+
+</details>
+EOF
+
+  cat >"${repo}/docs/catalog/taxonomy.json" <<'EOF'
+{
+  "schema": "artagon-tap-taxonomy/v1",
+  "flowchart_edges": [
+    ["1", "-->", "2"]
+  ],
+  "domains": [
+    {
+      "layer": 1,
+      "id": "core",
+      "title": "Core Tools",
+      "anchor": "1-core-tools",
+      "short_label": "1. Core",
+      "kind": "formula",
+      "role": "Core demo formulae",
+      "about_summary": "core demo formulae",
+      "quick_start_comment": "1. Core tools:",
+      "before_table_include": "",
+      "after_table_include": "docs/catalog/partials/core-note.md"
+    },
+    {
+      "layer": 2,
+      "id": "casks",
+      "title": "macOS Casks",
+      "anchor": "2-macos-casks",
+      "short_label": "2. Casks",
+      "kind": "cask",
+      "role": "Demo desktop apps",
+      "about_summary": "demo desktop apps",
+      "quick_start_comment": "2. Desktop casks:",
+      "before_table_include": "",
+      "after_table_include": ""
+    }
+  ]
+}
+EOF
+
+  cat >"${repo}/docs/packages/demo/AGENTS.md" <<'EOF'
+# Demo Guide
+EOF
+
+  cat >"${repo}/docs/packages/demo/card.md" <<'EOF'
+---
+name: demo
+kind: formula
+domain: core
+sub_domain: Demo Core
+order: 10
+upstream_label: example/demo
+upstream_url: https://example.invalid/demo
+license: MIT
+binaries: "`demo`, `pkgshare/apm/demo`"
+guide: docs/packages/demo/AGENTS.md
+mcp_transport: stdio
+mcp_entrypoint: "\"$PREFIX/opt/demo/bin/demo\" mcp"
+mcp_notes: "Demo stdio MCP"
+mcp_order: 10
+pkgshare_assets: "`apm/demo/{apm.yml,skills/}`"
+pkgshare_activation: "`aitools-skills sync --tap artagon/aitools --formula demo`"
+pkgshare_order: 10
+quick_start: true
+---
+
+# `demo`
+
+Hardened demo CLI; see [agent guide](AGENTS.md).
+EOF
+
+  cat >"${repo}/docs/packages/demo/cask-card.md" <<'EOF'
+---
+name: demo
+kind: cask
+domain: casks
+sub_domain: Desktop App
+order: 10
+upstream_label: example/demo-app
+upstream_url: https://example.invalid/demo-app
+license: MIT
+binaries: "`Demo.app`"
+guide: docs/packages/demo/AGENTS.md
+quick_start: true
+---
+
+# `demo` (macOS Cask)
+
+Signed demo desktop app; see [agent guide](AGENTS.md).
+EOF
+
+  cat >"${repo}/README.md" <<'EOF'
+# Demo Tap
+
+## Quick Start
+
+<!-- BEGIN TAP_QUICK_START_BUNDLES -->
+stale
+<!-- END TAP_QUICK_START_BUNDLES -->
+
+## Domain Taxonomy
+
+<!-- BEGIN TAP_DOMAIN_TAXONOMY -->
+stale
+<!-- END TAP_DOMAIN_TAXONOMY -->
+
+## Formula Catalog by Domain
+
+<!-- BEGIN TAP_DOMAIN_CATALOG -->
+stale
+<!-- END TAP_DOMAIN_CATALOG -->
+
+## MCP Server Reference
+
+<!-- BEGIN TAP_MCP_REFERENCE -->
+stale
+<!-- END TAP_MCP_REFERENCE -->
+
+## Bundled Agent Skills & Plugins
+
+<!-- BEGIN TAP_PKGSHARE_SKILLS -->
+stale
+<!-- END TAP_PKGSHARE_SKILLS -->
+
+### Repo-Hosted OpenAPM Tool Plugins (`plugins/`)
+
+## Build Provenance & Verification
+EOF
+
+  cat >"${repo}/ABOUT.md" <<'EOF'
+# About Demo Tap
+
+## Capability Domains
+
+<!-- BEGIN ABOUT_CAPABILITY_DOMAINS -->
+stale
+<!-- END ABOUT_CAPABILITY_DOMAINS -->
+
+## Quick Links
+EOF
+
+  cat >"${repo}/docs/packages/README.md" <<'EOF'
+# Package Cards & Guides
+
+<!-- BEGIN PACKAGE_CARDS_AND_GUIDES -->
+stale
+<!-- END PACKAGE_CARDS_AND_GUIDES -->
+EOF
+}
+
+verify_assemble_readme_fixtures() {
+  local shell_bin="$1"
+  local repo="${BATS_TEST_TMPDIR}/card-fixture-repo"
+  create_valid_card_fixture_repo "${repo}"
+
+  # Stale --check fails before assembly.
+  local err="" rc=0
+  err="$(TAP_CARDS_REPO_ROOT="${repo}" "${shell_bin}" "${TAP_DOCS_ASSEMBLE_SCRIPT}" --check 2>&1)" || rc=$?
+  [[ "${rc}" -ne 0 ]]
+  grep -Fq "out of date" <<<"${err}"
+
+  # Assembly succeeds and subsequent --check exits 0.
+  TAP_CARDS_REPO_ROOT="${repo}" "${shell_bin}" "${TAP_DOCS_ASSEMBLE_SCRIPT}"
+  TAP_CARDS_REPO_ROOT="${repo}" "${shell_bin}" "${TAP_DOCS_ASSEMBLE_SCRIPT}" --check
+
+  # Verify Mermaid labels, dual formula+cask links, guide rewriting, and after-table partial order.
+  grep -Fq 'D1["1. Core (1)"] --> D2["2. Casks (1)"]' "${repo}/README.md"
+  # shellcheck disable=SC2016
+  grep -Fq '[`demo`](Formula/demo.rb) · [card](docs/packages/demo/card.md)' "${repo}/README.md"
+  # shellcheck disable=SC2016
+  grep -Fq '[`demo`](Casks/demo.rb) · [card](docs/packages/demo/cask-card.md)' "${repo}/README.md"
+  grep -Fq '(docs/packages/demo/AGENTS.md)' "${repo}/README.md"
+  # shellcheck disable=SC2016
+  grep -Fq '| `demo` | Formula | 1 (Core) | Demo Core | [`card.md`](demo/card.md) | [`docs/packages/demo/AGENTS.md`](demo/AGENTS.md) |' "${repo}/docs/packages/README.md"
+  # shellcheck disable=SC2016
+  grep -Fq '| `demo` | Cask | 2 (Casks) | Desktop App | [`cask-card.md`](demo/cask-card.md) | [`docs/packages/demo/AGENTS.md`](demo/AGENTS.md) |' "${repo}/docs/packages/README.md"
+
+  local row_line=0 partial_line=0
+  row_line="$(awk '/Formula\/demo\.rb/ { print NR; exit }' "${repo}/README.md")"
+  partial_line="$(awk '/Core after-table partial marker\./ { print NR; exit }' "${repo}/README.md")"
+  [[ "${row_line}" -gt 0 && "${partial_line}" -gt "${row_line}" ]]
+
+  # Assembled fixture satisfies existing taxonomy count and package-guide helpers.
+  run_helper_in_shell "${shell_bin}" tap_docs_check_domain_taxonomy_counts "${repo}"
+  run_helper_in_shell "${shell_bin}" tap_docs_check_package_guides "${repo}"
+
+  # Negative 1: Missing formula card must fail.
+  local repo_no_fcard="${BATS_TEST_TMPDIR}/card-fixture-no-fcard"
+  cp -R "${repo}" "${repo_no_fcard}"
+  rm -f "${repo_no_fcard}/docs/packages/demo/card.md"
+  rc=0
+  err="$(TAP_CARDS_REPO_ROOT="${repo_no_fcard}" "${shell_bin}" "${TAP_DOCS_ASSEMBLE_SCRIPT}" --check 2>&1)" || rc=$?
+  [[ "${rc}" -ne 0 ]]
+  grep -Fq "missing package card docs/packages/demo/card.md" <<<"${err}"
+
+  # Negative 2: Missing cask card must fail.
+  local repo_no_ccard="${BATS_TEST_TMPDIR}/card-fixture-no-ccard"
+  cp -R "${repo}" "${repo_no_ccard}"
+  rm -f "${repo_no_ccard}/docs/packages/demo/cask-card.md"
+  rc=0
+  err="$(TAP_CARDS_REPO_ROOT="${repo_no_ccard}" "${shell_bin}" "${TAP_DOCS_ASSEMBLE_SCRIPT}" --check 2>&1)" || rc=$?
+  [[ "${rc}" -ne 0 ]]
+  grep -Fq "missing package card docs/packages/demo/cask-card.md" <<<"${err}"
+
+  # Negative 3: Orphan formula card must fail.
+  local repo_orphan_f="${BATS_TEST_TMPDIR}/card-fixture-orphan-f"
+  cp -R "${repo}" "${repo_orphan_f}"
+  mkdir -p "${repo_orphan_f}/docs/packages/ghost"
+  cp "${repo_orphan_f}/docs/packages/demo/card.md" "${repo_orphan_f}/docs/packages/ghost/card.md"
+  rc=0
+  err="$(TAP_CARDS_REPO_ROOT="${repo_orphan_f}" "${shell_bin}" "${TAP_DOCS_ASSEMBLE_SCRIPT}" --check 2>&1)" || rc=$?
+  [[ "${rc}" -ne 0 ]]
+  grep -Fq "Orphan formula card docs/packages/ghost/card.md" <<<"${err}"
+
+  # Negative 4: Orphan cask card must fail.
+  local repo_orphan_c="${BATS_TEST_TMPDIR}/card-fixture-orphan-c"
+  cp -R "${repo}" "${repo_orphan_c}"
+  mkdir -p "${repo_orphan_c}/docs/packages/ghost-app"
+  cp "${repo_orphan_c}/docs/packages/demo/cask-card.md" "${repo_orphan_c}/docs/packages/ghost-app/cask-card.md"
+  rc=0
+  err="$(TAP_CARDS_REPO_ROOT="${repo_orphan_c}" "${shell_bin}" "${TAP_DOCS_ASSEMBLE_SCRIPT}" --check 2>&1)" || rc=$?
+  [[ "${rc}" -ne 0 ]]
+  grep -Fq "Orphan cask card docs/packages/ghost-app/cask-card.md" <<<"${err}"
+
+  # Negative 5: Unknown domain must fail.
+  local repo_bad_dom="${BATS_TEST_TMPDIR}/card-fixture-bad-dom"
+  cp -R "${repo}" "${repo_bad_dom}"
+  awk '{ sub(/^domain: core$/, "domain: nonexistent"); print }' \
+    "${repo_bad_dom}/docs/packages/demo/card.md" >"${repo_bad_dom}/docs/packages/demo/card.md.tmp"
+  mv "${repo_bad_dom}/docs/packages/demo/card.md.tmp" "${repo_bad_dom}/docs/packages/demo/card.md"
+  rc=0
+  err="$(TAP_CARDS_REPO_ROOT="${repo_bad_dom}" "${shell_bin}" "${TAP_DOCS_ASSEMBLE_SCRIPT}" --check 2>&1)" || rc=$?
+  [[ "${rc}" -ne 0 ]]
+  grep -Fq "unknown domain nonexistent" <<<"${err}"
+
+  # Negative 6: Kind/domain mismatch (formula assigned to cask domain) must fail.
+  local repo_kind_mismatch="${BATS_TEST_TMPDIR}/card-fixture-kind-mismatch"
+  cp -R "${repo}" "${repo_kind_mismatch}"
+  awk '{ sub(/^domain: core$/, "domain: casks"); print }' \
+    "${repo_kind_mismatch}/docs/packages/demo/card.md" >"${repo_kind_mismatch}/docs/packages/demo/card.md.tmp"
+  mv "${repo_kind_mismatch}/docs/packages/demo/card.md.tmp" "${repo_kind_mismatch}/docs/packages/demo/card.md"
+  rc=0
+  err="$(TAP_CARDS_REPO_ROOT="${repo_kind_mismatch}" "${shell_bin}" "${TAP_DOCS_ASSEMBLE_SCRIPT}" --check 2>&1)" || rc=$?
+  [[ "${rc}" -ne 0 ]]
+  grep -Fq "does not match domain casks kind cask" <<<"${err}"
+
+  # Negative 7: Unlinked AGENTS.md guide must fail.
+  local repo_unlinked_agent="${BATS_TEST_TMPDIR}/card-fixture-unlinked-agent"
+  cp -R "${repo}" "${repo_unlinked_agent}"
+  mkdir -p "${repo_unlinked_agent}/docs/packages/extra"
+  printf '# Unlinked\n' >"${repo_unlinked_agent}/docs/packages/extra/AGENTS.md"
+  rc=0
+  err="$(TAP_CARDS_REPO_ROOT="${repo_unlinked_agent}" "${shell_bin}" "${TAP_DOCS_ASSEMBLE_SCRIPT}" --check 2>&1)" || rc=$?
+  [[ "${rc}" -ne 0 ]]
+  grep -Fq "docs/packages/extra/AGENTS.md is not linked from any card" <<<"${err}"
+
+  # Negative 8: Formula declaring pkgshare/"apm/ without apm/<name>/ in card pkgshare_assets must fail.
+  local repo_missing_apm="${BATS_TEST_TMPDIR}/card-fixture-missing-apm"
+  cp -R "${repo}" "${repo_missing_apm}"
+  awk '{ sub(/apm\/demo\//, "skills/only/"); print }' \
+    "${repo_missing_apm}/docs/packages/demo/card.md" >"${repo_missing_apm}/docs/packages/demo/card.md.tmp"
+  mv "${repo_missing_apm}/docs/packages/demo/card.md.tmp" "${repo_missing_apm}/docs/packages/demo/card.md"
+  rc=0
+  err="$(TAP_CARDS_REPO_ROOT="${repo_missing_apm}" "${shell_bin}" "${TAP_DOCS_ASSEMBLE_SCRIPT}" --check 2>&1)" || rc=$?
+  [[ "${rc}" -ne 0 ]]
+  grep -Fq "must reference apm/demo/" <<<"${err}"
+
+  # Negative 9: Symlink inside docs/packages/ must fail.
+  local repo_symlink="${BATS_TEST_TMPDIR}/card-fixture-symlink"
+  cp -R "${repo}" "${repo_symlink}"
+  ln -s "${repo_symlink}/README.md" "${repo_symlink}/docs/packages/demo/evil.md"
+  rc=0
+  err="$(TAP_CARDS_REPO_ROOT="${repo_symlink}" "${shell_bin}" "${TAP_DOCS_ASSEMBLE_SCRIPT}" --check 2>&1)" || rc=$?
+  [[ "${rc}" -ne 0 ]]
+  grep -Fq "Symlink not allowed" <<<"${err}"
+}
+
 @test "bash 3.2: live README.md and ABOUT.md pass update-tap-docs.sh --check" {
   TAP_DOCS_REPO_ROOT="${TAP_DOCS_REPO_ROOT_LIVE}" "${TAP_DOCS_BASH32}" "${TAP_DOCS_UPDATE_SCRIPT}" --check
+}
+
+@test "bash 3.2: live README.md, ABOUT.md, and docs/packages/README.md pass assemble-readme.sh --check" {
+  TAP_CARDS_REPO_ROOT="${TAP_DOCS_REPO_ROOT_LIVE}" "${TAP_DOCS_BASH32}" "${TAP_DOCS_ASSEMBLE_SCRIPT}" --check
 }
 
 @test "bash 3.2: live README.md pkgshare/apm table covers every Formula/*.rb declaring pkgshare/apm" {
@@ -281,8 +607,16 @@ EOF
   verify_negative_fixtures "${TAP_DOCS_BASH32}"
 }
 
+@test "bash 3.2: assemble-readme.sh validates dual formula+cask cards, Mermaid labels, partial placement, and negative rejections" {
+  verify_assemble_readme_fixtures "${TAP_DOCS_BASH32}"
+}
+
 @test "bash 5+: live README.md and ABOUT.md pass update-tap-docs.sh --check" {
   TAP_DOCS_REPO_ROOT="${TAP_DOCS_REPO_ROOT_LIVE}" "${TAP_DOCS_MODERN_BASH}" "${TAP_DOCS_UPDATE_SCRIPT}" --check
+}
+
+@test "bash 5+: live README.md, ABOUT.md, and docs/packages/README.md pass assemble-readme.sh --check" {
+  TAP_CARDS_REPO_ROOT="${TAP_DOCS_REPO_ROOT_LIVE}" "${TAP_DOCS_MODERN_BASH}" "${TAP_DOCS_ASSEMBLE_SCRIPT}" --check
 }
 
 @test "bash 5+: live README.md pkgshare/apm table covers every Formula/*.rb declaring pkgshare/apm" {
@@ -300,4 +634,8 @@ EOF
 
 @test "bash 5+: negative fixtures reject missing pkgshare/apm rows, plugins, counts, and package guides" {
   verify_negative_fixtures "${TAP_DOCS_MODERN_BASH}"
+}
+
+@test "bash 5+: assemble-readme.sh validates dual formula+cask cards, Mermaid labels, partial placement, and negative rejections" {
+  verify_assemble_readme_fixtures "${TAP_DOCS_MODERN_BASH}"
 }

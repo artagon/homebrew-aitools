@@ -15,21 +15,26 @@ Live formula and macOS cask definitions, upstream versions, SHA-256 checksums, a
 
 ## Capability Domains
 
-1. **Code Intelligence, Valhalla Java AST & Safe Editing** (`27` formulae) — language servers for Rust, Python, Go, TypeScript, Java, and prose, Lean 4 formal proof LSP and warm-REPL MCP servers, plus structural review, rewrites, call graphs, code search, and hash-anchored editing
-2. **Agent Memory, Context Databases & Token Compression** (`10` formulae) — local knowledge graphs, cross-session memory, BM25 and vector retrieval for Markdown and mixed document collections, and CLI output compression
-3. **Multi-Agent Orchestration, Messaging & Workspaces** (`12` formulae) — multi-agent control planes, agent mail servers, Tailscale MCP relays, pub/sub NATS buses, terminal session multiplexers, Git worktrees, and Beads task graphs
-4. **Agent Skills, Personas & Design Intelligence** (`10` formulae) — tap skill registrar (`aitools-skills`), skill managers/compilers/optimizers, native OpenAPM (`pkgshare/apm/<formula>/`) skill packs, multi-division persona catalogs, UI/UX & editorial diagram intelligence, and generated Go CLI catalogs
-5. **Evaluation Harnesses & OpenTelemetry Observability** (`9` formulae) — subscription-first multi-CLI skill/harness evaluation (`artagon-skills-eval`), live coding-agent trial runners, workflow/skill benchmarkers, versioned skill registries, and local OTLP trace collectors, cross-harness telemetry & memory, and workbenches
-6. **Coding Agents, Subscription Gateways & AI Companions** (`4` formulae) — subscription-first OAuth routers, terminal coding agents without API-key spend, and agent-native learning companions
-7. **Governance, Security Hooks, Templating & Build Speed** (`7` formulae) — ADR governance, Vale prose linting, credential-guarding hooks, sandboxed MiniJinja CLI and Python 3 template engines, content-addressed build caches, and statistical CLI benchmarking
-8. **macOS Native Desktop Casks** (`7` casks) — signed and notarized macOS apps for terminals, automation, Markdown, personas, learning, design, and AI usage monitoring
+<!-- BEGIN ABOUT_CAPABILITY_DOMAINS -->
+<!-- Auto-generated from docs/catalog/taxonomy.json and docs/packages/*/{card,cask-card}.md by scripts/assemble-readme.sh. Do not edit manually. -->
+
+1. **Code Search, Structural AST & Safe Editing** (`15` formulae) — Valhalla-aware Java AST analyzers, codebase call graphs, structural Git review, trigram/hybrid code search, and hash-anchored or staged Tree-sitter editing CLI/MCP servers
+2. **Language Servers & Formal Proof Bridges** (`12` formulae) — stdio language servers for Rust, Python, Go, TypeScript, Java, and prose, plus local-first Lean 4 LSP and warm-REPL formal proof MCP servers
+3. **Agent Memory, Document Search & Token Compression** (`10` formulae) — local knowledge graphs, cross-session memory, BM25 and vector retrieval for Markdown and mixed document collections, and CLI output compression
+4. **Multi-Agent Orchestration, Messaging & Workspaces** (`12` formulae) — multi-agent control planes, agent mail servers, Tailscale MCP relays, pub/sub NATS buses, terminal session multiplexers, Git worktrees, and Beads task graphs
+5. **Agent Skills, Personas & Design Intelligence** (`10` formulae) — tap skill registrar (`aitools-skills`), skill managers/compilers/optimizers, native OpenAPM (`pkgshare/apm/<formula>/`) skill packs, multi-division persona catalogs, UI/UX & editorial diagram intelligence, and generated Go CLI catalogs
+6. **Evaluation Harnesses & OpenTelemetry Observability** (`9` formulae) — subscription-first multi-CLI skill/harness evaluation (`artagon-skills-eval`), live coding-agent trial runners, workflow/skill benchmarkers, versioned skill registries, and local OTLP trace collectors, cross-harness telemetry & memory, and workbenches
+7. **Coding Agents, Subscription Gateways & AI Companions** (`4` formulae) — subscription-first OAuth routers, terminal coding agents without API-key spend, and agent-native learning companions
+8. **Governance, Security Hooks, Templating & Build Speed** (`7` formulae) — ADR governance, Vale prose linting, credential-guarding hooks, sandboxed MiniJinja CLI and Python 3 template engines, content-addressed build caches, and statistical CLI benchmarking
+9. **macOS Native Desktop Casks** (`7` casks) — signed and notarized macOS apps for terminals, automation, Markdown, personas, learning, design, and AI usage monitoring
+<!-- END ABOUT_CAPABILITY_DOMAINS -->
 
 Compare [CLI and MCP editing tools](README.md#editing-tool-comparison) for
 structural rewrites, staged refactoring, and hash-verified patches.
 Use the [language server reference](README.md#language-server-reference) for
 stdio launch commands and the [Markdown search pilot](README.md#markdown-search-pilot)
 to evaluate `ir`, GrooveSeek, Meme, and QRST alongside QMD.
-Before upgrading Beads, [back up each store and coordinate the migration](README.md#3-multi-agent-orchestration-messaging--workspaces).
+Before upgrading Beads, [back up each store and coordinate the migration](README.md#4-multi-agent-orchestration-messaging--workspaces).
 
 ## Packaged Tools
 
@@ -136,14 +141,14 @@ This tap currently packages **86** tools: **79** formulae (**78** bottled, **1**
 
 ## Quick Links
 
-- [`README.md`](README.md) — quickstart, 8-domain taxonomy, categorized formula catalog, MCP server registration, bundled skills, repo-hosted OpenAPM plugins, and bottle provenance table
+- [`README.md`](README.md) — quickstart, 9-domain taxonomy, card-assembled formula catalog, MCP server registration, bundled skills, repo-hosted OpenAPM plugins, and bottle provenance table
 - [`apm.yml`](apm.yml) and [`plugins/`](plugins) contain the OpenAPM catalog and 21 plugin bundles (`artagon-{agent-beacon,ast-grep,basic-memory,ck,code-editing,code-proof,dafny,document-search,entire-graph,fff,herdr,hindsight,language-servers,lean,minijinja,projections,qmd,squeez,tgrep,tlaplus,vale}`).
-- [`docs/packages/README.md`](docs/packages/README.md) — per-package `AGENTS.md` guides with configuration paths, upstream vs. tap-hardened defaults, and opt-in setup rules
+- [`docs/packages/README.md`](docs/packages/README.md) & [`docs/catalog/taxonomy.json`](docs/catalog/taxonomy.json) — per-package cards (`card.md` / `cask-card.md`), 9-domain taxonomy manifest, and in-depth `AGENTS.md` guides
 - [`AGENTS.md`](AGENTS.md) & [`CLAUDE.md`](CLAUDE.md) — tap maintenance contract for contributors and coding agents
 - [`TOOLS.md`](TOOLS.md) & [`docs/ast-grep.md`](docs/ast-grep.md) — code-intelligence tool routing, static-analysis boundaries, and structural rules
 - [`docs/agent-context.md`](docs/agent-context.md) — formula hardening, Valhalla grammar patch, autobump mechanics, bottle publishing, and workflow security
 - [`tests/README.md`](tests/README.md) — isolated `/bin/bash` 3.2 and Bash 5+ installer and provenance `bats-core` test suites
-- [`scripts/verify-provenance.sh`](scripts/verify-provenance.sh), [`scripts/update-tap-docs.sh`](scripts/update-tap-docs.sh), & [`scripts/autobump.sh`](scripts/autobump.sh) — online/air-gapped provenance verifier, deterministic `README.md`/`ABOUT.md` inventory generator, and `brew livecheck` rewriter
+- [`scripts/verify-provenance.sh`](scripts/verify-provenance.sh), [`scripts/update-tap-docs.sh`](scripts/update-tap-docs.sh), [`scripts/assemble-readme.sh`](scripts/assemble-readme.sh), & [`scripts/autobump.sh`](scripts/autobump.sh) — online/air-gapped provenance verifier, deterministic `README.md`/`ABOUT.md` inventory & card assemblers, and `brew livecheck` rewriter
 
 ## Topics
 
