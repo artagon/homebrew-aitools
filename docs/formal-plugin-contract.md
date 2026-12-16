@@ -3,7 +3,7 @@
 - **Bead:** `E6.1`
 - **Status:** Frozen (`2026-12-16`)
 - **Applies to:** `plugins/artagon-dafny/`, `plugins/artagon-lean/`, `plugins/artagon-tlaplus/`, `plugins/artagon-code-proof/`
-- **Enforcement suites:** `tests/plugin_apm_packaging.bats`, `tests/tap_docs.bats`, `ast-grep scan --config sgconfig.yml`, `apm pack --offline --check-clean`, `claude plugin validate`, `agy plugin validate --json`
+- **Enforcement suites:** `tests/plugin_apm_packaging.bats`, `tests/tap_docs.bats`, `ast-grep scan --config sgconfig.yml`, `apm pack --offline --check-clean`, `claude plugin validate`, `agy plugin validate --json`, `skill-lint` / `skill-eval` (`artagon/aitools/artagon-skills-eval`)
 
 ## 1. Directory Layout & Banned Paths
 
@@ -110,9 +110,11 @@ All `plugins/<pkg>/**/*.sh` scripts MUST obey:
 
 ## 7. Atomic Registration & Verification Gate (`E6.7`, `E6.8`)
 
-New plugins MUST NOT be committed piecemeal under `plugins/` without simultaneous registration across `apm.yml`, `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`, `.github/plugin/marketplace.json`, `tests/plugin_apm_packaging.bats` (`expected_plugins`), `README.md`, and `ABOUT.md`. Every plugin landing PR MUST pass:
+New plugins MUST NOT be committed piecemeal under `plugins/` without simultaneous registration across `apm.yml`, `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`, `.github/plugin/marketplace.json`, `tests/plugin_apm_packaging.bats` (`expected_plugins`), `README.md`, and `ABOUT.md`. Every plugin landing PR MUST pass static skill linting (`skill-lint` / `skill-eval lint` from `artagon/aitools/artagon-skills-eval`) with zero errors, keep subscription-first eval suites under `tests/plugin-evals/<pkg>/` validated via `skill-eval` / `harness-eval` (`auth_mode: "subscription"`), and pass the full packaging gate:
 
 ```bash
+skill-lint --repo-root . --plugin-dir plugins/<pkg>
+harness-eval --repo-root . auth status
 apm pack --offline --check-clean
 claude plugin validate .
 agy plugin validate --json plugins/<pkg>

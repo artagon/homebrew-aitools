@@ -13,6 +13,7 @@ or [`scripts/verify-provenance.sh`](../../scripts/verify-provenance.sh).
 | `agency-agents` | Formula + Cask | 4 (Skills/Personas) · 8 (macOS Casks) | [`docs/packages/agency-agents/AGENTS.md`](agency-agents/AGENTS.md) |
 | `agent-skills` | Formula | 4 (Skills/Personas) | [`docs/packages/agent-skills/AGENTS.md`](agent-skills/AGENTS.md) |
 | `agent-tincan` | Formula | 3 (Multi-Agent Messaging) | [`docs/packages/agent-tincan/AGENTS.md`](agent-tincan/AGENTS.md) |
+| `artagon-skills-eval` | Formula | 5 (Eval & OTel Observability) | [`docs/packages/artagon-skills-eval/AGENTS.md`](artagon-skills-eval/AGENTS.md) |
 | `deeptutor` | Formula + Cask | 6 (AI Companions) · 8 (macOS Casks) | [`docs/packages/deeptutor/AGENTS.md`](deeptutor/AGENTS.md) |
 | `diagram-design` | Formula | 4 (Design Intelligence) | [`docs/packages/diagram-design/AGENTS.md`](diagram-design/AGENTS.md) |
 | `headroom-zantos` | Cask | 8 (macOS Casks) | [`docs/packages/headroom-zantos/AGENTS.md`](headroom-zantos/AGENTS.md) |
