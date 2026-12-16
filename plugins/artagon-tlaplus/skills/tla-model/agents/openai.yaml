@@ -1,0 +1,5 @@
+interface:
+  display_name: "TLA+ Model"
+  short_description: "Author and lint TLA+ and PlusCal specifications with TypeOK, safety invariants, and .cfg files"
+policy:
+  allow_implicit_invocation: true

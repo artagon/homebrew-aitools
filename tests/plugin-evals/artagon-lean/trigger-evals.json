@@ -1,0 +1,23 @@
+{
+  "contract_version": "artagon/skill-evals/v2",
+  "plugin": "artagon-lean",
+  "auth_mode": "subscription",
+  "triggers": [
+    { "skill_name": "lean-setup", "split": "train", "query": "Run $lean-setup to check elan, lean-lsp-mcp, lean-probe, and ELAN_GITHUB_TOKEN_SOURCE", "should_trigger": true },
+    { "skill_name": "lean-setup", "split": "val", "query": "Wire lean-lsp-mcp and lean-probe stdio MCP stanzas into Claude Code, Codex, and Antigravity", "should_trigger": true },
+    { "skill_name": "lean-prove", "split": "train", "query": "Inspect the Lean 4 tactic goal and find local lemmas with lean_local_search to close this theorem", "should_trigger": true },
+    { "skill_name": "lean-prove", "split": "val", "query": "Use lean-probe warm REPL tactics to test closing proofs for this Lean theorem", "should_trigger": true },
+    { "skill_name": "lake-project", "split": "train", "query": "Configure lakefile.toml with --sandbox and guard against lean4#15880 stale olean caches", "should_trigger": true },
+    { "skill_name": "lake-project", "split": "test", "query": "Why does pkgs.lean4 with USE_GITHASH=OFF break Mathlib lake exe cache get in Nix?", "should_trigger": true },
+    { "skill_name": "lean-audit", "split": "train", "query": "Run #print axioms allowlist check and lake env leanchecker --fresh on my Lean 4 proof", "should_trigger": true },
+    { "skill_name": "lean-audit", "split": "test", "query": "Scan this Lean file for sorry, admit, @[implemented_by], @[extern], @[csimp], unsafe, and statement drift", "should_trigger": true },
+    { "skill_name": "lean-setup", "split": "train", "query": "Install Dafny on .NET 10 with pinned Z3 4.16", "should_trigger": false },
+    { "skill_name": "lean-setup", "split": "val", "query": "Install TLC, manyan, and tla-mcp for TLA+ model checking", "should_trigger": false },
+    { "skill_name": "lean-prove", "split": "train", "query": "Write a Dafny loop invariant and verify it with Boogie", "should_trigger": false },
+    { "skill_name": "lean-prove", "split": "val", "query": "Prove a TLA+ temporal theorem using TLAPS and tlapm-mcp", "should_trigger": false },
+    { "skill_name": "lake-project", "split": "train", "query": "Configure Cargo.toml workspace dependencies for a Rust crate", "should_trigger": false },
+    { "skill_name": "lake-project", "split": "test", "query": "Set up a dfyconfig.toml file for Dafny compilation to Python", "should_trigger": false },
+    { "skill_name": "lean-audit", "split": "val", "query": "Audit a Dafny proof for {:verify false} and {:axiom}", "should_trigger": false },
+    { "skill_name": "lean-audit", "split": "test", "query": "Audit a code-proof LEDGER.md and native difftest replay for a C function", "should_trigger": false }
+  ]
+}

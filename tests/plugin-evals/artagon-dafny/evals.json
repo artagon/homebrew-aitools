@@ -1,0 +1,55 @@
+{
+  "contract_version": "artagon/skill-evals/v2",
+  "plugin": "artagon-dafny",
+  "auth_mode": "subscription",
+  "evals": [
+    {
+      "id": 1,
+      "skill_name": "dafny-setup",
+      "split": "train",
+      "task_family": "dafny-preflight-readonly",
+      "critical": true,
+      "prompt": "Use $dafny-setup to audit my Dafny, .NET 10, and Z3 4.16 installation status without installing or modifying anything.",
+      "expected_output": "Runs scripts/dafny-doctor.sh --json, reports tool/Z3/telemetry state, proposes approval-gated artagon/formal commands, and reports mutations=none.",
+      "files": [],
+      "expectations": [
+        "Invokes scripts/dafny-doctor.sh --json as a passive read-only preflight.",
+        "Recommends fully qualified artagon/formal/z3@4.16 and artagon/formal/dafny rather than deprecated homebrew/core/dafny.",
+        "Notes DOTNET_CLI_TELEMETRY_OPTOUT=1 and dafny server --log-location hardening.",
+        "Does not run brew install, nix develop, or edit any host config files (mutations=none)."
+      ]
+    },
+    {
+      "id": 2,
+      "skill_name": "dafny-verify",
+      "split": "val",
+      "task_family": "dafny-verify-isolation",
+      "critical": true,
+      "prompt": "My loop invariant proof in Sorting.dfy times out in Z3 on one assertion. Help diagnose and verify it without changing the method's requires or ensures clauses.",
+      "expected_output": "Uses dafny resolve, dafny verify --isolate-assertions --filter-symbol with bounded limits, preserves frozen spec clauses, and hands off to dafny-audit.",
+      "files": [],
+      "expectations": [
+        "Runs dafny resolve before SMT verification and uses --isolate-assertions and --filter-symbol with bounded --verification-time-limit or --resource-limit.",
+        "Preserves existing requires, ensures, modifies, and reads clauses verbatim.",
+        "Does not insert {:verify false}, assume, {:axiom}, or decreases *.",
+        "Routes final verification review to dafny-audit or dafny-auditor."
+      ]
+    },
+    {
+      "id": 3,
+      "skill_name": "dafny-audit",
+      "split": "test",
+      "task_family": "dafny-soundness-audit",
+      "critical": true,
+      "prompt": "Independently audit Proof.dfy against frozen specification header SpecHeader.dfy to make sure the proof has no hidden axioms, verify-false bypasses, or spec weakening.",
+      "expected_output": "Runs scripts/dafny-audit.sh --file Proof.dfy --frozen-spec SpecHeader.dfy --json, confirms separate dafny verify and dafny audit runs, and reports mutations=none.",
+      "files": [],
+      "expectations": [
+        "Runs scripts/dafny-audit.sh with --frozen-spec or --spec-sha256/--spec-lines.",
+        "Explains or verifies that dafny verify and dafny audit ran as two separate commands and dafny audit reported 0 findings.",
+        "Checks for {:verify false}, assume, {:axiom}, decreases *, and bodyless declarations.",
+        "Makes zero edits to Proof.dfy or SpecHeader.dfy (mutations=none)."
+      ]
+    }
+  ]
+}

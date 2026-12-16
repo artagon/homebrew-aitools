@@ -1,0 +1,11 @@
+interface:
+  display_name: "TLA+ Check"
+  short_description: "Run budgeted tla-mcp model checking, tla-flip-check.sh mutation tests, and tla-connect MBT"
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: mcp
+      value: tla-mcp
+      description: "Zero-network native Rust stdio MCP server for TLA+ (validate_spec, list_invariants, budgeted check_spec, replay_scenario)"
+      transport: stdio

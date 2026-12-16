@@ -1,0 +1,5 @@
+interface:
+  display_name: "Code Proof Workflow"
+  short_description: "Guide breeze, flight, and x86_64-linux cert verification lanes with LEDGER.md and replay checks"
+policy:
+  allow_implicit_invocation: true

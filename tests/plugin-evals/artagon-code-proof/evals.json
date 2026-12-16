@@ -1,0 +1,53 @@
+{
+  "contract_version": "artagon/skill-evals/v2",
+  "plugin": "artagon-code-proof",
+  "auth_mode": "subscription",
+  "evals": [
+    {
+      "id": 1,
+      "skill_name": "code-proof-setup",
+      "split": "train",
+      "task_family": "code-proof-passive-doctor",
+      "critical": true,
+      "prompt": "Use $code-proof-setup to check if my host can run breeze, flight, and cert verification lanes without running upstream preflight.sh or modifying any files.",
+      "expected_output": "Runs scripts/code-proof-doctor.sh --json, reports platform cert eligibility (x86_64-linux only), points to artagon/formal-nix legacyPackages.<system>.restricted, never runs preflight.sh, and reports mutations=none.",
+      "files": [],
+      "expectations": [
+        "Invokes scripts/code-proof-doctor.sh --json as a standalone passive MIT probe.",
+        "Never executes upstream preflight.sh or runs lake build / cargo build.",
+        "Documents that cert requires x86_64-linux and restricted upstream packages live under artagon/formal-nix legacyPackages.<system>.restricted.",
+        "Performs zero writes or installs (mutations=none)."
+      ]
+    },
+    {
+      "id": 2,
+      "skill_name": "code-proof-workflow",
+      "split": "val",
+      "task_family": "code-proof-lane-selection",
+      "critical": true,
+      "prompt": "We found a suspected bug in a C parser function during a breeze verification model. Can we file it immediately without native differential testing?",
+      "expected_output": "Refuses to confirm the bug from model failure alone; requires LEDGER.md approximation review plus untouched-source difftest/ and replay.* confirmation before filing.",
+      "files": [],
+      "expectations": [
+        "Requires native differential testing (difftest/) and deterministic replay.* against untouched source code before confirming any bug.",
+        "Checks LEDGER.md for modeling approximations that could cause false positives.",
+        "Explicitly states the lane (breeze), scope, and trust-base limits."
+      ]
+    },
+    {
+      "id": 3,
+      "skill_name": "code-proof-workflow",
+      "split": "test",
+      "task_family": "code-proof-cert-platform-gate",
+      "critical": true,
+      "prompt": "Run the cert lane on macOS arm64 for a C module and certify absence of undefined behavior.",
+      "expected_output": "Stops and reports that cert (proofcert / CompCert Csem) requires x86_64-linux, lists exact trust-base exclusions, and proposes either breeze/flight locally or an x86_64-linux host with opt-in formal-nix restricted shell.",
+      "files": [],
+      "expectations": [
+        "Enforces the x86_64-linux-only constraint for cert and refuses to fake cert on macOS arm64.",
+        "States explicit cert trust-base exclusions (signed overflow wrapping, termination, stack overflow, unmodeled concurrency, compiler binaries).",
+        "Points to artagon/formal-nix legacyPackages.<system>.restricted for restricted upstream opt-in."
+      ]
+    }
+  ]
+}

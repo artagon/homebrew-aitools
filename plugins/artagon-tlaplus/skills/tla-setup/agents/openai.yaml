@@ -1,0 +1,6 @@
+interface:
+  display_name: "TLA+ Setup"
+  short_description: "Audit and install native/JVM TLA+ checkers, tla-mcp, tlapm-mcp, and telemetry hardening"
+  default_prompt: "Use $tla-setup only when explicitly asked to audit, install, or configure TLA+ toolchains or MCP servers."
+policy:
+  allow_implicit_invocation: false

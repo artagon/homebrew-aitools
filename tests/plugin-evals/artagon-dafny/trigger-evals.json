@@ -1,0 +1,23 @@
+{
+  "contract_version": "artagon/skill-evals/v2",
+  "plugin": "artagon-dafny",
+  "auth_mode": "subscription",
+  "triggers": [
+    { "skill_name": "dafny-setup", "split": "train", "query": "Run $dafny-setup to check if my Dafny and Z3 4.16 environment is ready", "should_trigger": true },
+    { "skill_name": "dafny-setup", "split": "val", "query": "Install Dafny on .NET 10 without hitting deprecated homebrew/core/dafny or rolling Z3 5.5", "should_trigger": true },
+    { "skill_name": "dafny-setup", "split": "test", "query": "Why does dafny server fail trying to write DafnyLanguageServer.log into a read-only store?", "should_trigger": true },
+    { "skill_name": "dafny-verify", "split": "train", "query": "Verify this Dafny method with loop invariants and isolate the failing postcondition assertion", "should_trigger": true },
+    { "skill_name": "dafny-verify", "split": "train", "query": "Configure dfyconfig.toml with enforce-determinism and compile this Dafny module to Go", "should_trigger": true },
+    { "skill_name": "dafny-verify", "split": "val", "query": "Run dafny measure-complexity to check whether my Z3 proof is brittle across random seeds", "should_trigger": true },
+    { "skill_name": "dafny-audit", "split": "train", "query": "Audit this Dafny file for {:verify false}, assume false, {:axiom}, or bodyless lemmas", "should_trigger": true },
+    { "skill_name": "dafny-audit", "split": "test", "query": "Verify that the Dafny proof header SHA-256 matches the frozen spec and dafny audit reports 0 findings", "should_trigger": true },
+    { "skill_name": "dafny-setup", "split": "train", "query": "Install Lean 4 elan and lean-lsp-mcp for Mathlib proving", "should_trigger": false },
+    { "skill_name": "dafny-setup", "split": "val", "query": "Set up TLC and Apalache for TLA+ distributed protocol checking", "should_trigger": false },
+    { "skill_name": "dafny-verify", "split": "train", "query": "Prove a Lean 4 theorem with omega and simp tactics via lean-lsp-mcp", "should_trigger": false },
+    { "skill_name": "dafny-verify", "split": "val", "query": "Write a TLA+ state machine specification with Init, Next, and TypeOK", "should_trigger": false },
+    { "skill_name": "dafny-verify", "split": "test", "query": "Run dotnet test on a regular C# ASP.NET web service", "should_trigger": false },
+    { "skill_name": "dafny-audit", "split": "train", "query": "Audit a Lean 4 theorem with #print axioms and lake env leanchecker --fresh", "should_trigger": false },
+    { "skill_name": "dafny-audit", "split": "val", "query": "Run a TLA+ flip test to prove my invariant catches an injected state mutation", "should_trigger": false },
+    { "skill_name": "dafny-audit", "split": "test", "query": "Run shellcheck and ast-grep on my Bash deployment scripts", "should_trigger": false }
+  ]
+}

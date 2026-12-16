@@ -1,0 +1,22 @@
+{
+  "name": "artagon-code-proof",
+  "version": "0.1.0",
+  "description": "Clean-room MIT orchestration guidance, passive read-only doctor, and soundness auditor for multi-lane formal code verification (breeze, flight, cert) with restricted-license isolation.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Artagon Code Proof",
+    "shortDescription": "Orchestrate and audit breeze, flight, and cert code-proof workflows cleanly",
+    "longDescription": "Strictly clean-room MIT guidance, passive metadata-only Bash 3.2 readiness diagnostics (never invoking upstream mutating preflight scripts), and a strictly read-only ledger/axiom/replay auditor subagent for breeze (LHL), flight (multi-language semantics), and x86_64-linux cert (CompCert Csem) verification lanes, isolating restricted upstream packages under artagon/formal-nix legacyPackages.<system>.restricted.",
+    "developerName": "Artagon",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive"
+    ]
+  }
+}

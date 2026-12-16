@@ -1,0 +1,11 @@
+interface:
+  display_name: "TLA+ Proof"
+  short_description: "Verify unbounded deductive TLA+ proofs with TLAPS and local tlapm-mcp stdio tools"
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: mcp
+      value: tlapm-mcp
+      description: "Zero-network local Go stdio MCP server for TLAPS proofs (check via tlapm --summary, strict line/range prove)"
+      transport: stdio

@@ -1,0 +1,23 @@
+{
+  "contract_version": "artagon/skill-evals/v2",
+  "plugin": "artagon-tlaplus",
+  "auth_mode": "subscription",
+  "triggers": [
+    { "skill_name": "tla-setup", "split": "train", "query": "Run $tla-setup to inspect manyan, tlx, tla-mcp, tlc, apalache-mc, tlapm, and telemetry suppression", "should_trigger": true },
+    { "skill_name": "tla-setup", "split": "val", "query": "Configure tla-mcp and tlapm-mcp stdio stanzas in Claude Code, Codex, and Antigravity", "should_trigger": true },
+    { "skill_name": "tla-model", "split": "train", "query": "Draft a TLA+ specification with Init, Next, TypeOK, and a safety invariant and lint it with SANY", "should_trigger": true },
+    { "skill_name": "tla-model", "split": "val", "query": "Convert a Unicode TLA+ module back to ASCII with tlauc and check its PlusCal translation", "should_trigger": true },
+    { "skill_name": "tla-check", "split": "train", "query": "Run a budgeted tla-mcp check_spec and execute tla-flip-check.sh on an injected mutant", "should_trigger": true },
+    { "skill_name": "tla-check", "split": "test", "query": "Generate ITF traces from Apalache or manyan -symbolic for tla-connect model-based testing", "should_trigger": true },
+    { "skill_name": "tla-proof", "split": "train", "query": "Verify my unbounded TLA+ inductive invariant proof with tlapm --strict and tlapm-mcp", "should_trigger": true },
+    { "skill_name": "tla-proof", "split": "test", "query": "Why did tlapm-mcp prove return PROOF_INCOMPLETE on my temporal PTL obligation?", "should_trigger": true },
+    { "skill_name": "tla-setup", "split": "train", "query": "Install Dafny on .NET 10 with pinned Z3 4.16", "should_trigger": false },
+    { "skill_name": "tla-setup", "split": "val", "query": "Install elan-init, lean-lsp-mcp, and lean-probe for Lean 4", "should_trigger": false },
+    { "skill_name": "tla-model", "split": "train", "query": "Write a Dafny method with requires, ensures, and loop invariants", "should_trigger": false },
+    { "skill_name": "tla-model", "split": "val", "query": "Write a Lean 4 inductive datatype and prove a theorem with omega", "should_trigger": false },
+    { "skill_name": "tla-check", "split": "train", "query": "Audit a Dafny proof with dafny verify and dafny audit", "should_trigger": false },
+    { "skill_name": "tla-check", "split": "test", "query": "Run pytest property-based tests with Hypothesis on a Python API", "should_trigger": false },
+    { "skill_name": "tla-proof", "split": "val", "query": "Check #print axioms and lake env leanchecker --fresh on a Lean 4 module", "should_trigger": false },
+    { "skill_name": "tla-proof", "split": "test", "query": "Run code-proof breeze lane in Leanified Hoare Logic with LEDGER.md", "should_trigger": false }
+  ]
+}
