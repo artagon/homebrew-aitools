@@ -1,0 +1,50 @@
+id: quint-no-trivial-invariant
+snapshots:
+  "module trivialAlways {\n  temporal liveness = always(true)\n}\n":
+    labels:
+    - source: temporal liveness = always(true)
+      style: primary
+      start: 25
+      end: 57
+    - source: always(true)
+      style: secondary
+      start: 45
+      end: 57
+  "module trivialDefSafety {\n  def safetyInv = true\n}\n":
+    labels:
+    - source: def safetyInv = true
+      style: primary
+      start: 28
+      end: 48
+    - source: safetyInv
+      style: secondary
+      start: 32
+      end: 41
+    - source: "true"
+      style: secondary
+      start: 44
+      end: 48
+  "module trivialEventually {\n  val prop = eventually(true)\n}\n":
+    labels:
+    - source: val prop = eventually(true)
+      style: primary
+      start: 29
+      end: 56
+    - source: eventually(true)
+      style: secondary
+      start: 40
+      end: 56
+  "module trivialValInv {\n  val inv = true\n}\n":
+    labels:
+    - source: val inv = true
+      style: primary
+      start: 25
+      end: 39
+    - source: inv
+      style: secondary
+      start: 29
+      end: 32
+    - source: "true"
+      style: secondary
+      start: 35
+      end: 39

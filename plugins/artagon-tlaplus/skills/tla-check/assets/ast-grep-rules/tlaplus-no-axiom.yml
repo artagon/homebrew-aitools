@@ -1,0 +1,8 @@
+id: tlaplus-no-axiom
+language: tlaplus
+severity: error
+message: Avoid `AXIOM` declarations in audited TLA+ specifications and TLAPS proofs.
+note: An `AXIOM` asserts an unproven formula globally (`AXIOM FALSE` makes every theorem vacuously provable). Prove the property as a `THEOREM` instead.
+rule:
+  kind: assumption
+  regex: '^AXIOM\b'

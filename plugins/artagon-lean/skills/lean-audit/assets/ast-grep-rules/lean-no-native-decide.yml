@@ -1,0 +1,8 @@
+id: lean-no-native-decide
+language: lean
+severity: error
+message: Avoid `native_decide` which trusts compiled evaluation (`Lean.ofReduceBool`/`Lean.trustCompiler`).
+note: "`native_decide` introduces compiler-trust axioms outside `{propext, Classical.choice, Quot.sound}`. Use `decide` or a kernel-checked tactic proof instead."
+rule:
+  kind: identifier
+  regex: '^native_decide$'

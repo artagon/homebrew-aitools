@@ -31,7 +31,7 @@ nix develop github:artagon/formal-nix#lean-hermetic
 | [`lean-setup`](skills/lean-setup/SKILL.md) | Audit `elan`, `lean`, `lake`, `ELAN_GITHUB_TOKEN_SOURCE`, `lean-lsp-mcp`, `lean-probe`, and optional `lean-beam-mcp`, then wire local stdio MCP stanzas across harnesses | yes in Codex (`$lean-setup` via `agents/openai.yaml`) | none (uses `scripts/lean-doctor.sh` + local CLI) |
 | [`lean-prove`](skills/lean-prove/SKILL.md) | Prove and refactor Lean 4 theorems iteratively using warm LSP/REPL feedback, local search, multi-attempt tactics, and proof profiling | no | `lean-lsp-mcp` (stdio) and `lean-probe` (stdio) |
 | [`lake-project`](skills/lake-project/SKILL.md) | Configure and build Lake projects (`lakefile.toml`, `lake-manifest.json`, `lean-toolchain`), OS sandboxing (`--sandbox`), Mathlib/Lake caches, and dual-lane Nix builds | no | none (`lake` CLI) |
-| [`lean-audit`](skills/lean-audit/SKILL.md) | Run deterministic anti-cheat soundness audits via `scripts/lean-audit.sh`: `#print axioms` allowlist, `lake env leanchecker --fresh`, `lake comparator`, static scan, and stale `.olean` guard | no | none (`scripts/lean-audit.sh`, `lean`, `lake`) |
+| [`lean-audit`](skills/lean-audit/SKILL.md) | Run deterministic anti-cheat soundness audits via `scripts/lean-audit.sh`: `#print axioms` allowlist, `lake env leanchecker --fresh`, `lake comparator`, bundled structural `ast-grep` rules (`assets/ast-grep-rules/`, explicit `--custom-languages allow`), static scan, and stale `.olean` guard | no | none (`scripts/lean-audit.sh`, `lean`, `lake`) |
 
 ## Read-Only Auditor Agent (`agents/`)
 

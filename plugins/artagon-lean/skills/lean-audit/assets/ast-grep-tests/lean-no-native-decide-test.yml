@@ -1,0 +1,22 @@
+id: lean-no-native-decide
+valid:
+  - |
+    theorem two_eq : 1 + 1 = 2 := by
+      decide
+  - |
+    -- Comment mentioning native_decide
+    /- Block comment mentioning native_decide -/
+    def doc : String := "native_decide"
+  - |
+    def native_decide_label : Nat := 0
+invalid:
+  - |
+    theorem cheated_eval : 1 + 1 = 2 := by
+      native_decide
+  - |
+    example : 2 + 2 = 4 := by native_decide
+  - |
+    theorem multi_goal : 1 = 1 ∧ 2 = 2 := by
+      constructor
+      · rfl
+      · native_decide

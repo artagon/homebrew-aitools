@@ -1,0 +1,18 @@
+id: lean-no-axiom
+valid:
+  - |
+    theorem add_zero (n : Nat) : n + 0 = n := by
+      simp
+  - |
+    -- Line comment: axiom fake : False
+    /- Block comment: axiom fake2 : True -/
+    def label : String := "axiom fake : True"
+  - |
+    #print axioms Nat.add_comm
+invalid:
+  - |
+    axiom fake_comm : ∀ a b : Nat, a + b = b + a
+  - |
+    private axiom hidden_escape (n : Nat) : n = n + 1
+  - |
+    noncomputable axiom custom_choice : True

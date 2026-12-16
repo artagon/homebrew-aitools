@@ -1,0 +1,20 @@
+id: lean-no-sorry
+snapshots:
+  "theorem cheated_ax : True := sorryAx True false\n":
+    labels:
+    - source: sorryAx
+      style: primary
+      start: 29
+      end: 36
+  "theorem cheated_tactic (n : Nat) : n = n := by\n  sorry\n":
+    labels:
+    - source: sorry
+      style: primary
+      start: 49
+      end: 54
+  "theorem cheated_term : True := sorry\n":
+    labels:
+    - source: sorry
+      style: primary
+      start: 31
+      end: 36

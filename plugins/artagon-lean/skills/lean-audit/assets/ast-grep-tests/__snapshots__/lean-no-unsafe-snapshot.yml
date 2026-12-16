@@ -1,0 +1,26 @@
+id: lean-no-unsafe
+snapshots:
+  "private unsafe def hiddenUnsafe (n : Nat) : Nat := n\n":
+    labels:
+    - source: private unsafe
+      style: primary
+      start: 0
+      end: 14
+  "unsafe axiom badUnsafeAx : True\n":
+    labels:
+    - source: unsafe
+      style: primary
+      start: 0
+      end: 6
+  "unsafe def badCast (a : Nat) : Bool := unsafeCast a\n":
+    labels:
+    - source: unsafe
+      style: primary
+      start: 0
+      end: 6
+  "unsafe section\ndef insideUnsafe : Nat := 0\nend\n":
+    labels:
+    - source: unsafe
+      style: primary
+      start: 0
+      end: 6

@@ -6,6 +6,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd -P)"
 DOCTOR_SH="${REPO_ROOT}/plugins/artagon-tlaplus/skills/tla-setup/scripts/tla-doctor.sh"
 FLIP_SH="${REPO_ROOT}/plugins/artagon-tlaplus/skills/tla-check/scripts/tla-flip-check.sh"
+AST_GREP_RUNNER="${REPO_ROOT}/tests/plugin-evals/run-ast-grep-tests.sh"
+RULES_DIR="${REPO_ROOT}/plugins/artagon-tlaplus/skills/tla-check/assets/ast-grep-rules"
+TESTS_DIR="${REPO_ROOT}/plugins/artagon-tlaplus/skills/tla-check/assets/ast-grep-tests"
 FIXTURES_DIR="${SCRIPT_DIR}/fixtures"
 
 LIVE_MODE=0
@@ -225,7 +228,17 @@ jq -e '.verdict == "fail" and .mutant.counterexample_trace == false' <<<"${notra
   fail "missing trace check missing counterexample_trace=false: ${notrace_out}"
 pass "negative control rejected: missing counterexample trace"
 
-# 9. Optional live check against host tlc when --live is requested.
+# 9. Structural ast-grep rule-pack tests for TLA+, .cfg (tlapluscfg), and Quint.
+"${AST_GREP_RUNNER}" \
+  --rules-dir "${RULES_DIR}" \
+  --tests-dir "${TESTS_DIR}" \
+  --languages "tlaplus,tlapluscfg,quint" \
+  --scan-clean "${FIXTURES_DIR}/Counter.tla" \
+  --scan-clean "${FIXTURES_DIR}/Counter.cfg" \
+  --scan-dirty "${FIXTURES_DIR}/TautologyMutant.tla" ||
+  fail "tlaplus/tlapluscfg/quint ast-grep structural rule-test runner failed"
+
+# 10. Optional live check against host tlc when --live is requested.
 if ((LIVE_MODE == 1)) && command -v tlc >/dev/null 2>&1
 then
   live_pos="$("${FLIP_SH}" \

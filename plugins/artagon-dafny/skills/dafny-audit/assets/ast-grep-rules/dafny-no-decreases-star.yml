@@ -1,0 +1,9 @@
+id: dafny-no-decreases-star
+language: dafny
+severity: error
+message: Avoid `decreases *` clauses that disable termination checking in Dafny methods or loops.
+note: Non-terminating loops or recursive calls with `decreases *` undermine total-correctness guarantees. Supply an explicit well-founded `decreases` metric.
+rule:
+  pattern:
+    context: "method _M() decreases * {}"
+    selector: decreases_clause

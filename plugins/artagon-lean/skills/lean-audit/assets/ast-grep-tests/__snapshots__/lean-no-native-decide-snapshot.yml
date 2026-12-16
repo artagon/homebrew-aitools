@@ -1,0 +1,20 @@
+id: lean-no-native-decide
+snapshots:
+  "example : 2 + 2 = 4 := by native_decide\n":
+    labels:
+    - source: native_decide
+      style: primary
+      start: 26
+      end: 39
+  "theorem cheated_eval : 1 + 1 = 2 := by\n  native_decide\n":
+    labels:
+    - source: native_decide
+      style: primary
+      start: 41
+      end: 54
+  "theorem multi_goal : 1 = 1 ∧ 2 = 2 := by\n  constructor\n  · rfl\n  · native_decide\n":
+    labels:
+    - source: native_decide
+      style: primary
+      start: 71
+      end: 84

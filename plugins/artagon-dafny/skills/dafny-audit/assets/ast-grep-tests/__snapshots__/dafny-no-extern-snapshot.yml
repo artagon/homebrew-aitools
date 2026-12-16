@@ -1,0 +1,20 @@
+id: dafny-no-extern
+snapshots:
+  "function {:extern \"Ns\", \"Fn\"} ForeignFunc(x: int): int\n":
+    labels:
+    - source: "{:extern \"Ns\", \"Fn\"}"
+      style: primary
+      start: 9
+      end: 29
+  "method {:extern \"ExternalLib\"} ForeignNamed(x: int) returns (y: int)\n":
+    labels:
+    - source: "{:extern \"ExternalLib\"}"
+      style: primary
+      start: 7
+      end: 30
+  "method {:extern} ForeignBare(x: int) returns (y: int)\n":
+    labels:
+    - source: "{:extern}"
+      style: primary
+      start: 7
+      end: 16

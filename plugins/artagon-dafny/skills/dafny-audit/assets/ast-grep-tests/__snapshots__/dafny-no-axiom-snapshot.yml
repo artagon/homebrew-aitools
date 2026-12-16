@@ -1,0 +1,20 @@
+id: dafny-no-axiom
+snapshots:
+  "const {:axiom} BadConst: int\n":
+    labels:
+    - source: "{:axiom}"
+      style: primary
+      start: 6
+      end: 14
+  "lemma {:axiom} BadAxiom()\n  ensures 1 == 2\n":
+    labels:
+    - source: "{:axiom}"
+      style: primary
+      start: 6
+      end: 14
+  "method BadAssumeAxiom(x: int)\n{\n  assume {:axiom} x >= 0;\n}\n":
+    labels:
+    - source: "{:axiom}"
+      style: primary
+      start: 41
+      end: 49

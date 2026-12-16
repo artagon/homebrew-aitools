@@ -1,0 +1,20 @@
+id: lean-no-csimp
+snapshots:
+  "@[csimp]\ntheorem fast_eq : (fun x : Nat => x) = (fun x : Nat => x) := rfl\n":
+    labels:
+    - source: "@[csimp]"
+      style: primary
+      start: 0
+      end: 8
+  "@[simp, csimp]\ntheorem fast_eq2 : (fun x : Nat => x) = (fun x : Nat => x) := rfl\n":
+    labels:
+    - source: "@[simp, csimp]"
+      style: primary
+      start: 0
+      end: 14
+  "attribute [csimp] fast_eq\n":
+    labels:
+    - source: attribute [csimp] fast_eq
+      style: primary
+      start: 0
+      end: 25

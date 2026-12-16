@@ -1,0 +1,20 @@
+id: tlaplus-no-axiom
+snapshots:
+  "---- MODULE BadAxiom ----\nAXIOM AlwaysTrue == TRUE\n====\n":
+    labels:
+    - source: AXIOM AlwaysTrue == TRUE
+      style: primary
+      start: 26
+      end: 50
+  "---- MODULE BadParamAxiom ----\nEXTENDS Naturals\nCONSTANT N\nAXIOM NonZero == N > 0\n====\n":
+    labels:
+    - source: AXIOM NonZero == N > 0
+      style: primary
+      start: 59
+      end: 81
+  "---- MODULE BadUnnamedAxiom ----\nAXIOM FALSE\n====\n":
+    labels:
+    - source: AXIOM FALSE
+      style: primary
+      start: 33
+      end: 44

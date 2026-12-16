@@ -1,0 +1,8 @@
+id: tlaplus-no-proof-omitted
+language: tlaplus
+severity: error
+message: Avoid `PROOF OMITTED` or `OMITTED` obligations in TLAPS proofs.
+note: "`OMITTED` skips proof verification for a theorem or proof step, leaving an unproven gap. Complete the obligation and verify with `tlapm --strict --summary`."
+rule:
+  kind: terminal_proof
+  regex: '\bOMITTED\b'

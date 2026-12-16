@@ -1,0 +1,31 @@
+id: dafny-no-verify-false
+valid:
+  - |
+    method Inc(x: int) returns (y: int)
+      ensures y == x + 1
+    {
+      y := x + 1;
+    }
+  - |
+    // Comment mentioning {:verify false} must not trigger.
+    method {:verify true} Verified(x: int) returns (y: int)
+    {
+      var msg := "{:verify false}";
+      y := x;
+    }
+  - |
+    /* Block comment with {:verify false} must not trigger. */
+    function {:opaque} Id(x: int): int { x }
+invalid:
+  - |
+    method {:verify false} BadVerify(x: int) returns (y: int)
+      ensures y == 2 * x
+    {
+      y := 0;
+    }
+  - |
+    lemma {:verify false} UncheckedLemma()
+      ensures false
+    {}
+  - |
+    function {:verify false} UncheckedFunc(x: int): int { x }

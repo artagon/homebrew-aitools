@@ -1,0 +1,20 @@
+id: dafny-no-verify-false
+snapshots:
+  "function {:verify false} UncheckedFunc(x: int): int { x }\n":
+    labels:
+    - source: "{:verify false}"
+      style: primary
+      start: 9
+      end: 24
+  "lemma {:verify false} UncheckedLemma()\n  ensures false\n{}\n":
+    labels:
+    - source: "{:verify false}"
+      style: primary
+      start: 6
+      end: 21
+  "method {:verify false} BadVerify(x: int) returns (y: int)\n  ensures y == 2 * x\n{\n  y := 0;\n}\n":
+    labels:
+    - source: "{:verify false}"
+      style: primary
+      start: 7
+      end: 22

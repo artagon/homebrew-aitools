@@ -1,0 +1,21 @@
+id: lean-no-unsafe
+valid:
+  - |
+    def safeFn (n : Nat) : Nat := n + 1
+  - |
+    -- Comment mentioning unsafe def bad : Nat := 0
+    /- Block comment mentioning unsafe section -/
+    def doc : String := "unsafe def bad"
+  - |
+    private def unsafeModeFlag : Bool := false
+invalid:
+  - |
+    unsafe def badCast (a : Nat) : Bool := unsafeCast a
+  - |
+    private unsafe def hiddenUnsafe (n : Nat) : Nat := n
+  - |
+    unsafe axiom badUnsafeAx : True
+  - |
+    unsafe section
+    def insideUnsafe : Nat := 0
+    end

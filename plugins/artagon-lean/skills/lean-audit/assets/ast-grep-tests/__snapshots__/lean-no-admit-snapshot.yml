@@ -1,0 +1,20 @@
+id: lean-no-admit
+snapshots:
+  "example : False := by admit\n":
+    labels:
+    - source: admit
+      style: primary
+      start: 22
+      end: 27
+  "theorem cheated (a b : Nat) : a + b = b + a := by\n  admit\n":
+    labels:
+    - source: admit
+      style: primary
+      start: 52
+      end: 57
+  "theorem multi_step (n : Nat) : n + 0 = n := by\n  induction n\n  · rfl\n  · admit\n":
+    labels:
+    - source: admit
+      style: primary
+      start: 75
+      end: 80

@@ -1,0 +1,24 @@
+id: tlaplus-no-trivial-invariant
+language: tlaplus
+severity: error
+message: Avoid tautological `TRUE` invariants or temporal properties (`[]TRUE`, `<>TRUE`) in TLA+ specifications.
+note: A trivial `TRUE` invariant or `[]TRUE`/`<>TRUE` property passes model checking without exercising any safety or liveness guarantee. Define a falsifiable state predicate and validate it with `tla-flip-check.sh`.
+rule:
+  kind: operator_definition
+  any:
+    - all:
+        - has:
+            field: name
+            kind: identifier
+            regex: '(?i)(inv|invariant|typeok|safety|liveness|prop|property)'
+            stopBy: neighbor
+        - has:
+            field: definition
+            kind: boolean
+            regex: '^TRUE$'
+            stopBy: neighbor
+    - has:
+        field: definition
+        kind: bound_prefix_op
+        regex: '^(\[\]|<>)\s*TRUE$'
+        stopBy: neighbor

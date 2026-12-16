@@ -1,0 +1,11 @@
+id: lean-no-sorry
+language: lean
+severity: error
+message: Avoid `sorry` or `sorryAx` proof escape hatches in Lean 4 declarations.
+note: Using `sorry` or `sorryAx` leaves goals unproven and taints `#print axioms` with `sorryAx`. Replace with a complete proof.
+rule:
+  any:
+    - kind: sorry
+      regex: '^sorry$'
+    - kind: identifier
+      regex: '^sorryAx$'

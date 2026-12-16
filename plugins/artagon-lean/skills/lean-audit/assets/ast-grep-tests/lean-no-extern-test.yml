@@ -1,0 +1,20 @@
+id: lean-no-extern
+valid:
+  - |
+    @[inline]
+    def pureId (n : Nat) : Nat := n
+  - |
+    -- Comment mentioning @[extern "c_fn"]
+    /- Block comment mentioning @[extern "c_fn"] -/
+    def doc : String := "@[extern \"c_fn\"]"
+  - |
+    def externLabel (n : Nat) : Nat := n
+invalid:
+  - |
+    @[extern "c_bad_fn"]
+    opaque foreignFn (n : Nat) : Nat
+  - |
+    @[simp, extern "c_bad_fn"]
+    def wrappedForeign (n : Nat) : Nat := n
+  - |
+    attribute [extern "c_bad_fn"] foreignFn

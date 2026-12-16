@@ -1,0 +1,8 @@
+id: dafny-no-extern
+language: dafny
+severity: error
+message: Avoid `{:extern}` attributes that bind unverified external contracts in audited Dafny proofs.
+note: Declarations marked `{:extern}` trust an unverified host implementation against the Dafny specification. Keep core proofs self-contained without `{:extern}` stubs.
+rule:
+  kind: attribute
+  regex: '^\{\s*:extern(?:\s|\}|\(|$)'

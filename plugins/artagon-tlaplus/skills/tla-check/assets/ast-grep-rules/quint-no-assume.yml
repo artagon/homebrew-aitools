@@ -1,0 +1,7 @@
+id: quint-no-assume
+language: quint
+severity: error
+message: Avoid `assume` declarations that inject unverified premises in audited Quint specifications.
+note: Unchecked `assume` statements can mask invalid parameter spaces or vacuous runs. Remove or explicitly review assumptions before certifying a Quint model.
+rule:
+  kind: assumption_declaration

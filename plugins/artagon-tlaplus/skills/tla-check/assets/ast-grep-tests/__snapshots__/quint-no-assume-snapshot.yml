@@ -1,0 +1,20 @@
+id: quint-no-assume
+snapshots:
+  "module badFalse {\n  assume impossible = false\n}\n":
+    labels:
+    - source: assume impossible = false
+      style: primary
+      start: 20
+      end: 45
+  "module badNamed {\n  var x: int\n  assume nonNeg = x >= 0\n}\n":
+    labels:
+    - source: assume nonNeg = x >= 0
+      style: primary
+      start: 33
+      end: 55
+  "module badUnnamed {\n  assume _ = 1 == 1\n}\n":
+    labels:
+    - source: assume _ = 1 == 1
+      style: primary
+      start: 22
+      end: 39

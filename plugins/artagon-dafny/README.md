@@ -22,7 +22,7 @@ apm install artagon/homebrew-aitools/plugins/artagon-dafny
 | --- | --- | --- | --- |
 | [`dafny-setup`](skills/dafny-setup/SKILL.md) | Audit local Dafny, `.NET 10`, pinned `z3@4.16`, `.NET` telemetry suppression, `dafny server` log paths, and Linux `XDG_RUNTIME_DIR` readiness before installing or configuring | yes in Codex (`$dafny-setup` via `agents/openai.yaml`) | none (uses `scripts/dafny-doctor.sh` + local CLI) |
 | [`dafny-verify`](skills/dafny-verify/SKILL.md) | Author, resolve, verify, stabilize, and compile Dafny specifications and proofs with `dfyconfig.toml`, `--isolate-assertions`, `measure-complexity`, and multi-target backends | no | none (pure `dafny` CLI workflow) |
-| [`dafny-audit`](skills/dafny-audit/SKILL.md) | Run deterministic anti-cheat soundness audits via `scripts/dafny-audit.sh`: separate `dafny verify` + `dafny audit`, frozen spec-header SHA-256 diff, and static checks for `{:verify false}`, `assume`, `{:axiom}`, `decreases *`, and bodyless methods/lemmas | no | none (uses `scripts/dafny-audit.sh` + local `dafny` CLI) |
+| [`dafny-audit`](skills/dafny-audit/SKILL.md) | Run deterministic anti-cheat soundness audits via `scripts/dafny-audit.sh`: separate `dafny verify` + `dafny audit`, frozen spec-header SHA-256 diff, bundled structural `ast-grep` rules (`assets/ast-grep-rules/`, explicit `--custom-languages allow`), and static checks for `{:verify false}`, `assume`, `{:axiom}`, `{:extern}`, `decreases *`, and bodyless methods/lemmas | no | none (uses `scripts/dafny-audit.sh` + local `dafny` CLI) |
 
 ## Read-Only Auditor Agent (`agents/`)
 

@@ -1,0 +1,20 @@
+id: tlaplus-no-assume
+snapshots:
+  "---- MODULE BadAssume ----\nASSUME 1 = 1\n====\n":
+    labels:
+    - source: ASSUME 1 = 1
+      style: primary
+      start: 27
+      end: 39
+  "---- MODULE BadAssumption ----\nASSUMPTION A1 == FALSE\n====\n":
+    labels:
+    - source: ASSUMPTION A1 == FALSE
+      style: primary
+      start: 31
+      end: 53
+  "---- MODULE BadNamedAssume ----\nEXTENDS Naturals\nCONSTANT N\nASSUME PosN == N > 0\n====\n":
+    labels:
+    - source: ASSUME PosN == N > 0
+      style: primary
+      start: 60
+      end: 80

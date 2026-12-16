@@ -1,0 +1,20 @@
+id: lean-no-extern
+snapshots:
+  "@[extern \"c_bad_fn\"]\nopaque foreignFn (n : Nat) : Nat\n":
+    labels:
+    - source: "@[extern \"c_bad_fn\"]"
+      style: primary
+      start: 0
+      end: 20
+  "@[simp, extern \"c_bad_fn\"]\ndef wrappedForeign (n : Nat) : Nat := n\n":
+    labels:
+    - source: "@[simp, extern \"c_bad_fn\"]"
+      style: primary
+      start: 0
+      end: 26
+  "attribute [extern \"c_bad_fn\"] foreignFn\n":
+    labels:
+    - source: attribute [extern "c_bad_fn"] foreignFn
+      style: primary
+      start: 0
+      end: 39

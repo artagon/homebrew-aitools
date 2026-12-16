@@ -1,8 +1,8 @@
 ---
 name: tla-check
-description: "Model-checks TLA+ specifications with budgeted tla-mcp stdio tools, native checkers (manyan, tlx, tla), JVM oracles (TLC, Apalache), tla-connect model-based testing, and mandatory invariant flip-testing via tla-flip-check.sh. Use when checking invariants, debugging counterexamples, or running flip tests. Do not use for installing tools (tla-setup), initial spec drafting (tla-model), or TLAPS proofs (tla-proof)."
+description: "Model-checks TLA+ specifications with budgeted tla-mcp stdio tools, native checkers (manyan, tlx, tla), JVM oracles (TLC, Apalache), tla-connect model-based testing, bundled structural ast-grep anti-cheat rules for TLA+, .cfg, and Quint with explicit --custom-languages allow, and mandatory invariant flip-testing via tla-flip-check.sh. Use when checking invariants, running structural pre-flight audits, debugging counterexamples, or running flip tests. Do not use for installing tools (tla-setup), initial spec drafting (tla-model), or TLAPS proofs (tla-proof)."
 license: MIT
-compatibility: "Prefers local zero-network stdio MCP server tla-mcp (artagon/formal/tla-rs) plus local checkers (manyan, tlx, tlc, apalache-mc); scripts/tla-flip-check.sh runs read-only in an isolated mktemp -d sandbox."
+compatibility: "Prefers local zero-network stdio MCP server tla-mcp (artagon/formal/tla-rs) plus local checkers (manyan, tlx, tlc, apalache-mc); optional structural pre-flight scan requires ast-grep 0.51.3+ and tree-sitter-{tlaplus,tlaplus-cfg,quint}; scripts/tla-flip-check.sh runs read-only in an isolated mktemp -d sandbox."
 metadata:
   owner: artagon
   version: "0.1.0"
@@ -61,7 +61,39 @@ an `EXIT` trap (`"mutations": "none"` on the repository) and enforces:
 3. Mutant fails with an explicit named violation of `--invariant` AND a
    concrete counterexample trace.
 
-## 3. Role Separation (`tla-auditor`) & Missing-Server Fallback
+## 3. Structural Pre-Flight Audit (`assets/ast-grep-rules/`)
+
+Before running expensive model checks, scan `.tla`, `.cfg`, and `.qnt`/`.quint`
+files structurally using the bundled rule pack under `assets/ast-grep-rules/`
+(with positive/negative test cases under `assets/ast-grep-tests/`):
+
+- **TLA+ (`tlaplus`, `expandoChar: "_"`):** `tlaplus-no-assume`,
+  `tlaplus-no-axiom`, `tlaplus-no-trivial-invariant` (`Inv == TRUE`, `[]TRUE`,
+  `<>TRUE`), and `tlaplus-no-proof-omitted` (`PROOF OMITTED`).
+- **TLC config (`tlapluscfg`, symbol `tree_sitter_tlaplus_cfg`):**
+  `tlapluscfg-no-check-deadlock-false` (`CHECK_DEADLOCK FALSE`).
+- **Quint (`quint`, `expandoChar: "_"`):** `quint-no-assume` and
+  `quint-no-trivial-invariant` (`val inv = true`, `always(true)`).
+
+Always pass explicit per-invocation `--custom-languages allow` (NEVER auto-trust
+custom grammars or write global trust state). Note that `tlapluscfg` uses an
+alphanumeric language key (`languageSymbol: tree_sitter_tlaplus_cfg`) and TLA+
+metavariables must include an ASCII letter (`$_X` / `$$$_X`):
+
+```bash
+# Combine formal-ast-grep-config customLanguages with ruleDirs in a temp sgconfig.yml, then scan:
+ast-grep scan \
+  --config path/to/combined-sgconfig.yml \
+  --custom-languages allow \
+  path/to/specs/
+
+# Verify the bundled rule test suite:
+ast-grep test \
+  --config path/to/combined-sgconfig.yml \
+  --custom-languages allow
+```
+
+## 4. Role Separation (`tla-auditor`) & Missing-Server Fallback
 
 - Delegate independent verification to the read-only `tla-auditor` subagent
   (allowlisted solely to `validate_spec`, `list_invariants`, `check_spec`,

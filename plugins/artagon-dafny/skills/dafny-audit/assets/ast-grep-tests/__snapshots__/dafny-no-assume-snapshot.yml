@@ -1,0 +1,20 @@
+id: dafny-no-assume
+snapshots:
+  "lemma BadAssumeFalse()\n  ensures false\n{\n  assume false;\n}\n":
+    labels:
+    - source: assume false;
+      style: primary
+      start: 43
+      end: 56
+  "method BadAssumeAxiom(x: int) returns (y: int)\n  ensures y >= 0\n{\n  assume {:axiom} x >= 0;\n  y := x;\n}\n":
+    labels:
+    - source: assume {:axiom} x >= 0;
+      style: primary
+      start: 68
+      end: 91
+  "method BadBareAssume(x: int) returns (y: int)\n  ensures y > 0\n{\n  assume x > 0;\n  y := x;\n}\n":
+    labels:
+    - source: assume x > 0;
+      style: primary
+      start: 66
+      end: 79

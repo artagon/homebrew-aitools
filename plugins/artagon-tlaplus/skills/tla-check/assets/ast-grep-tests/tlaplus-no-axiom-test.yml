@@ -1,0 +1,34 @@
+id: tlaplus-no-axiom
+valid:
+  - |
+    ---- MODULE Clean ----
+    EXTENDS Naturals
+    VARIABLE x
+    Init == x = 0
+    Next == x' = x + 1
+    ====
+  - |
+    ---- MODULE CommentOnly ----
+    \* AXIOM Fake == TRUE
+    (* AXIOM BlockFake == FALSE *)
+    Str == "AXIOM Fake == TRUE"
+    ====
+  - |
+    ---- MODULE AssumeNotAxiom ----
+    ASSUME 1 = 1
+    ====
+invalid:
+  - |
+    ---- MODULE BadAxiom ----
+    AXIOM AlwaysTrue == TRUE
+    ====
+  - |
+    ---- MODULE BadUnnamedAxiom ----
+    AXIOM FALSE
+    ====
+  - |
+    ---- MODULE BadParamAxiom ----
+    EXTENDS Naturals
+    CONSTANT N
+    AXIOM NonZero == N > 0
+    ====
