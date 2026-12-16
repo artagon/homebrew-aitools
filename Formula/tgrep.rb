@@ -17,23 +17,23 @@ class Tgrep < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/microsoft/tgrep/releases/download/v1.3.0/tgrep-v1.3.0-aarch64-apple-darwin.tar.gz"
-      sha256 "86e91a3d59d5c38af2ea49a2739dd4c06d1d7b119552732b2e37992adf8eebb3"
+      url "https://github.com/microsoft/tgrep/releases/download/v1.3.1/tgrep-v1.3.1-aarch64-apple-darwin.tar.gz"
+      sha256 "4af719721dd3cb4727296b1db05dea87cb4685e2f9c9cd3eb161dd15c84e929b"
     end
     on_intel do
-      url "https://github.com/microsoft/tgrep/releases/download/v1.3.0/tgrep-v1.3.0-x86_64-apple-darwin.tar.gz"
-      sha256 "9e35b9972f44c6c4416106dc5fa5a33d894b2b4bab02a8bac2f1db088b58e4ee"
+      url "https://github.com/microsoft/tgrep/releases/download/v1.3.1/tgrep-v1.3.1-x86_64-apple-darwin.tar.gz"
+      sha256 "986ed637279fe80368b450e1786d7fb36f8009e650c9caf04ca35ab48b1aed21"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/microsoft/tgrep/releases/download/v1.3.0/tgrep-v1.3.0-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "4d1cf675791e6ed7352c88b99c36bb99552e8551ad5be2e0b84f42f14f7df68c"
+      url "https://github.com/microsoft/tgrep/releases/download/v1.3.1/tgrep-v1.3.1-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "944d3b40a2a9b906d78a5def9c01212b9329955336565501d21943933d7cf328"
     end
     on_intel do
-      url "https://github.com/microsoft/tgrep/releases/download/v1.3.0/tgrep-v1.3.0-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "9d6966e6234243f9afc05d8e9c6644acbcc4c8f8b0d910c378adacc5921803b1"
+      url "https://github.com/microsoft/tgrep/releases/download/v1.3.1/tgrep-v1.3.1-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "c73c4447464d07b6a59c22cd4a1b4b5f6e586d456e5d6854ec2e09479fc01e49"
     end
   end
 
