@@ -36,7 +36,7 @@ Before upgrading Beads, [back up each store and coordinate the migration](README
 <!-- BEGIN ABOUT_INVENTORY -->
 <!-- Auto-generated from Formula/*.rb and Casks/*.rb by scripts/update-tap-docs.sh (and refreshed automatically by publish.yml). Do not edit manually. -->
 
-This tap currently packages **83** tools: **76** formulae (**75** bottled, **1** source-only) and **7** macOS casks.
+This tap currently packages **84** tools: **77** formulae (**76** bottled, **1** source-only) and **7** macOS casks.
 
 | Tool | Kind | Version | License | Bottles | Summary |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -78,6 +78,7 @@ This tap currently packages **83** tools: **76** formulae (**75** bottled, **1**
 | [`jdtls`](Formula/jdtls.rb) | Formula | `1.64.0` | `EPL-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [eclipse-jdtls/eclipse.jdt.ls](https://github.com/eclipse-jdtls/eclipse.jdt.ls) — Eclipse Java language server for Maven and Gradle workspaces |
 | [`kache`](Formula/kache.rb) | Formula | `2.5.1` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [kunobi-ninja/kache](https://github.com/kunobi-ninja/kache) — Zero-copy, content-addressed build cache for Rust, C/C++, and CUDA |
 | [`langfuse-cli`](Formula/langfuse-cli.rb) | Formula | `1.4.0` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [langfuse/langfuse-cli](https://github.com/langfuse/langfuse-cli) — Command-line client for Langfuse API and versioned agent skills |
+| [`lean-probe`](Formula/lean-probe.rb) | Formula | `0.4.0` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [epfl-lara/LeanProbe](https://github.com/epfl-lara/LeanProbe) — Fast Lean 4 proof feedback CLI and warm-REPL stdio MCP server |
 | [`magpie`](Formula/magpie.rb) | Formula | `0.1.6288` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [usemagpie.ai](https://usemagpie.ai) — Subscription-first local gateway and router for AI coding agents |
 | [`meme`](Formula/meme.rb) | Formula | `1.0.0` | `MIT OR Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [qntx/meme](https://github.com/qntx/meme) — Local Markdown retrieval CLI and MCP server ported from QMD |
 | [`minijinja-cli`](Formula/minijinja-cli.rb) | Formula | `3.1.0_1` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [mitsuhiko/minijinja](https://github.com/mitsuhiko/minijinja) — Render Jinja2 templates directly from the command-line to stdout |
