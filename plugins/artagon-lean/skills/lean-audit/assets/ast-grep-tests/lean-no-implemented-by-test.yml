@@ -1,0 +1,23 @@
+id: lean-no-implemented-by
+valid:
+  - |
+    @[simp]
+    theorem add_zero (n : Nat) : n + 0 = n := Nat.add_zero n
+  - |
+    -- Comment mentioning @[implemented_by fastId]
+    /- Block comment mentioning @[implemented_by fastId] -/
+    def doc : String := "@[implemented_by fastId]"
+  - |
+    def implemented_by_name (n : Nat) : Nat := n
+invalid:
+  - |
+    @[implemented_by fastId]
+    def specId (n : Nat) : Nat := n + 1
+  - |
+    @[simp, implemented_by fastId]
+    def specId2 (n : Nat) : Nat := n + 1
+  - |
+    @[local implemented_by fastId]
+    def specId3 (n : Nat) : Nat := n
+  - |
+    attribute [implemented_by fastId] specId

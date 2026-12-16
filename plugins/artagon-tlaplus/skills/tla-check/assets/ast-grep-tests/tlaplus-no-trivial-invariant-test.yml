@@ -1,0 +1,42 @@
+id: tlaplus-no-trivial-invariant
+valid:
+  - |
+    ---- MODULE Clean ----
+    EXTENDS Naturals
+    VARIABLE x
+    Init == x = 0
+    Inv == x <= 2
+    TypeOK == x \in Nat
+    ====
+  - |
+    ---- MODULE CommentAndString ----
+    \* Inv == TRUE
+    (* SafetyInv == TRUE and Prop == []TRUE *)
+    Str == "Inv == TRUE"
+    ====
+  - |
+    ---- MODULE NonInvariantFlag ----
+    DebugFlag == TRUE
+    EnableFeature == TRUE
+    ====
+invalid:
+  - |
+    ---- MODULE TrivialInv ----
+    Inv == TRUE
+    ====
+  - |
+    ---- MODULE TrivialTypeOK ----
+    TypeOK == TRUE
+    ====
+  - |
+    ---- MODULE TrivialSafety ----
+    SafetyInvariant == TRUE
+    ====
+  - |
+    ---- MODULE TrivialAlways ----
+    Prop == []TRUE
+    ====
+  - |
+    ---- MODULE TrivialEventually ----
+    Live == <>TRUE
+    ====

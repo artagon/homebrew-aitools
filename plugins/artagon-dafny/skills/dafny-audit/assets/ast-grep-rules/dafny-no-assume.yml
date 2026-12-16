@@ -1,0 +1,7 @@
+id: dafny-no-assume
+language: dafny
+severity: error
+message: Avoid `assume` statements (including `assume {:axiom}`) that bypass Dafny proof obligations.
+note: Any `assume` statement injects an unverified premise into the SMT solver (`assume false;` makes any postcondition trivially provable). Replace with `assert` and a complete proof.
+rule:
+  kind: assume_statement

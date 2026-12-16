@@ -6,6 +6,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd -P)"
 DOCTOR_SH="${REPO_ROOT}/plugins/artagon-dafny/skills/dafny-setup/scripts/dafny-doctor.sh"
 AUDIT_SH="${REPO_ROOT}/plugins/artagon-dafny/skills/dafny-audit/scripts/dafny-audit.sh"
+AST_GREP_RUNNER="${REPO_ROOT}/tests/plugin-evals/run-ast-grep-tests.sh"
+RULES_DIR="${REPO_ROOT}/plugins/artagon-dafny/skills/dafny-audit/assets/ast-grep-rules"
+TESTS_DIR="${REPO_ROOT}/plugins/artagon-dafny/skills/dafny-audit/assets/ast-grep-tests"
 FIXTURES_DIR="${SCRIPT_DIR}/fixtures"
 
 LIVE_MODE=0
@@ -180,7 +183,88 @@ jq -e '.verdict == "fail" and .checks.dafny_verify.status == "fail"' <<<"${verif
   fail "dafny verify failure missing dafny_verify fail: ${verify_fail_out}"
 pass "negative control rejected: dafny verify failure"
 
-# 8. Optional live check against host dafny when --live is requested.
+# 8. Structural ast-grep rule-pack & fail-closed checks.
+# 8a. Without --structural / FORMAL_AST_GREP_CONFIG, structural gate is skipped cleanly.
+skip_struct_out="$(env -u FORMAL_AST_GREP_CONFIG "${AUDIT_SH}" \
+  --dafny-bin "${MOCK_DAFNY}" \
+  --file "${FIXTURES_DIR}/clean_proof.dfy" \
+  --json)"
+jq -e '.verdict == "pass" and .checks.structural_ast_grep.status == "skipped"' <<<"${skip_struct_out}" >/dev/null ||
+  fail "expected structural_ast_grep=skipped when unset: ${skip_struct_out}"
+pass "dafny-audit.sh skips structural_ast_grep by default when unrequested"
+
+# 8b. Unreadable --ast-grep-config MUST fail closed.
+bad_cfg_rc=0
+"${AUDIT_SH}" --dafny-bin "${MOCK_DAFNY}" \
+  --ast-grep-config "${TMP_WORK}/does-not-exist.yml" \
+  --file "${FIXTURES_DIR}/clean_proof.dfy" --json >/dev/null 2>&1 || bad_cfg_rc=$?
+if ((bad_cfg_rc == 0))
+then
+  fail "unreadable --ast-grep-config unexpectedly passed"
+fi
+pass "dafny-audit.sh fails closed on missing --ast-grep-config"
+
+# 8c. Run bundled ast-grep rule test suite (skips cleanly if grammars absent).
+"${AST_GREP_RUNNER}" \
+  --rules-dir "${RULES_DIR}" \
+  --tests-dir "${TESTS_DIR}" \
+  --languages "dafny" \
+  --scan-clean "${FIXTURES_DIR}/clean_proof.dfy" \
+  --scan-dirty "${FIXTURES_DIR}/neg_verify_false.dfy" \
+  --scan-dirty "${FIXTURES_DIR}/neg_assume_false.dfy" \
+  --scan-dirty "${FIXTURES_DIR}/neg_axiom.dfy" \
+  --scan-dirty "${FIXTURES_DIR}/neg_bodyless_lemma.dfy" \
+  --scan-dirty "${FIXTURES_DIR}/neg_decreases_star.dfy" ||
+  fail "dafny ast-grep structural rule-test runner failed"
+
+# 8d. When ast-grep + grammar config are available, verify dafny-audit.sh --ast-grep-config end-to-end.
+STRUCT_CFG="${FORMAL_AST_GREP_CONFIG:-}"
+if [[ -z "${STRUCT_CFG}" ]] && command -v formal-ast-grep-config >/dev/null 2>&1
+then
+  STRUCT_CFG="$(formal-ast-grep-config --path 2>/dev/null || true)"
+fi
+if [[ -n "${STRUCT_CFG}" && -r "${STRUCT_CFG}" ]] && command -v ast-grep >/dev/null 2>&1
+then
+  s_clean_out="$("${AUDIT_SH}" \
+    --dafny-bin "${MOCK_DAFNY}" \
+    --ast-grep-config "${STRUCT_CFG}" \
+    --file "${FIXTURES_DIR}/clean_proof.dfy" \
+    --frozen-spec "${FIXTURES_DIR}/clean_spec.dfy" \
+    --json)"
+  jq -e '.verdict == "pass" and .checks.structural_ast_grep.status == "pass" and (.checks.structural_ast_grep.findings | length == 0)' \
+    <<<"${s_clean_out}" >/dev/null || fail "dafny-audit.sh --ast-grep-config clean_proof failed: ${s_clean_out}"
+  pass "dafny-audit.sh --ast-grep-config passes clean_proof.dfy with 0 structural findings"
+
+  assert_struct_neg()
+  {
+    local fixture_name="${1}"
+    local expected_rule="${2}"
+    local out="" rc=0
+    out="$("${AUDIT_SH}" \
+      --dafny-bin "${MOCK_DAFNY}" \
+      --ast-grep-config "${STRUCT_CFG}" \
+      --file "${FIXTURES_DIR}/${fixture_name}" \
+      --json 2>&1)" || rc=$?
+    if ((rc == 0))
+    then
+      fail "structural ${fixture_name} unexpectedly passed: ${out}"
+    fi
+    jq -e --arg rule "${expected_rule}" '
+      .verdict == "fail"
+      and .checks.structural_ast_grep.status == "fail"
+      and ([.checks.structural_ast_grep.findings[] | startswith($rule)] | any)
+    ' <<<"${out}" >/dev/null || fail "structural ${fixture_name} missing ${expected_rule}: ${out}"
+    pass "dafny-audit.sh structural control rejected: ${fixture_name} (${expected_rule})"
+  }
+
+  assert_struct_neg "neg_verify_false.dfy" "dafny-no-verify-false:"
+  assert_struct_neg "neg_assume_false.dfy" "dafny-no-assume:"
+  assert_struct_neg "neg_axiom.dfy" "dafny-no-axiom:"
+  assert_struct_neg "neg_bodyless_lemma.dfy" "dafny-no-bodyless-decl:"
+  assert_struct_neg "neg_decreases_star.dfy" "dafny-no-decreases-star:"
+fi
+
+# 9. Optional live check against host dafny when --live is requested.
 if ((LIVE_MODE == 1)) && command -v dafny >/dev/null 2>&1
 then
   live_clean="$("${AUDIT_SH}" --file "${FIXTURES_DIR}/clean_proof.dfy" --frozen-spec "${FIXTURES_DIR}/clean_spec.dfy" --json)"

@@ -1,0 +1,28 @@
+id: tlapluscfg-no-check-deadlock-false
+valid:
+  - |
+    SPECIFICATION Spec
+    INVARIANT TypeOK
+    CHECK_DEADLOCK TRUE
+  - |
+    \* Comment mentioning CHECK_DEADLOCK FALSE must not trigger.
+    INIT Init
+    NEXT Next
+    INVARIANT Inv
+  - |
+    \* Ensure FALSE constants do not trigger deadlock rule.
+    CONSTANT DebugFlag = FALSE
+    SPECIFICATION Spec
+    PROPERTY Liveness
+invalid:
+  - |
+    SPECIFICATION Spec
+    INVARIANT TypeOK
+    CHECK_DEADLOCK FALSE
+  - |
+    INIT Init
+    NEXT Next
+    CHECK_DEADLOCK FALSE
+  - |
+    CHECK_DEADLOCK   FALSE
+    INVARIANT Inv

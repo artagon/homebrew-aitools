@@ -1,0 +1,7 @@
+id: lean-no-axiom
+language: lean
+severity: error
+message: Avoid custom `axiom` declarations in audited Lean 4 proofs.
+note: Custom axioms expand the trusted kernel base outside `{propext, Classical.choice, Quot.sound}` and can introduce inconsistency. Prove the statement as a `theorem` instead.
+rule:
+  kind: axiom

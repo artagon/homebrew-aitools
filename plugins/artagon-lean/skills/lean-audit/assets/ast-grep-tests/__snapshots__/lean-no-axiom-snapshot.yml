@@ -1,0 +1,20 @@
+id: lean-no-axiom
+snapshots:
+  "axiom fake_comm : ∀ a b : Nat, a + b = b + a\n":
+    labels:
+    - source: "axiom fake_comm : ∀ a b : Nat, a + b = b + a"
+      style: primary
+      start: 0
+      end: 46
+  "noncomputable axiom custom_choice : True\n":
+    labels:
+    - source: "axiom custom_choice : True"
+      style: primary
+      start: 14
+      end: 40
+  "private axiom hidden_escape (n : Nat) : n = n + 1\n":
+    labels:
+    - source: "axiom hidden_escape (n : Nat) : n = n + 1"
+      style: primary
+      start: 8
+      end: 49

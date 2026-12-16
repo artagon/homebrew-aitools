@@ -1,0 +1,33 @@
+id: quint-no-assume
+valid:
+  - |
+    module clean {
+      var x: int
+      action init = x' = 0
+      action step = x' = x + 1
+      val inv = x >= 0
+    }
+  - |
+    // Comment mentioning assume nonNeg = x >= 0
+    module comments {
+      /* Block comment: assume _ = true */
+      val msg = "assume nonNeg = true"
+    }
+  - |
+    module helper {
+      val assumedOk = true
+    }
+invalid:
+  - |
+    module badNamed {
+      var x: int
+      assume nonNeg = x >= 0
+    }
+  - |
+    module badUnnamed {
+      assume _ = 1 == 1
+    }
+  - |
+    module badFalse {
+      assume impossible = false
+    }

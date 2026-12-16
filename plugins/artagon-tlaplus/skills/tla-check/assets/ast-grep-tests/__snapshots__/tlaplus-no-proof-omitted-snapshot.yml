@@ -1,0 +1,20 @@
+id: tlaplus-no-proof-omitted
+snapshots:
+  "---- MODULE OmittedBare ----\nTHEOREM T2 == 1 = 2\nOMITTED\n====\n":
+    labels:
+    - source: OMITTED
+      style: primary
+      start: 49
+      end: 56
+  "---- MODULE OmittedStep ----\nTHEOREM T1 == TRUE\nPROOF\n  <1>1. TRUE\n    OMITTED\n  <1> QED BY <1>1\n====\n":
+    labels:
+    - source: OMITTED
+      style: primary
+      start: 71
+      end: 78
+  "---- MODULE OmittedTop ----\nTHEOREM T1 == FALSE\nPROOF OMITTED\n====\n":
+    labels:
+    - source: PROOF OMITTED
+      style: primary
+      start: 48
+      end: 61

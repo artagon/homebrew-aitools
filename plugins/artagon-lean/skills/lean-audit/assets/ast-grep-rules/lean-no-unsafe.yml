@@ -1,0 +1,8 @@
+id: lean-no-unsafe
+language: lean
+severity: error
+message: Avoid `unsafe` declarations or sections that bypass Lean 4 kernel soundness checks.
+note: "`unsafe` allows unchecked casts, non-termination, and arbitrary axioms outside the kernel guarantee. Remove `unsafe` from audited proofs."
+rule:
+  kind: decl_modifiers
+  regex: '\bunsafe\b'

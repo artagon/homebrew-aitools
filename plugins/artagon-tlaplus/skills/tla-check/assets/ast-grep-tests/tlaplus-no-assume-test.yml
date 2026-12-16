@@ -1,0 +1,35 @@
+id: tlaplus-no-assume
+valid:
+  - |
+    ---- MODULE Clean ----
+    EXTENDS Naturals
+    VARIABLE x
+    Init == x = 0
+    Next == x' = x + 1
+    ====
+  - |
+    ---- MODULE CommentOnly ----
+    \* ASSUME 1 = 1
+    (* ASSUMPTION Bad == FALSE *)
+    Str == "ASSUME 1 = 1"
+    Init == TRUE
+    ====
+  - |
+    ---- MODULE AxiomNotAssume ----
+    AXIOM Ax1 == 1 = 1
+    ====
+invalid:
+  - |
+    ---- MODULE BadAssume ----
+    ASSUME 1 = 1
+    ====
+  - |
+    ---- MODULE BadNamedAssume ----
+    EXTENDS Naturals
+    CONSTANT N
+    ASSUME PosN == N > 0
+    ====
+  - |
+    ---- MODULE BadAssumption ----
+    ASSUMPTION A1 == FALSE
+    ====

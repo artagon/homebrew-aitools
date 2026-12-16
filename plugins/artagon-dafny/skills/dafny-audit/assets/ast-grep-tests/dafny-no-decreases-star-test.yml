@@ -1,0 +1,50 @@
+id: dafny-no-decreases-star
+valid:
+  - |
+    method CountDown(n: nat)
+      decreases n
+    {
+      var i := n;
+      while i > 0
+        decreases i
+      {
+        i := i - 1;
+      }
+    }
+  - |
+    // Comment mentioning decreases * must not trigger.
+    method ExplainMetric() returns (s: string)
+    {
+      s := "decreases *";
+    }
+  - |
+    /* Block comment: decreases * */
+    function Fact(n: nat): nat
+      decreases n
+    {
+      if n == 0 then 1 else n * Fact(n - 1)
+    }
+invalid:
+  - |
+    method NonTerminating(n: nat)
+      decreases *
+    {
+    }
+  - |
+    method InfiniteLoop(n: nat)
+    {
+      var i := n;
+      while i > 0
+        decreases *
+      {
+        i := i;
+      }
+    }
+  - |
+    method LoopOnly()
+    {
+      while true
+        decreases *
+      {
+      }
+    }

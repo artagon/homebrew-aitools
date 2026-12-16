@@ -1,0 +1,11 @@
+id: lean-no-implemented-by
+language: lean
+severity: error
+message: Avoid `@[implemented_by ...]` attributes that substitute unverified runtime code outside the Lean kernel.
+note: "`@[implemented_by]` lets compiled execution diverge from the kernel-checked definition. Remove it from audited proofs."
+rule:
+  any:
+    - kind: attributes
+      regex: '(\[|,|\b(?:local|scoped|global)\b)\s*implemented_by\b'
+    - kind: attribute_cmd
+      regex: '(\[|,|\b(?:local|scoped|global)\b)\s*implemented_by\b'

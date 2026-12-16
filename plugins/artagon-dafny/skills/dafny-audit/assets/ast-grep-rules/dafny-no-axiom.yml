@@ -1,0 +1,9 @@
+id: dafny-no-axiom
+language: dafny
+severity: error
+message: Avoid `{:axiom}` attributes that introduce unproven trust assumptions in Dafny.
+note: Declarations or statements marked `{:axiom}` are trusted without SMT proof and can introduce unsoundness. Remove `{:axiom}` and prove the property explicitly.
+rule:
+  pattern:
+    context: "lemma {:axiom} _L()"
+    selector: attribute

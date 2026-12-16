@@ -1,0 +1,8 @@
+id: tlaplus-no-assume
+language: tlaplus
+severity: error
+message: Avoid `ASSUME` or `ASSUMPTION` statements that introduce unverified premises in audited TLA+ specs.
+note: Unchecked assumptions can mask impossible states or weaken protocol guarantees. Review or remove `ASSUME`/`ASSUMPTION` before certifying a TLA+ specification.
+rule:
+  kind: assumption
+  regex: '^(ASSUME|ASSUMPTION)\b'

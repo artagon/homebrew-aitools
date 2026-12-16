@@ -1,0 +1,20 @@
+id: dafny-no-decreases-star
+snapshots:
+  "method InfiniteLoop(n: nat)\n{\n  var i := n;\n  while i > 0\n    decreases *\n  {\n    i := i;\n  }\n}\n":
+    labels:
+    - source: decreases *
+      style: primary
+      start: 62
+      end: 73
+  "method LoopOnly()\n{\n  while true\n    decreases *\n  {\n  }\n}\n":
+    labels:
+    - source: decreases *
+      style: primary
+      start: 37
+      end: 48
+  "method NonTerminating(n: nat)\n  decreases *\n{\n}\n":
+    labels:
+    - source: decreases *
+      style: primary
+      start: 32
+      end: 43

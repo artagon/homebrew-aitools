@@ -1,0 +1,22 @@
+id: dafny-no-bodyless-decl
+language: dafny
+severity: error
+message: Avoid bodyless Dafny method, lemma, function, or predicate declarations outside traits.
+note: A bodyless declaration outside a `trait` acts as an unproven axiom for its `ensures` contract. Provide a complete implementation or proof body.
+rule:
+  all:
+    - not:
+        inside:
+          kind: trait_decl
+          stopBy: end
+    - any:
+        - kind: method_decl
+          not:
+            has:
+              kind: block_statement
+              stopBy: neighbor
+        - kind: function_decl
+          not:
+            has:
+              kind: function_body
+              stopBy: neighbor

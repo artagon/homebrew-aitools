@@ -1,0 +1,11 @@
+id: lean-no-extern
+language: lean
+severity: error
+message: Avoid `@[extern ...]` attributes that bind unverified foreign code in audited Lean 4 proofs.
+note: "`@[extern]` trusts an external C/runtime symbol without kernel verification. Keep verified proofs free of `@[extern]` declarations."
+rule:
+  any:
+    - kind: attributes
+      regex: '(\[|,|\b(?:local|scoped|global)\b)\s*extern\b'
+    - kind: attribute_cmd
+      regex: '(\[|,|\b(?:local|scoped|global)\b)\s*extern\b'

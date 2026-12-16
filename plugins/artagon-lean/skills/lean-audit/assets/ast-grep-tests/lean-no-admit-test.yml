@@ -1,0 +1,22 @@
+id: lean-no-admit
+valid:
+  - |
+    theorem ok : True := by
+      trivial
+  - |
+    -- Line comment mentioning admit must not trigger.
+    /- Block comment mentioning admit must not trigger. -/
+    def note : String := "admit"
+  - |
+    def admittedCount (n : Nat) : Nat := n
+invalid:
+  - |
+    theorem cheated (a b : Nat) : a + b = b + a := by
+      admit
+  - |
+    theorem multi_step (n : Nat) : n + 0 = n := by
+      induction n
+      · rfl
+      · admit
+  - |
+    example : False := by admit

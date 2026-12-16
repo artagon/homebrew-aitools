@@ -18,7 +18,11 @@ project configuration.
   mutations.
 - **Strict tool allowlist**: Use ONLY read-only queries and deterministic
   verification checks:
-  - `lean-audit.sh` (from `skills/lean-audit/scripts/lean-audit.sh`)
+  - `lean-audit.sh` (from `skills/lean-audit/scripts/lean-audit.sh`, with
+    optional `--structural` or `--ast-grep-config <path>` using explicit
+    `--custom-languages allow`)
+  - `ast-grep scan --config <sgconfig.yml> --custom-languages allow` against
+    `skills/lean-audit/assets/ast-grep-rules/` (NEVER `--custom-languages trust`)
   - `lean-doctor.sh --json` (from `skills/lean-setup/scripts/lean-doctor.sh`)
   - `lake env leanchecker --fresh`, `lake collect-axioms`, `lake comparator`
   - Read-only `lean-lsp-mcp` tools (`lean_goal`, `lean_term_goal`,
@@ -38,8 +42,9 @@ project configuration.
      state what is missing, and route the user to `lean-setup`.
 2. **Run deterministic soundness gate (`lean-audit.sh`)**:
    - Run `lean-audit.sh --file <Proof.lean> --theorem <Name> --json` (plus
-     `--project-dir <dir> --module <Mod>` and `--challenge-file <Spec.lean>`
-     when checking a Lake project or challenge spec).
+     `--project-dir <dir> --module <Mod>`, `--challenge-file <Spec.lean>`, and
+     `--structural` or `--ast-grep-config <path>` when `ast-grep` +
+     `tree-sitter-lean` are installed; never auto-trust custom grammars).
    - Verify EVERY gate:
      - Zero `sorry`, `admit`, `axiom`, `@[implemented_by]`, `@[extern]`,
        `@[csimp]`, `unsafe`, or `native_decide` occurrences.

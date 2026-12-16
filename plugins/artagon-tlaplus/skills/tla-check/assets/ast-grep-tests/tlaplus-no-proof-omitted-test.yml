@@ -1,0 +1,37 @@
+id: tlaplus-no-proof-omitted
+valid:
+  - |
+    ---- MODULE CleanProof ----
+    THEOREM T1 == TRUE
+    PROOF OBVIOUS
+    ====
+  - |
+    ---- MODULE CommentOnly ----
+    \* PROOF OMITTED
+    (* OMITTED *)
+    Str == "PROOF OMITTED"
+    ====
+  - |
+    ---- MODULE ProvenBy ----
+    THEOREM T1 == 1 = 1
+    PROOF BY 1 = 1
+    ====
+invalid:
+  - |
+    ---- MODULE OmittedTop ----
+    THEOREM T1 == FALSE
+    PROOF OMITTED
+    ====
+  - |
+    ---- MODULE OmittedStep ----
+    THEOREM T1 == TRUE
+    PROOF
+      <1>1. TRUE
+        OMITTED
+      <1> QED BY <1>1
+    ====
+  - |
+    ---- MODULE OmittedBare ----
+    THEOREM T2 == 1 = 2
+    OMITTED
+    ====

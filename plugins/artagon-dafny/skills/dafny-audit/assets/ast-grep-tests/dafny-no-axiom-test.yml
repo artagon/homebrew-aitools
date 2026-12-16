@@ -1,0 +1,26 @@
+id: dafny-no-axiom
+valid:
+  - |
+    lemma CleanLemma(x: int)
+      ensures x + 0 == x
+    {}
+  - |
+    // Comment mentioning {:axiom} must not trigger.
+    method MentionString() returns (s: string)
+    {
+      s := "{:axiom}";
+    }
+  - |
+    /* Block comment with {:axiom} */
+    function {:opaque} SafeHelper(x: int): int { x }
+invalid:
+  - |
+    lemma {:axiom} BadAxiom()
+      ensures 1 == 2
+  - |
+    method BadAssumeAxiom(x: int)
+    {
+      assume {:axiom} x >= 0;
+    }
+  - |
+    const {:axiom} BadConst: int

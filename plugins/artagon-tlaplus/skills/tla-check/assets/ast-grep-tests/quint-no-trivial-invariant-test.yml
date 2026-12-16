@@ -1,0 +1,36 @@
+id: quint-no-trivial-invariant
+valid:
+  - |
+    module clean {
+      var x: int
+      val inv = x >= 0
+      val safetyInv = x <= 10
+    }
+  - |
+    // Comment mentioning val inv = true and temporal p = always(true)
+    module comments {
+      /* Block comment: val safetyInv = true */
+      val doc = "val inv = true"
+    }
+  - |
+    module nonInvFlag {
+      val enabled = true
+      def isReady = true
+    }
+invalid:
+  - |
+    module trivialValInv {
+      val inv = true
+    }
+  - |
+    module trivialDefSafety {
+      def safetyInv = true
+    }
+  - |
+    module trivialAlways {
+      temporal liveness = always(true)
+    }
+  - |
+    module trivialEventually {
+      val prop = eventually(true)
+    }

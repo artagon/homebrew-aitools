@@ -1,0 +1,38 @@
+id: dafny-no-bodyless-decl
+snapshots:
+  "class ConcreteClass {\n  method UnimplementedClassMethod(x: int)\n}\n":
+    labels:
+    - source: "method UnimplementedClassMethod(x: int)"
+      style: primary
+      start: 24
+      end: 63
+  "function BadBodylessFunc(x: int): int\n  ensures BadBodylessFunc(x) == x\n":
+    labels:
+    - source: |-
+        function BadBodylessFunc(x: int): int
+          ensures BadBodylessFunc(x) == x
+      style: primary
+      start: 0
+      end: 71
+  "lemma BadBodylessLemma(x: int)\n  ensures x < x\n":
+    labels:
+    - source: |-
+        lemma BadBodylessLemma(x: int)
+          ensures x < x
+      style: primary
+      start: 0
+      end: 46
+  "method BadBodylessMethod(x: int) returns (y: int)\n  ensures y == x + 1\n":
+    labels:
+    - source: |-
+        method BadBodylessMethod(x: int) returns (y: int)
+          ensures y == x + 1
+      style: primary
+      start: 0
+      end: 70
+  "predicate BadBodylessPred(x: int)\n":
+    labels:
+    - source: "predicate BadBodylessPred(x: int)"
+      style: primary
+      start: 0
+      end: 33

@@ -1,0 +1,24 @@
+id: dafny-no-extern
+valid:
+  - |
+    method LocalImpl(x: int) returns (y: int)
+      ensures y == x
+    {
+      y := x;
+    }
+  - |
+    // Comment mentioning {:extern} and {:extern "Foo"}
+    method MentionExtern() returns (s: string)
+    {
+      s := "{:extern \"Foo\"}";
+    }
+  - |
+    /* Block comment: {:extern} */
+    function {:opaque} PureFn(x: int): int { x + 1 }
+invalid:
+  - |
+    method {:extern} ForeignBare(x: int) returns (y: int)
+  - |
+    method {:extern "ExternalLib"} ForeignNamed(x: int) returns (y: int)
+  - |
+    function {:extern "Ns", "Fn"} ForeignFunc(x: int): int

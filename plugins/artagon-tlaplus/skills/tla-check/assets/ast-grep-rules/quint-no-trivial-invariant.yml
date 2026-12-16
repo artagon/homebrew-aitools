@@ -1,0 +1,43 @@
+id: quint-no-trivial-invariant
+language: quint
+severity: error
+message: Avoid vacuous `true` invariant stubs or `always(true)`/`eventually(true)` temporal properties in Quint specifications.
+note: Trivial `true` invariants pass simulation and Apalache model checking without asserting any real system property. Replace with a falsifiable predicate.
+rule:
+  any:
+    - kind: value_definition
+      all:
+        - has:
+            field: name
+            kind: identifier
+            regex: '(?i)(inv|invariant|typeok|safety|liveness|prop|property)'
+            stopBy: neighbor
+        - has:
+            field: value
+            kind: boolean_literal
+            regex: '^true$'
+            stopBy: neighbor
+    - kind: operator_definition
+      all:
+        - has:
+            field: name
+            kind: identifier
+            regex: '(?i)(inv|invariant|typeok|safety|liveness|prop|property)'
+            stopBy: neighbor
+        - has:
+            field: body
+            kind: boolean_literal
+            regex: '^true$'
+            stopBy: neighbor
+    - kind: value_definition
+      has:
+        field: value
+        kind: call_expression
+        regex: '^(always|eventually)\(\s*true\s*\)$'
+        stopBy: neighbor
+    - kind: operator_definition
+      has:
+        field: body
+        kind: call_expression
+        regex: '^(always|eventually)\(\s*true\s*\)$'
+        stopBy: neighbor

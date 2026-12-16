@@ -1,0 +1,9 @@
+id: dafny-no-verify-false
+language: dafny
+severity: error
+message: Avoid `{:verify false}` attributes that disable SMT verification for a Dafny declaration.
+note: Disabling verification lets unproven code and invalid postconditions pass `dafny verify` silently. Remove `{:verify false}` and discharge the proof obligations instead.
+rule:
+  pattern:
+    context: "method {:verify false} _M() {}"
+    selector: attribute

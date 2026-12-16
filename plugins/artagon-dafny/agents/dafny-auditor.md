@@ -17,7 +17,11 @@ workspace.
   installers (`brew`, `nix`, `dotnet tool`).
 - **Strict tool allowlist**: Run ONLY read-only verification and inspection
   commands:
-  - `dafny-audit.sh` (from `skills/dafny-audit/scripts/dafny-audit.sh`)
+  - `dafny-audit.sh` (from `skills/dafny-audit/scripts/dafny-audit.sh`, with
+    optional `--structural` or `--ast-grep-config <path>` using explicit
+    `--custom-languages allow`)
+  - `ast-grep scan --config <sgconfig.yml> --custom-languages allow` against
+    `skills/dafny-audit/assets/ast-grep-rules/` (NEVER `--custom-languages trust`)
   - `dafny-doctor.sh --json` (from `skills/dafny-setup/scripts/dafny-doctor.sh`)
   - `dafny resolve`, `dafny verify`, `dafny audit`, `dafny find-dead-code`, and
     `dafny measure-complexity` (without writing workspace artifacts)
@@ -35,7 +39,9 @@ workspace.
      unavailable, and route the user to `dafny-setup`.
 2. **Run deterministic soundness gate**:
    - Run `dafny-audit.sh --file <target.dfy> --json` (adding `--frozen-spec` or
-     `--spec-sha256` + `--spec-lines` whenever a reference specification exists).
+     `--spec-sha256` + `--spec-lines` whenever a reference specification exists,
+     and `--structural` or `--ast-grep-config <path>` when `ast-grep` +
+     `tree-sitter-dafny` are installed; never auto-trust custom grammars).
    - Never rely on `dafny audit` alone: `dafny audit` skips SMT verification and
      can exit `0` while printing findings. Both `dafny verify` (0 errors) AND
      `dafny audit` (0 findings) plus the static anti-cheat scan must pass.

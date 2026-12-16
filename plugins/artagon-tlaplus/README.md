@@ -25,7 +25,7 @@ apm install artagon/homebrew-aitools/plugins/artagon-tlaplus
 | --- | --- | --- | --- |
 | [`tla-setup`](skills/tla-setup/SKILL.md) | Audit native (`manyan`, `tla`, `tla-mcp`, `tlx`, `tlauc`), JVM/OCaml (`tlc`, `tlasany`, `apalache-mc`, `tlapm`, `tlapm-mcp`), `quint` Apalache path, and telemetry suppression before configuring | yes in Codex (`$tla-setup` via `agents/openai.yaml`) | none (uses `scripts/tla-doctor.sh`) |
 | [`tla-model`](skills/tla-model/SKILL.md) | Author clean TLA+ and PlusCal specifications (`Init`, `Next`, `TypeOK`, safety/liveness properties, `.cfg` configs) gated by SANY, `manyan -lint`, and `apalache-mc typecheck` | no | none (`tlasany`, `manyan`, `apalache-mc`, `tlauc`) |
-| [`tla-check`](skills/tla-check/SKILL.md) | Run budgeted model checking via `tla-mcp`, native/JVM checkers, differential cross-checks, `tla-connect` model-based testing, and deterministic invariant flip tests (`scripts/tla-flip-check.sh`) | no | `tla-mcp` (stdio) |
+| [`tla-check`](skills/tla-check/SKILL.md) | Run budgeted model checking via `tla-mcp`, native/JVM checkers, differential cross-checks, bundled structural `ast-grep` pre-flight rules for TLA+/`.cfg`/Quint (`assets/ast-grep-rules/`, explicit `--custom-languages allow`), `tla-connect` model-based testing, and deterministic invariant flip tests (`scripts/tla-flip-check.sh`) | no | `tla-mcp` (stdio) |
 | [`tla-proof`](skills/tla-proof/SKILL.md) | Author and check unbounded deductive TLA+ proofs with TLAPS (`tlapm --strict --summary`) and `tlapm-mcp` | no | `tlapm-mcp` (stdio) |
 
 ## Read-Only Auditor Agent (`agents/`)

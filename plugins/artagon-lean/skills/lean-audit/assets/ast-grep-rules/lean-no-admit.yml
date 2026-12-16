@@ -1,0 +1,11 @@
+id: lean-no-admit
+language: lean
+severity: error
+message: Avoid the `admit` tactic in Lean 4 proofs.
+note: The `admit` tactic silently closes the current goal with `sorryAx`. Replace with a complete tactic proof.
+rule:
+  any:
+    - kind: sorry
+      regex: '^admit$'
+    - kind: identifier
+      regex: '^admit$'

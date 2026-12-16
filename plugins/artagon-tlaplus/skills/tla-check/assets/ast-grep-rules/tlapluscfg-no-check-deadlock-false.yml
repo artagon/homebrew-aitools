@@ -1,0 +1,7 @@
+id: tlapluscfg-no-check-deadlock-false
+language: tlapluscfg
+severity: error
+message: Avoid `CHECK_DEADLOCK FALSE` in TLC model configuration files.
+note: Disabling deadlock checking hides terminal states where `Next` has no enabled action. Keep `CHECK_DEADLOCK TRUE` (or default enabled) unless termination is modeled explicitly with a stuttering/termination predicate.
+rule:
+  pattern: CHECK_DEADLOCK FALSE

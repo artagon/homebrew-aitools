@@ -1,0 +1,38 @@
+id: dafny-no-bodyless-decl
+valid:
+  - |
+    lemma ProvenLemma(x: int)
+      ensures x == x
+    {}
+  - |
+    trait AbstractInterface {
+      method AbstractMethod(x: int)
+      lemma AbstractLemma()
+      function AbstractFunc(x: int): int
+      predicate AbstractPred(x: int)
+    }
+  - |
+    // Comment mentioning lemma FakeBodyless() ensures false
+    function ConcreteFunc(x: int): int
+      ensures ConcreteFunc(x) == x
+    {
+      x
+    } by method {
+      return x;
+    }
+invalid:
+  - |
+    lemma BadBodylessLemma(x: int)
+      ensures x < x
+  - |
+    method BadBodylessMethod(x: int) returns (y: int)
+      ensures y == x + 1
+  - |
+    function BadBodylessFunc(x: int): int
+      ensures BadBodylessFunc(x) == x
+  - |
+    predicate BadBodylessPred(x: int)
+  - |
+    class ConcreteClass {
+      method UnimplementedClassMethod(x: int)
+    }

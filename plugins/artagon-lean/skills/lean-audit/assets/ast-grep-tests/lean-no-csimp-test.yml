@@ -1,0 +1,20 @@
+id: lean-no-csimp
+valid:
+  - |
+    @[simp]
+    theorem id_eq (x : Nat) : x = x := rfl
+  - |
+    -- Comment mentioning @[csimp]
+    /- Block comment mentioning @[csimp] -/
+    def doc : String := "@[csimp]"
+  - |
+    def csimp_name (n : Nat) : Nat := n
+invalid:
+  - |
+    @[csimp]
+    theorem fast_eq : (fun x : Nat => x) = (fun x : Nat => x) := rfl
+  - |
+    @[simp, csimp]
+    theorem fast_eq2 : (fun x : Nat => x) = (fun x : Nat => x) := rfl
+  - |
+    attribute [csimp] fast_eq

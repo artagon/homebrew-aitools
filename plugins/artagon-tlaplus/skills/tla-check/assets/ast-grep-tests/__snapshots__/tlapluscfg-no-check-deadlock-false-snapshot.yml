@@ -1,0 +1,20 @@
+id: tlapluscfg-no-check-deadlock-false
+snapshots:
+  "CHECK_DEADLOCK   FALSE\nINVARIANT Inv\n":
+    labels:
+    - source: CHECK_DEADLOCK   FALSE
+      style: primary
+      start: 0
+      end: 22
+  "INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE\n":
+    labels:
+    - source: CHECK_DEADLOCK FALSE
+      style: primary
+      start: 20
+      end: 40
+  "SPECIFICATION Spec\nINVARIANT TypeOK\nCHECK_DEADLOCK FALSE\n":
+    labels:
+    - source: CHECK_DEADLOCK FALSE
+      style: primary
+      start: 36
+      end: 56

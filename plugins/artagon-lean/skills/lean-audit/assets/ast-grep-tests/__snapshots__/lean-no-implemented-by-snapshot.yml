@@ -1,0 +1,26 @@
+id: lean-no-implemented-by
+snapshots:
+  "@[implemented_by fastId]\ndef specId (n : Nat) : Nat := n + 1\n":
+    labels:
+    - source: "@[implemented_by fastId]"
+      style: primary
+      start: 0
+      end: 24
+  "@[local implemented_by fastId]\ndef specId3 (n : Nat) : Nat := n\n":
+    labels:
+    - source: "@[local implemented_by fastId]"
+      style: primary
+      start: 0
+      end: 30
+  "@[simp, implemented_by fastId]\ndef specId2 (n : Nat) : Nat := n + 1\n":
+    labels:
+    - source: "@[simp, implemented_by fastId]"
+      style: primary
+      start: 0
+      end: 30
+  "attribute [implemented_by fastId] specId\n":
+    labels:
+    - source: attribute [implemented_by fastId] specId
+      style: primary
+      start: 0
+      end: 40

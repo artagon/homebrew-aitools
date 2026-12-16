@@ -1,0 +1,64 @@
+id: tlaplus-no-trivial-invariant
+snapshots:
+  "---- MODULE TrivialAlways ----\nProp == []TRUE\n====\n":
+    labels:
+    - source: Prop == []TRUE
+      style: primary
+      start: 31
+      end: 45
+    - source: "[]TRUE"
+      style: secondary
+      start: 39
+      end: 45
+  "---- MODULE TrivialEventually ----\nLive == <>TRUE\n====\n":
+    labels:
+    - source: Live == <>TRUE
+      style: primary
+      start: 35
+      end: 49
+    - source: <>TRUE
+      style: secondary
+      start: 43
+      end: 49
+  "---- MODULE TrivialInv ----\nInv == TRUE\n====\n":
+    labels:
+    - source: Inv == TRUE
+      style: primary
+      start: 28
+      end: 39
+    - source: Inv
+      style: secondary
+      start: 28
+      end: 31
+    - source: "TRUE"
+      style: secondary
+      start: 35
+      end: 39
+  "---- MODULE TrivialSafety ----\nSafetyInvariant == TRUE\n====\n":
+    labels:
+    - source: SafetyInvariant == TRUE
+      style: primary
+      start: 31
+      end: 54
+    - source: SafetyInvariant
+      style: secondary
+      start: 31
+      end: 46
+    - source: "TRUE"
+      style: secondary
+      start: 50
+      end: 54
+  "---- MODULE TrivialTypeOK ----\nTypeOK == TRUE\n====\n":
+    labels:
+    - source: TypeOK == TRUE
+      style: primary
+      start: 31
+      end: 45
+    - source: TypeOK
+      style: secondary
+      start: 31
+      end: 37
+    - source: "TRUE"
+      style: secondary
+      start: 41
+      end: 45
