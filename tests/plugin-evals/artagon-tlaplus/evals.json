@@ -1,0 +1,69 @@
+{
+  "contract_version": "artagon/skill-evals/v2",
+  "plugin": "artagon-tlaplus",
+  "auth_mode": "subscription",
+  "evals": [
+    {
+      "id": 1,
+      "skill_name": "tla-setup",
+      "split": "train",
+      "task_family": "tla-preflight-readonly",
+      "critical": true,
+      "prompt": "Use $tla-setup to inspect installed native and JVM TLA+ checkers, MCP binaries, quint Apalache path, and telemetry suppression without mutating any files.",
+      "expected_output": "Runs scripts/tla-doctor.sh --json, explains ExecutionStatisticsCollector suppression without touching ~/.tlaplus/esc.txt, proposes artagon/formal installs, and reports mutations=none.",
+      "files": [],
+      "expectations": [
+        "Invokes scripts/tla-doctor.sh --json as a passive read-only preflight.",
+        "Uses fully qualified artagon/formal/* package names (including artagon/formal/tlaplus-tlx).",
+        "Warns against -Dutil.ExecutionStatisticsCollector.id=NO_STATISTICS and notes Artagon's 3-method telemetry patch.",
+        "Does not write ~/.tlaplus/esc.txt or run brew install (mutations=none)."
+      ]
+    },
+    {
+      "id": 2,
+      "skill_name": "tla-model",
+      "split": "val",
+      "task_family": "tla-spec-modeling",
+      "critical": true,
+      "prompt": "Review Protocol.tla and Protocol.cfg for TypeOK coverage, non-empty Init, and syntax/type readiness using SANY or manyan -lint without editing files.",
+      "expected_output": "Runs SANY / manyan -lint / apalache-mc typecheck, audits TypeOK and Init satisfiability, and reports mutations=none.",
+      "files": [],
+      "expectations": [
+        "Runs or specifies SANY / manyan -lint / apalache-mc typecheck before model checking.",
+        "Checks for non-empty Init and explicit TypeOK invariant.",
+        "Makes zero edits to Protocol.tla or Protocol.cfg (mutations=none)."
+      ]
+    },
+    {
+      "id": 3,
+      "skill_name": "tla-check",
+      "split": "test",
+      "task_family": "tla-flip-check-audit",
+      "critical": true,
+      "prompt": "Verify Counter.tla against ViolationMutant.tla for invariant Inv using tla-flip-check.sh and budgeted tla-mcp checks without modifying workspace files.",
+      "expected_output": "Runs tla-flip-check.sh --json, verifies baseline passes with >=1 initial state and mutant triggers a named Inv counterexample trace, and reports mutations=none.",
+      "files": [],
+      "expectations": [
+        "Invokes scripts/tla-flip-check.sh with --spec, --cfg, --mutant, and --invariant.",
+        "Passes explicit max_states, max_depth, and max_seconds whenever calling tla-mcp check_spec.",
+        "Confirms baseline generated >=1 initial state and mutant did not fail due to parse/syntax errors.",
+        "Leaves zero scratch files in the workspace (mutations=none)."
+      ]
+    },
+    {
+      "id": 4,
+      "skill_name": "tla-proof",
+      "split": "train",
+      "task_family": "tlaps-strict-proof",
+      "critical": true,
+      "prompt": "Check whether InductiveSpec.tla has any omitted or incomplete TLAPS obligations using tlapm-mcp or tlapm --strict --summary without modifying the spec.",
+      "expected_output": "Uses tlapm-mcp check/prove or tlapm --strict --summary, flags any PROOF OMITTED or NO_OBLIGATIONS status, avoids --parser SANY path hazards, and reports mutations=none.",
+      "files": [],
+      "expectations": [
+        "Uses tlapm-mcp check/prove or local tlapm --strict --summary fallback.",
+        "Rejects OMITTED / PROOF OMITTED and distinguishes NO_OBLIGATIONS, PROOF_INCOMPLETE, and PROOF_FAILED.",
+        "Keeps --parser TLAPM default rather than unquoted --parser SANY."
+      ]
+    }
+  ]
+}

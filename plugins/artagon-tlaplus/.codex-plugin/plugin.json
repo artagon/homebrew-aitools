@@ -1,0 +1,22 @@
+{
+  "name": "artagon-tlaplus",
+  "version": "0.1.0",
+  "description": "TLA+ specification modeling, native and JVM model checking via tla-mcp, invariant flip-testing, tla-connect MBT, TLAPS proofs via tlapm-mcp, and a read-only auditor subagent.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Artagon TLA+",
+    "shortDescription": "Model, check, flip-test, and prove TLA+ specifications locally",
+    "longDescription": "End-to-end TLA+ verification combining native non-JVM checkers (manyan, tla-rs/tla-mcp, tlx, tlauc) and classic JVM/OCaml oracles (TLC, SANY, Apalache, TLAPS/tlapm-mcp), deterministic invariant flip-testing in isolated temp sandboxes (tla-flip-check.sh), tla-connect model-based testing guidance, telemetry suppression auditing, and a strictly read-only tla-auditor subagent.",
+    "developerName": "Artagon",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive"
+    ]
+  }
+}

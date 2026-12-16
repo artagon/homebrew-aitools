@@ -1,0 +1,6 @@
+interface:
+  display_name: "Dafny Setup"
+  short_description: "Audit and install Dafny on .NET 10 with pinned Z3 4.16.0 and hardened wrappers"
+  default_prompt: "Use $dafny-setup only when explicitly asked to audit, install, or configure Dafny."
+policy:
+  allow_implicit_invocation: false

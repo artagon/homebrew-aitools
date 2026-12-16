@@ -710,7 +710,7 @@ Hashline uses `$(brew --prefix artagon/aitools/hashline)/share/hashline/`.
 
 ### Repo-Hosted OpenAPM Tool Plugins (`plugins/`)
 
-This tap ships **17** opt-in plugins under [`plugins/`](plugins). OpenAPM uses [`apm.yml`](apm.yml). Native catalogs cover [Claude Code](.claude-plugin/marketplace.json), [Codex](.agents/plugins/marketplace.json), and [Copilot CLI](.github/plugin/marketplace.json). Antigravity can load a plugin directly. Find the local files at `$(brew --repository artagon/aitools)/plugins/artagon-<name>` after tapping or updating.
+This tap ships **21** opt-in plugins under [`plugins/`](plugins). OpenAPM uses [`apm.yml`](apm.yml). Native catalogs cover [Claude Code](.claude-plugin/marketplace.json), [Codex](.agents/plugins/marketplace.json), and [Copilot CLI](.github/plugin/marketplace.json). Antigravity can load a plugin directly. Find the local files at `$(brew --repository artagon/aitools)/plugins/artagon-<name>` after tapping or updating.
 
 ```sh
 # Claude Code (native marketplace):
@@ -744,17 +744,21 @@ apm install "$(brew --repository artagon/aitools)/plugins/artagon-ck" --target c
 | [`artagon-basic-memory`](plugins/artagon-basic-memory/README.md) | `artagon/aitools/basic-memory` | `basic-memory` skill (local-stdio-only wrapper, `bm` CLI, `bm_*` MCP tools) | Skills only |
 | [`artagon-ck`](plugins/artagon-ck/README.md) | `artagon/aitools/ck` | 3 skills (`ck-search`, `ck-setup`, `ck-troubleshoot`) + `ck-doctor.sh` | Opt-in zero-fork `SessionStart` warm-up (`ARTAGON_CK_WARMUP=1`) |
 | [`artagon-code-editing`](plugins/artagon-code-editing/README.md) | Six tools in the [editing comparison](#editing-tool-comparison) | One skill per tool for structural rewrites, staged edits and hash-verified previews | Skills only |
+| [`artagon-code-proof`](plugins/artagon-code-proof/README.md) | `artagon/formal-nix` `legacyPackages.*.restricted` (clean-room MIT bridge) | 2 skills (`code-proof-setup`, `code-proof-workflow`) + passive `code-proof-doctor.sh` | 1 read-only subagent (`code-proof-auditor`) |
+| [`artagon-dafny`](plugins/artagon-dafny/README.md) | `artagon/formal/dafny`, `artagon/formal/z3@4.16` | 3 skills (`dafny-setup`, `dafny-verify`, `dafny-audit`) + `dafny-doctor.sh`, `dafny-audit.sh` | 1 read-only subagent (`dafny-auditor`) |
 | [`artagon-document-search`](plugins/artagon-document-search/README.md) | `artagon/aitools/ir`, `artagon/aitools/grooveseek`, `artagon/aitools/meme`, `artagon/aitools/qrst` | One skill per retrieval engine, including the isolated ir pilot | Skills only |
 | [`artagon-entire-graph`](plugins/artagon-entire-graph/README.md) | `artagon/aitools/entire-graph` | 4 skills (`entire-graph-{search,diff,setup,stats}`) + pinned v0.6.0 references | Skills only |
 | [`artagon-fff`](plugins/artagon-fff/README.md) | `artagon/aitools/fff-mcp` | 2 skills (`fff-search`, `fff-setup`) | Skills only |
 | [`artagon-herdr`](plugins/artagon-herdr/README.md) | `artagon/aitools/herdr` | 8 skills (`herdr-{setup,config,plugins,remote,swarm,message,peer,track}`) + `scripts/herdr-swarm.sh` | Zero-fork `PreToolUse` (`Bash`) destructive-command guard |
 | [`artagon-hindsight`](plugins/artagon-hindsight/README.md) | `artagon/aitools/hindsight` | `hindsight` skill (loopback `127.0.0.1:8888`, `HINDSIGHT_MCP_HARNESS`, `hindsight_*` MCP tools) | Skills only |
 | [`artagon-language-servers`](plugins/artagon-language-servers/README.md) | Nine tap formulas in the [language server reference](#language-server-reference) | One skill per server for Rust, Python, Go, TypeScript, and Java | Skills only |
+| [`artagon-lean`](plugins/artagon-lean/README.md) | `artagon/aitools/lean-lsp-mcp`, `artagon/aitools/lean-probe`, `elan-init` | 4 skills (`lean-setup`, `lean-prove`, `lake-project`, `lean-audit`) + `lean-doctor.sh`, `lean-audit.sh` | 1 read-only subagent (`lean-auditor`) |
 | [`artagon-minijinja`](plugins/artagon-minijinja/README.md) | `artagon/aitools/minijinja-cli`, `artagon/aitools/python-minijinja` | 3 skills (`minijinja-cli`, `minijinja-python`, `minijinja-rust`) | Skills only |
 | [`artagon-projections`](plugins/artagon-projections/README.md) | `artagon/aitools/projections` | `projections-review` skill for structural Git reviews and scoped MCP setup | Skills only |
 | [`artagon-qmd`](plugins/artagon-qmd/README.md) | `artagon/aitools/qmd` | 3 skills (`qmd-{search,setup,troubleshoot}`) + `qmd-doctor.sh` | 2 read-only subagents (`qmd-researcher`, `qmd-troubleshooter`) |
 | [`artagon-squeez`](plugins/artagon-squeez/README.md) | `artagon/aitools/squeez` | `squeez` skill (on-demand CLI compression, 18 stdio MCP tools, RTK coexistence) | Skills only |
 | [`artagon-tgrep`](plugins/artagon-tgrep/README.md) | `artagon/aitools/tgrep` | 3 skills (`tgrep-{search,setup,troubleshoot}`) | Zero-fork `SessionStart` + `PostToolUse` (`Edit\|Write\|Bash`) refresh hook |
+| [`artagon-tlaplus`](plugins/artagon-tlaplus/README.md) | `artagon/formal/{manyan,tla-rs,tlaplus-tlx,tlaplus,apalache,tlaps,tlapm-mcp}` | 4 skills (`tla-setup`, `tla-model`, `tla-check`, `tla-proof`) + `tla-doctor.sh`, `tla-flip-check.sh` | 1 read-only subagent (`tla-auditor`) |
 | [`artagon-vale`](plugins/artagon-vale/README.md) | `artagon/aitools/vale`, `artagon/aitools/vale-ls` | CLI/MCP prose linting and LSP diagnostics skills | Skills only |
 
 Each plugin ships native manifests for all 4 harnesses (`.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.antigravity-plugin/plugin.json`, `.github/plugin/plugin.json`) with 1:1 metadata parity and no root `plugin.json`. Hook-bearing plugins (`artagon-ck`, `artagon-herdr`, `artagon-tgrep`) ship both `hooks/hooks.json` (Claude/Copilot/OpenAPM) and Antigravity-native root `hooks.json` pointing to direct-exec, self-contained `#!/bin/bash` (Bash 3.2+) entrypoints with zero-fork fast paths on non-matching calls and detached fd-closed background workers; none mutate live agent configs during `brew install`. For always-current offline plugin assets after `brew update`, point your harness or `apm install` at `$(brew --repository artagon/aitools)/plugins/artagon-<name>`.

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Lean Audit"
+  short_description: "Audit Lean 4 proofs for axioms, leanchecker replay, comparator drift, and anti-cheat patterns"
+policy:
+  allow_implicit_invocation: true

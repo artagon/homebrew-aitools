@@ -1,0 +1,5 @@
+interface:
+  display_name: "Lake Project"
+  short_description: "Manage Lean 4 Lake configs, OS sandboxing, Mathlib caches, and dual-lane Nix builds"
+policy:
+  allow_implicit_invocation: true

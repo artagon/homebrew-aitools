@@ -41,7 +41,7 @@ for editor launch commands and the [Markdown search pilot](../../README.md#markd
 for the QMD alternatives.
 
 See [Bundled Agent Skills & Plugins](../../README.md#bundled-agent-skills--plugins)
-for the 17 repo-hosted OpenAPM plugins and passive `pkgshare` bundles.
+for the 21 repo-hosted OpenAPM plugins and passive `pkgshare` bundles.
 The [code editing](../../plugins/artagon-code-editing/README.md),
 [language server](../../plugins/artagon-language-servers/README.md),
 [document search](../../plugins/artagon-document-search/README.md),

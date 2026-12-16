@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dafny Audit"
+  short_description: "Run separate dafny verify and dafny audit passes, spec-header SHA-256 checks, and anti-cheat scans"
+policy:
+  allow_implicit_invocation: true

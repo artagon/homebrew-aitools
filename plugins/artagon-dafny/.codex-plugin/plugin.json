@@ -1,0 +1,22 @@
+{
+  "name": "artagon-dafny",
+  "version": "0.1.0",
+  "description": "Dafny formal verification workflows, deterministic anti-cheat soundness auditing, .NET 10 and pinned Z3 setup preflight, and a read-only soundness auditor subagent.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Artagon Dafny",
+    "shortDescription": "Verify and audit Dafny specifications and proofs with pinned Z3",
+    "longDescription": "End-to-end Dafny verification workflows (dfyconfig.toml, Boogie/Z3 verification, complexity measurement, multi-target builds), deterministic anti-cheat soundness auditing (separate dafny verify and dafny audit passes, frozen spec-header SHA-256 verification, static assumption/bodyless-lemma checks), passive .NET 10 and Z3 4.16 environment diagnostics, and a strictly read-only dafny-auditor subagent.",
+    "developerName": "Artagon",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive"
+    ]
+  }
+}

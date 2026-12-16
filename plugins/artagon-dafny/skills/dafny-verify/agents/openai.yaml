@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dafny Verify"
+  short_description: "Author, verify, stabilize, and compile Dafny specifications and proofs"
+policy:
+  allow_implicit_invocation: true

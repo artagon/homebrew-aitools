@@ -41,6 +41,20 @@
       "source": "./plugins/artagon-code-editing"
     },
     {
+      "name": "artagon-code-proof",
+      "description": "Clean-room MIT orchestration guidance, passive read-only doctor, and soundness auditor for multi-lane formal code verification (breeze, flight, cert) with restricted-license isolation.",
+      "version": "0.1.0",
+      "category": "formal-verification",
+      "source": "./plugins/artagon-code-proof"
+    },
+    {
+      "name": "artagon-dafny",
+      "description": "Dafny formal verification workflows, deterministic anti-cheat soundness auditing, .NET 10 and pinned Z3 setup preflight, and a read-only soundness auditor subagent.",
+      "version": "0.1.0",
+      "category": "formal-verification",
+      "source": "./plugins/artagon-dafny"
+    },
+    {
       "name": "artagon-document-search",
       "description": "Portable skills for local document retrieval with ir, GrooveSeek, Meme, and QRST.",
       "version": "0.1.0",
@@ -83,6 +97,13 @@
       "source": "./plugins/artagon-language-servers"
     },
     {
+      "name": "artagon-lean",
+      "description": "Lean 4 theorem proving via hardened lean-lsp-mcp and lean-probe stdio MCP servers, Lake project workflows, deterministic axiom and leanchecker soundness auditing, and a read-only auditor subagent.",
+      "version": "0.1.0",
+      "category": "formal-verification",
+      "source": "./plugins/artagon-lean"
+    },
+    {
       "name": "artagon-minijinja",
       "description": "Portable MiniJinja 3.1 and Jinja2 3.1.6 workflows: Rust crates and 3.0 migration, minijinja-cli rendering and CI flags, and Python minijinja/jinja2 template authoring, sandboxing, and LLM chat templates.",
       "version": "0.1.0",
@@ -116,6 +137,13 @@
       "version": "0.1.0",
       "category": "code-intelligence",
       "source": "./plugins/artagon-tgrep"
+    },
+    {
+      "name": "artagon-tlaplus",
+      "description": "TLA+ specification modeling, native and JVM model checking via tla-mcp, invariant flip-testing, tla-connect MBT, TLAPS proofs via tlapm-mcp, and a read-only auditor subagent.",
+      "version": "0.1.0",
+      "category": "formal-verification",
+      "source": "./plugins/artagon-tlaplus"
     },
     {
       "name": "artagon-vale",

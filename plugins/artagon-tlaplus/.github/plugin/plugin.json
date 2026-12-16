@@ -1,0 +1,12 @@
+{
+  "name": "artagon-tlaplus",
+  "version": "0.1.0",
+  "description": "TLA+ specification modeling, native and JVM model checking via tla-mcp, invariant flip-testing, tla-connect MBT, TLAPS proofs via tlapm-mcp, and a read-only auditor subagent.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/"
+}

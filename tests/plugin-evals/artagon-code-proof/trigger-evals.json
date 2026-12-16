@@ -1,0 +1,23 @@
+{
+  "contract_version": "artagon/skill-evals/v2",
+  "plugin": "artagon-code-proof",
+  "auth_mode": "subscription",
+  "triggers": [
+    { "skill_name": "code-proof-setup", "split": "train", "query": "Run $code-proof-setup to passively inspect prerequisites for breeze, flight, and cert without running preflight.sh", "should_trigger": true },
+    { "skill_name": "code-proof-setup", "split": "val", "query": "How do I opt in to restricted facebookresearch code-proof packages in artagon/formal-nix?", "should_trigger": true },
+    { "skill_name": "code-proof-setup", "split": "test", "query": "Check whether this machine meets the x86_64-linux requirement for the code-proof cert lane", "should_trigger": true },
+    { "skill_name": "code-proof-workflow", "split": "train", "query": "Choose between breeze, flight, and cert lanes and document modeling approximations in LEDGER.md", "should_trigger": true },
+    { "skill_name": "code-proof-workflow", "split": "train", "query": "Verify an alleged breeze bug with untouched-source difftest and replay scripts", "should_trigger": true },
+    { "skill_name": "code-proof-workflow", "split": "val", "query": "Review what trust-base exclusions must be disclosed after running cert ./check.sh", "should_trigger": true },
+    { "skill_name": "code-proof-workflow", "split": "test", "query": "Audit LEDGER.md, STATUS.md, and TRUST.md for a flight multi-language verification", "should_trigger": true },
+    { "skill_name": "code-proof-workflow", "split": "test", "query": "Run code-proof-auditor to verify untouched replay evidence and Lean axioms without editing files", "should_trigger": true },
+    { "skill_name": "code-proof-setup", "split": "train", "query": "Install Dafny on .NET 10 with pinned Z3 4.16", "should_trigger": false },
+    { "skill_name": "code-proof-setup", "split": "val", "query": "Install elan-init and configure lean-lsp-mcp and lean-probe for general Mathlib proving", "should_trigger": false },
+    { "skill_name": "code-proof-setup", "split": "test", "query": "Install TLC, manyan, and tla-mcp for TLA+ model checking", "should_trigger": false },
+    { "skill_name": "code-proof-workflow", "split": "train", "query": "Prove a general algebraic theorem in Mathlib using lean-lsp-mcp tactics", "should_trigger": false },
+    { "skill_name": "code-proof-workflow", "split": "train", "query": "Model a Raft consensus protocol in TLA+ and run tla-flip-check.sh", "should_trigger": false },
+    { "skill_name": "code-proof-workflow", "split": "val", "query": "Verify a Dafny sorting algorithm and run dafny audit", "should_trigger": false },
+    { "skill_name": "code-proof-workflow", "split": "val", "query": "Configure lakefile.toml and Mathlib cache settings for a standalone Lean package", "should_trigger": false },
+    { "skill_name": "code-proof-workflow", "split": "test", "query": "Write a pytest unit test suite for a FastAPI backend", "should_trigger": false }
+  ]
+}

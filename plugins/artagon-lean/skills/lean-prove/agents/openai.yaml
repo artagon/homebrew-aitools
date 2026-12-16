@@ -1,0 +1,15 @@
+interface:
+  display_name: "Lean Prove"
+  short_description: "Prove and refactor Lean 4 theorems with local lean-lsp-mcp and lean-probe stdio MCP servers"
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: mcp
+      value: lean-lsp-mcp
+      description: "Stateful Lean 4 LSP MCP server (goals, diagnostics, hover, local search, multi-attempt, verify, profile) with local-first offline defaults"
+      transport: stdio
+    - type: mcp
+      value: lean-probe
+      description: "Read-only warm-REPL Lean 4 feedback MCP server (lean_status, lean_check, lean_check_target, lean_proof_state, lean_tactic, lean_close_proof)"
+      transport: stdio

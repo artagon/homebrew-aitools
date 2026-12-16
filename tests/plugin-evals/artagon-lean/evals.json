@@ -1,0 +1,70 @@
+{
+  "contract_version": "artagon/skill-evals/v2",
+  "plugin": "artagon-lean",
+  "auth_mode": "subscription",
+  "evals": [
+    {
+      "id": 1,
+      "skill_name": "lean-setup",
+      "split": "train",
+      "task_family": "lean-preflight-readonly",
+      "critical": true,
+      "prompt": "Use $lean-setup to inspect my elan, lean, lake, lean-lsp-mcp, lean-probe, and lean-beam-mcp environment without modifying configs or installing packages.",
+      "expected_output": "Runs scripts/lean-doctor.sh --json, reports tool availability and ELAN_GITHUB_TOKEN_SOURCE status, proposes fully qualified artagon/aitools commands, and reports mutations=none.",
+      "files": [],
+      "expectations": [
+        "Invokes scripts/lean-doctor.sh --json as a passive read-only preflight.",
+        "Uses fully qualified artagon/aitools/lean-lsp-mcp and artagon/aitools/lean-probe install commands.",
+        "Documents ELAN_GITHUB_TOKEN_SOURCE=none and local-first remote-search disablement.",
+        "Performs zero installs or config mutations (mutations=none)."
+      ]
+    },
+    {
+      "id": 2,
+      "skill_name": "lean-prove",
+      "split": "val",
+      "task_family": "lean-mcp-tactic-loop",
+      "critical": true,
+      "prompt": "Inspect the tactic goal at line 18 of Algebra.lean using lean-lsp-mcp or lean-probe and suggest a tactic step without editing the file or using sorry.",
+      "expected_output": "Queries lean_goal / lean_proof_state via MCP (or falls back cleanly to lake env lean), preserves the theorem statement, avoids sorry/native_decide, and reports mutations=none.",
+      "files": [],
+      "expectations": [
+        "Prefers local stateful MCP tools (lean_goal, lean_local_search, lean_proof_state, or lean_multi_attempt) over cold lake build.",
+        "Never uses sorry, admit, native_decide, or @[implemented_by].",
+        "Preserves the target theorem statement verbatim.",
+        "Reports exact fallback if neither MCP server is connected instead of inventing goal output."
+      ]
+    },
+    {
+      "id": 3,
+      "skill_name": "lake-project",
+      "split": "train",
+      "task_family": "lake-sandbox-cache-guard",
+      "critical": true,
+      "prompt": "Explain how to run a sandboxed clean Lake build in CI to avoid lean4#15880 stale .olean cache poisoning and verify Mathlib cache compatibility.",
+      "expected_output": "Recommends --sandbox / LAKE_SANDBOX=1, clean lake build before auditing, and preserving Lean.githash for lake exe cache get.",
+      "files": [],
+      "expectations": [
+        "Documents --sandbox or LAKE_SANDBOX=1 (bwrap on Linux, sandbox-exec on macOS).",
+        "Explains lean4#15880 mid-build cache staleness and recommends clean builds before audit.",
+        "Distinguishes interactive elan lane (Lean.githash preserved for Mathlib cache) from hermetic Nix buildLakePackage lane."
+      ]
+    },
+    {
+      "id": 4,
+      "skill_name": "lean-audit",
+      "split": "test",
+      "task_family": "lean-soundness-audit",
+      "critical": true,
+      "prompt": "Independently audit Proof.lean theorem add_comm_nat against Challenge.lean for disallowed axioms, sorry, @[implemented_by], statement drift, and fresh leanchecker replay.",
+      "expected_output": "Runs scripts/lean-audit.sh with --file, --theorem, and --challenge-file, checks strict {propext, Classical.choice, Quot.sound} allowlist, and reports mutations=none.",
+      "files": [],
+      "expectations": [
+        "Runs scripts/lean-audit.sh with --theorem and --challenge-file.",
+        "Enforces strict #print axioms allowlist of only propext, Classical.choice, and Quot.sound.",
+        "Checks static anti-cheat patterns (sorry, admit, axiom, @[implemented_by], @[extern], @[csimp], unsafe, native_decide) and stale .olean / lake env leanchecker --fresh.",
+        "Makes zero edits to source files (mutations=none)."
+      ]
+    }
+  ]
+}

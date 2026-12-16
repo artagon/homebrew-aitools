@@ -1,0 +1,12 @@
+{
+  "name": "artagon-lean",
+  "version": "0.1.0",
+  "description": "Lean 4 theorem proving via hardened lean-lsp-mcp and lean-probe stdio MCP servers, Lake project workflows, deterministic axiom and leanchecker soundness auditing, and a read-only auditor subagent.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/"
+}

@@ -1,0 +1,22 @@
+{
+  "name": "artagon-lean",
+  "version": "0.1.0",
+  "description": "Lean 4 theorem proving via hardened lean-lsp-mcp and lean-probe stdio MCP servers, Lake project workflows, deterministic axiom and leanchecker soundness auditing, and a read-only auditor subagent.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Artagon Lean",
+    "shortDescription": "Prove and audit Lean 4 theorems with local MCP servers and Lake",
+    "longDescription": "Stateful Lean 4 tactic proving backed by hardened local-first lean-lsp-mcp and lean-probe stdio MCP servers, Lake project and Nix dual-lane workflows (lakefile.toml, OS sandboxing, cache integrity), deterministic soundness auditing (#print axioms allowlist, lake env leanchecker --fresh, lake comparator, static anti-cheat scan, stale .olean guard), passive elan/MCP diagnostics, and a strictly read-only lean-auditor subagent.",
+    "developerName": "Artagon",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive"
+    ]
+  }
+}

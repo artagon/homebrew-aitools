@@ -1,0 +1,12 @@
+{
+  "name": "artagon-dafny",
+  "version": "0.1.0",
+  "description": "Dafny formal verification workflows, deterministic anti-cheat soundness auditing, .NET 10 and pinned Z3 setup preflight, and a read-only soundness auditor subagent.",
+  "author": {
+    "name": "Artagon"
+  },
+  "homepage": "https://github.com/artagon/homebrew-aitools",
+  "repository": "https://github.com/artagon/homebrew-aitools",
+  "license": "MIT",
+  "skills": "./skills/"
+}

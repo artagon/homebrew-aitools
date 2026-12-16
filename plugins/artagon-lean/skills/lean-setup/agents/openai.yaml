@@ -1,0 +1,6 @@
+interface:
+  display_name: "Lean Setup"
+  short_description: "Audit and install elan, Lean 4, Lake, lean-lsp-mcp, and lean-probe across harnesses"
+  default_prompt: "Use $lean-setup only when explicitly asked to audit, install, or configure Lean 4 or its MCP servers."
+policy:
+  allow_implicit_invocation: false

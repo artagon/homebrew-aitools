@@ -1,0 +1,6 @@
+interface:
+  display_name: "Code Proof Setup"
+  short_description: "Run passive clean-room code-proof environment diagnostics and check restricted Nix boundaries"
+  default_prompt: "Use $code-proof-setup only when explicitly asked to inspect code-proof readiness or restricted opt-in setup."
+policy:
+  allow_implicit_invocation: false
