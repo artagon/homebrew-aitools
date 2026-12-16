@@ -36,7 +36,7 @@ Before upgrading Beads, [back up each store and coordinate the migration](README
 <!-- BEGIN ABOUT_INVENTORY -->
 <!-- Auto-generated from Formula/*.rb and Casks/*.rb by scripts/update-tap-docs.sh (and refreshed automatically by publish.yml). Do not edit manually. -->
 
-This tap currently packages **85** tools: **78** formulae (**77** bottled, **1** source-only) and **7** macOS casks.
+This tap currently packages **86** tools: **79** formulae (**78** bottled, **1** source-only) and **7** macOS casks.
 
 | Tool | Kind | Version | License | Bottles | Summary |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -50,6 +50,7 @@ This tap currently packages **85** tools: **78** formulae (**77** bottled, **1**
 | [`agentsync`](Formula/agentsync.rb) | Formula | `1.54.0` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [dallay/agentsync](https://github.com/dallay/agentsync) — Sync AI agent configurations and MCP servers via symbolic links |
 | [`aitools-skills`](Formula/aitools-skills.rb) | Formula | `0.1.1` | `Apache-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [artagon/aitools-skills](https://github.com/artagon/aitools-skills) — Offline-first Homebrew agent skill registrar for artagon/aitools |
 | [`arize-phoenix`](Formula/arize-phoenix.rb) | Formula | `23.0.0` | `Elastic-2.0` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [arize.com/docs/phoenix](https://arize.com/docs/phoenix) — Local-first OpenTelemetry AI observability and evaluation server |
+| [`artagon-skills-eval`](Formula/artagon-skills-eval.rb) | Formula | `0.2.0` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [artagon/artagon-skills-eval](https://github.com/artagon/artagon-skills-eval) — Subscription-first multi-CLI skill and harness evaluation suite |
 | [`ast-bro`](Formula/ast-bro.rb) | Formula | `4.10.0` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [aeroxy/ast-bro](https://github.com/aeroxy/ast-bro) — Code navigation, structural rewrites, and hybrid search CLI and MCP server |
 | [`ast-grep-mcp`](Formula/ast-grep-mcp.rb) | Formula | `0.0.2` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [spiritledsoftware/ast-grep-mcp](https://github.com/spiritledsoftware/ast-grep-mcp) — Local MCP server for ast-grep structural search and rewrites |
 | [`ast-grep-valhalla`](Formula/ast-grep-valhalla.rb) | Formula | `0.51.3` | `MIT` | `arm64_tahoe` · `arm64_linux` · `x86_64_linux` | [ast-grep.github.io](https://ast-grep.github.io/) — Code searching, linting, rewriting with a Valhalla-aware Java grammar |
