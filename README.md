@@ -71,9 +71,9 @@ brew install artagon/aitools/aitools-skills artagon/aitools/agentsync artagon/ai
   artagon/aitools/diagram-design artagon/aitools/printing-press-library
 
 # 5. Evaluation harnesses, workflow benchmarking, and OpenTelemetry observability:
-brew install artagon/aitools/inspect-ai artagon/aitools/waza artagon/aitools/mlflow \
-  artagon/aitools/langfuse-cli artagon/aitools/phoenix-cli artagon/aitools/arize-phoenix \
-  artagon/aitools/openlit artagon/aitools/agent-beacon
+brew install artagon/aitools/artagon-skills-eval artagon/aitools/inspect-ai artagon/aitools/waza \
+  artagon/aitools/mlflow artagon/aitools/langfuse-cli artagon/aitools/phoenix-cli \
+  artagon/aitools/arize-phoenix artagon/aitools/openlit artagon/aitools/agent-beacon
 
 # 6. Coding agents, subscription-only gateways, and AI learning companions:
 brew install artagon/aitools/magpie artagon/aitools/omp artagon/aitools/pi-agent-rust artagon/aitools/deeptutor
@@ -160,7 +160,7 @@ additional parsers. See the [Vale skills](plugins/artagon-vale/README.md) and
 
 ## Domain Taxonomy
 
-The tap organizes **85** tools (**78** formulae + **7** macOS casks) into **8** capability domains.
+The tap organizes **86** tools (**79** formulae + **7** macOS casks) into **8** capability domains.
 
 ```mermaid
 flowchart LR
@@ -169,7 +169,7 @@ flowchart LR
   D4["4. Skills, Personas & Design (10)"] --> D3
   D3 --> D6["6. Coding Agents & Companions (4)"]
   D7["7. Governance, Hooks & Build (7)"] --> D6
-  D6 --> D5["5. Eval & OTel Observability (8)"]
+  D6 --> D5["5. Eval & OTel Observability (9)"]
   D8["8. macOS Desktop Casks (7)"] -.-> D6
 ```
 
@@ -179,7 +179,7 @@ flowchart LR
 | **2** | [Agent Memory, Context Databases & Token Compression](#2-agent-memory-context-databases--token-compression) | 10 formulae | Knowledge graphs, memory, BM25 and vector document search, token compression |
 | **3** | [Multi-Agent Orchestration, Messaging & Workspaces](#3-multi-agent-orchestration-messaging--workspaces) | 12 formulae | Multi-agent control planes, agent mail, Tailscale MCP relays, NATS buses, multiplexers, Git worktrees, Beads task graphs |
 | **4** | [Agent Skills, Personas & Design Intelligence](#4-agent-skills-personas--design-intelligence) | 10 formulae | Tap skill registrar, skill managers/compilers/optimizers, OpenAPM skill packs, persona catalogs, UI/UX & diagram intelligence, Go CLI catalogs |
-| **5** | [Evaluation Harnesses & OpenTelemetry Observability](#5-evaluation-harnesses--opentelemetry-observability) | 8 formulae | Live agent eval harnesses, workflow benchmarks, versioned skill registries, local OTLP trace collectors, cross-harness telemetry & memory |
+| **5** | [Evaluation Harnesses & OpenTelemetry Observability](#5-evaluation-harnesses--opentelemetry-observability) | 9 formulae | Subscription-first skill/harness eval suite, live agent eval harnesses, workflow benchmarks, versioned skill registries, local OTLP trace collectors, cross-harness telemetry & memory |
 | **6** | [Coding Agents, Subscription Gateways & AI Companions](#6-coding-agents-subscription-gateways--ai-companions) | 4 formulae | Subscription-only OAuth routers, terminal coding agents without API-key spend, agent-native learning companions |
 | **7** | [Governance, Security Hooks, Templating & Build Speed](#7-governance-security-hooks-templating--build-speed) | 7 formulae | ADR governance, prose linting, secret-guarding hooks, sandboxed MiniJinja CLI/Python engines, content-addressed build caching, micro-benchmarking |
 | **8** | [macOS Native Desktop Casks](#8-macos-native-desktop-casks) | 7 casks | Signed and notarized macOS apps for terminals, automation, Markdown, personas, learning, design, and AI usage monitoring |
@@ -308,6 +308,7 @@ ripwire-agent-install --claude --hook                               # explicitly
 
 | Formula | Upstream & License | Binaries & Assets | Tap Build & Runtime Hardening |
 | :--- | :--- | :--- | :--- |
+| [`artagon-skills-eval`](Formula/artagon-skills-eval.rb) | [artagon/artagon-skills-eval](https://github.com/artagon/artagon-skills-eval) (`MIT`) | `harness-eval`, `skill-eval`, `skill-lint`, `skillopt-runner`, `harness-eval-nix-check`, `NOTICE`, `pkgshare/{skills,apm/artagon-skills-eval,schemas}` | Source `uv` Python `3.13` workspace wheel bundle (`waza` + `skillspec` adapters, `preserve_rpath`); subscription-only `skill-eval` default, loopback-default OTLP export, `DO_NOT_TRACK=1`/`PYTHONNOUSERSITE=1`/`PYTHONUTF8=1`, blocks `update`/`self-update`/`upgrade` (`exit 2`, stopping scan at `--`), stages passive skills and clean OpenAPM package; see [agent guide](docs/packages/artagon-skills-eval/AGENTS.md) |
 | [`inspect-ai`](Formula/inspect-ai.rb) | [UKGovernmentBEIS/inspect_ai](https://github.com/UKGovernmentBEIS/inspect_ai) (`MIT`) | `inspect` bundling `inspect-swe` (`0.3.0`) + `inspect-mlflow` (`0.9.0`) | Source `uv` Python `3.13` wheel bundle with `mcp`, `anthropic`, `openai`, and `google-genai`; exports `MLFLOW_DISABLE_TELEMETRY=true` |
 | [`waza`](Formula/waza.rb) | [microsoft/waza](https://github.com/microsoft/waza) (`MIT`) | `waza` + embedded SPA, completions, `pkgshare/skills` | Source Vite/React + Go build (`PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`); exports `WAZA_NO_UPDATE_CHECK=1` and blocks `waza update` (`exit 2`) |
 | [`mlflow`](Formula/mlflow.rb) | [mlflow/mlflow](https://github.com/mlflow/mlflow) (`Apache-2.0`) | `mlflow` (`mcp run`, `skills`), `mlflow-codex`, `mlflow-claude-code`, `pkgshare/skills` | Source Yarn 4 React UI + TypeScript agent CLIs + `uv` `mlflow[mcp]`; exports `MLFLOW_DISABLE_TELEMETRY=true` and `DO_NOT_TRACK=true` |
@@ -683,6 +684,7 @@ Hashline uses `$(brew --prefix artagon/aitools/hashline)/share/hashline/`.
 | `squeez` | `skills/squeez/`, `apm/squeez/{apm.yml,skills/}`, `plugins/artagon-squeez/` | `aitools-skills sync --tap artagon/aitools --formula squeez` or `apm install` |
 | `agent-beacon` | `skills/beacon-{setup,memory-recall,memory-distill,memory-promote,lens-create,session-handoff}`, `apm/agent-beacon/{apm.yml,skills/}`, `plugins/artagon-agent-beacon/`, `rules/` | `aitools-skills sync --tap artagon/aitools --formula agent-beacon`, `beacon rules add`, or `apm install` |
 | `cairn` | `skills/tsec-actions/SKILL.md`, `examples/dispatch*.yaml`, `docs/specs/` | Symlink skill or pass `--config` to `cairn dispatch` |
+| `artagon-skills-eval` | `skills/harness-eval{,-author,-trace}`, `apm/artagon-skills-eval/{apm.yml,skills/}`, `schemas/` | `aitools-skills sync --tap artagon/aitools --formula artagon-skills-eval`, `apm install`, or native CLI plugin install from `artagon/artagon-skills-eval` |
 | `waza` | `skills/{waza,waza-interactive}` | Symlink or `agentsync` / `skillfile` |
 | `skillopt` | `plugins/{claude-code,codex,copilot}`, `configs/` | Symlink plugin or reference sample configs |
 | `pi-agent-rust` | `skills/pi-agent-rust`, `examples/subscription-only/` | Symlink from `share/pi-agent-rust/skills` |
