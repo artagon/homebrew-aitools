@@ -16,6 +16,7 @@ or [`scripts/verify-provenance.sh`](../../scripts/verify-provenance.sh).
 | `deeptutor` | Formula + Cask | 6 (AI Companions) · 8 (macOS Casks) | [`docs/packages/deeptutor/AGENTS.md`](deeptutor/AGENTS.md) |
 | `diagram-design` | Formula | 4 (Design Intelligence) | [`docs/packages/diagram-design/AGENTS.md`](diagram-design/AGENTS.md) |
 | `headroom-zantos` | Cask | 8 (macOS Casks) | [`docs/packages/headroom-zantos/AGENTS.md`](headroom-zantos/AGENTS.md) |
+| `lean-probe` | Formula | 1 (Code Intelligence) | [`docs/packages/lean-probe/AGENTS.md`](lean-probe/AGENTS.md) |
 | `open-design` | Cask | 8 (macOS Casks) | [`docs/packages/open-design/AGENTS.md`](open-design/AGENTS.md) |
 | `openviking` | Formula | 2 (Memory & Context DBs) | [`docs/packages/openviking/AGENTS.md`](openviking/AGENTS.md) |
 | `paperclip` | Formula | 3 (Multi-Agent Orchestration) | [`docs/packages/paperclip/AGENTS.md`](paperclip/AGENTS.md) |

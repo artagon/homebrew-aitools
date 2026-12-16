@@ -15,7 +15,7 @@ Live formula and macOS cask definitions, upstream versions, SHA-256 checksums, a
 
 ## Capability Domains
 
-1. **Code Intelligence, Valhalla Java AST & Safe Editing** (`25` formulae) — language servers for Rust, Python, Go, TypeScript, Java, and prose, plus structural review, rewrites, call graphs, code search, and hash-anchored editing
+1. **Code Intelligence, Valhalla Java AST & Safe Editing** (`26` formulae) — language servers for Rust, Python, Go, TypeScript, Java, and prose, Lean 4 formal proof feedback MCP, plus structural review, rewrites, call graphs, code search, and hash-anchored editing
 2. **Agent Memory, Context Databases & Token Compression** (`10` formulae) — local knowledge graphs, cross-session memory, BM25 and vector retrieval for Markdown and mixed document collections, and CLI output compression
 3. **Multi-Agent Orchestration, Messaging & Workspaces** (`12` formulae) — multi-agent control planes, agent mail servers, Tailscale MCP relays, pub/sub NATS buses, terminal session multiplexers, Git worktrees, and Beads task graphs
 4. **Agent Skills, Personas & Design Intelligence** (`10` formulae) — tap skill registrar (`aitools-skills`), skill managers/compilers/optimizers, native OpenAPM (`pkgshare/apm/<formula>/`) skill packs, multi-division persona catalogs, UI/UX & editorial diagram intelligence, and generated Go CLI catalogs

@@ -160,11 +160,11 @@ additional parsers. See the [Vale skills](plugins/artagon-vale/README.md) and
 
 ## Domain Taxonomy
 
-The tap organizes **83** tools (**76** formulae + **7** macOS casks) into **8** capability domains.
+The tap organizes **84** tools (**77** formulae + **7** macOS casks) into **8** capability domains.
 
 ```mermaid
 flowchart LR
-  D1["1. Code Intelligence (25)"] --> D2["2. Memory & Context (10)"]
+  D1["1. Code Intelligence (26)"] --> D2["2. Memory & Context (10)"]
   D2 --> D3["3. Multi-Agent Runtime (12)"]
   D4["4. Skills, Personas & Design (10)"] --> D3
   D3 --> D6["6. Coding Agents & Companions (4)"]
@@ -175,7 +175,7 @@ flowchart LR
 
 | Layer | Domain | Kind & Count | Primary Role |
 | :--- | :--- | :--- | :--- |
-| **1** | [Code Intelligence, Valhalla Java AST & Safe Editing](#1-code-intelligence-valhalla-java-ast--safe-editing) | 25 formulae | Language servers, structural review and rewrites, call graphs, code search, hash-anchored editing |
+| **1** | [Code Intelligence, Valhalla Java AST & Safe Editing](#1-code-intelligence-valhalla-java-ast--safe-editing) | 26 formulae | Language servers, formal verification MCP servers, structural review and rewrites, call graphs, code search, hash-anchored editing |
 | **2** | [Agent Memory, Context Databases & Token Compression](#2-agent-memory-context-databases--token-compression) | 10 formulae | Knowledge graphs, memory, BM25 and vector document search, token compression |
 | **3** | [Multi-Agent Orchestration, Messaging & Workspaces](#3-multi-agent-orchestration-messaging--workspaces) | 12 formulae | Multi-agent control planes, agent mail, Tailscale MCP relays, NATS buses, multiplexers, Git worktrees, Beads task graphs |
 | **4** | [Agent Skills, Personas & Design Intelligence](#4-agent-skills-personas--design-intelligence) | 10 formulae | Tap skill registrar, skill managers/compilers/optimizers, OpenAPM skill packs, persona catalogs, UI/UX & diagram intelligence, Go CLI catalogs |
@@ -217,6 +217,7 @@ flowchart LR
 | [`typescript`](Formula/typescript.rb) | [microsoft/TypeScript](https://github.com/microsoft/TypeScript) (`Apache-2.0`) | `tsc`, `tsc --lsp --stdio` | Pinned native TypeScript 7 release with standard library declarations. |
 | [`jdtls`](Formula/jdtls.rb) | [eclipse-jdtls/eclipse.jdt.ls](https://github.com/eclipse-jdtls/eclipse.jdt.ls) (`EPL-2.0`) | `jdtls` | Pinned upstream milestone distribution and isolated OpenJDK server runtime. |
 | [`java-index`](Formula/java-index.rb) | [slgobinath/java-index](https://github.com/slgobinath/java-index) (`Apache-2.0`) | `jindex lsp`, `jindex mcp`, `java-index` | Pinned native relay and JAR. Shares an index through a local Unix socket. |
+| [`lean-probe`](Formula/lean-probe.rb) | [epfl-lara/LeanProbe](https://github.com/epfl-lara/LeanProbe) (`MIT`) | `lean-probe` CLI + `lean-probe mcp` + `pkgshare/skills/lean-probe/SKILL.md` | Source `uv` Python `3.13` build (`preserve_rpath`); fail-closed offline REPL start (`LEAN_PROBE_ALLOW_REPL_DOWNLOAD=0`, `LEAN_PROBE_AUTO_BUILD=0`), side-effect-free `LeanInteract` import (`stderr` Rich logs), `ELAN_GITHUB_TOKEN_SOURCE=none`, loopback-only `--host` & self-updater blocks (`exit 2`); see [agent guide](docs/packages/lean-probe/AGENTS.md) |
 
 <details>
 <summary><strong>JDK 28 Valhalla Java syntax (`tree-sitter-java-valhalla`) & Ripwire CLI installer details</strong></summary>
@@ -625,6 +626,7 @@ project root. Limit each client to the tools and paths required for its task.
 | `meme` | stdio / HTTP | `"$PREFIX/opt/meme/bin/meme" mcp` | The default HTTP host is localhost. |
 | `gopls` | stdio | `"$PREFIX/opt/gopls/bin/gopls" mcp` | Go rename returns a reviewable diff. |
 | `java-index` | stdio | `"$PREFIX/opt/java-index/bin/jindex" mcp --root <path>` | Shares the Java index with the LSP through a Unix socket. |
+| `lean-probe` | stdio | `"$PREFIX/opt/lean-probe/bin/lean-probe" mcp` | Offline-first warm Lean 4 REPL feedback (`LEAN_PROBE_ALLOW_REPL_DOWNLOAD=0`, `LEAN_PROBE_AUTO_BUILD=0`); requires `elan-init` and pre-staged local REPL unless opted in |
 | `squeez` | stdio | `"$PREFIX/opt/squeez/bin/squeez" mcp` | Read-only CLI output token compressor |
 | `agent-mail` | stdio / HTTP | `"$PREFIX/opt/agent-mail/bin/mcp-agent-mail"` | Or `"$PREFIX/opt/agent-mail/bin/am" serve-http` |
 | `agent-tincan` | stdio | `"$PREFIX/opt/agent-tincan/bin/tincan" mcp` | Tailscale-based multi-agent relay, messaging, and task MCP bridge |
@@ -666,6 +668,7 @@ Hashline uses `$(brew --prefix artagon/aitools/hashline)/share/hashline/`.
 | `ripwire` | `skills/ripwire-*`, `apm/ripwire/{apm.yml,skills/}`, `hooks/*` | `ripwire-agent-install --claude --codex --agy --opencode --gemini --qwen`, `aitools-skills sync --tap artagon/aitools --formula ripwire`, or `apm install` |
 | `entire-graph` | `skills/entire-graph-{search,diff,setup,stats}`, `apm/entire-graph/{apm.yml,skills/}`, `plugins/artagon-entire-graph/`, `hooks/hooks.json`, `.claude-plugin/`, `scripts/` | Opt-in `entire-graph setup --repo .`, `aitools-skills sync --tap artagon/aitools --formula entire-graph`, or `apm install` |
 | `hashline` | `skills/hashline/SKILL.md` | Symlink or `agentsync` / `skillfile` |
+| `lean-probe` | `skills/lean-probe/SKILL.md` | `lean-probe install-skill --print` or symlink from `share/lean-probe/skills/lean-probe` |
 | `minijinja-cli` | `skills/minijinja-cli/SKILL.md`, `apm/minijinja-cli/{apm.yml,skills/}`, `plugins/artagon-minijinja/` (passive shared plugin) | `aitools-skills sync --tap artagon/aitools --formula minijinja-cli`, `apm install`, or symlink |
 | `python-minijinja` | `skills/minijinja-python/SKILL.md`, `apm/python-minijinja/{apm.yml,skills/}`, `plugins/artagon-minijinja/` (passive shared plugin) | `aitools-skills sync --tap artagon/aitools --formula python-minijinja`, `apm install`, or symlink |
 | `adrkit` | `skills/` (`decision-memory`, ADR workflows) | Symlink or `agentsync` / `skillfile` |
