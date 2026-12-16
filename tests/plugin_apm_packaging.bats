@@ -1044,16 +1044,20 @@ RUBY
   [ -f "${codex_mp}" ]
   [ -f "${copilot_mp}" ]
 
+  local expected_count=""
+  expected_count="$(expected_plugins | wc -l | tr -d '[:space:]')"
+  [ "${expected_count}" -ge 1 ]
+
   local apm_json=""
   apm_json="$("${PLUGIN_RUBY_BIN}" -ryaml -rjson -e 'puts JSON.generate(YAML.safe_load(File.read(ARGV[0])))' "${apm_yml}")"
 
-  jq -e '
+  jq -e --argjson expected_count "${expected_count}" '
     .name == "artagon-aitools"
     and .license == "MIT"
     and (has("targets") | not)
     and (has("dependencies") | not)
     and (.marketplace.outputs | has("claude") and has("codex") and has("copilot"))
-    and (.marketplace.packages | type == "array" and length == 17)
+    and (.marketplace.packages | type == "array" and length == $expected_count)
   ' <<<"${apm_json}" >/dev/null
 
   local plugins_canonical="" apm_canonical="" claude_canonical="" codex_canonical="" copilot_canonical="" plugins_no_ver=""
@@ -1069,18 +1073,18 @@ RUBY
     jq '.plugins | map({name: .name, source: .source, version: .version}) | sort_by(.name)' \
       "${claude_mp}"
   )"
-  jq -e '
+  jq -e --argjson expected_count "${expected_count}" '
     .name == "artagon-aitools"
-    and (.plugins | type == "array" and length == 17)
+    and (.plugins | type == "array" and length == $expected_count)
     and ([.plugins[].source.source] | all(. == "local"))
   ' "${codex_mp}" >/dev/null
   codex_canonical="$(
     jq '.plugins | map({name: .name, source: .source.path}) | sort_by(.name)' \
       "${codex_mp}"
   )"
-  jq -e '
+  jq -e --argjson expected_count "${expected_count}" '
     .name == "artagon-aitools"
-    and (.plugins | type == "array" and length == 17)
+    and (.plugins | type == "array" and length == $expected_count)
   ' "${copilot_mp}" >/dev/null
   copilot_canonical="$(
     jq '.plugins | map({name: .name, source: .source, version: .version}) | sort_by(.name)' \
