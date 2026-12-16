@@ -11,6 +11,13 @@ class ArtagonSkillsEval < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/artagon-skills-eval-0.2.0"
+    sha256 cellar: :any, arm64_tahoe:  "805ad17e2e96e1ff9e802caaf22735eaa2cda1d59b3385c32567059078c32ceb"
+    sha256 cellar: :any, arm64_linux:  "7eabe44e2819f6710f48589ed62b343bf20fd93f5993102506f0c01fab15bde9"
+    sha256 cellar: :any, x86_64_linux: "139d8e052977d4d3794378576060187015172dc72a2e69ede6762aea4e36bdd2"
+  end
+
   depends_on "uv" => :build
 
   on_linux do
