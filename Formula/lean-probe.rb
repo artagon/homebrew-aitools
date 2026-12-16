@@ -11,6 +11,13 @@ class LeanProbe < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/artagon/homebrew-aitools/releases/download/lean-probe-0.4.0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "cf471efd2d72eb37b196bbedbf54ef84c0354eb5dd4bc19603d12b5e4f52f001"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "9108ede46cac77591e4bdd6402a1e31a0811b556fb13e7127b8f663ad58d6b39"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "35d1bf2c526db095c5095b5d3a4359f0c2189ad841c3ec98a242b7acf8f09f40"
+  end
+
   depends_on "uv" => :build
 
   on_linux do
