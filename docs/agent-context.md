@@ -389,6 +389,64 @@ expected behavior. Keep them outside the distributed plugin directories.
   3. `tests/helpers/agent_install_helper.bash` pins the bundled installer SHA-256
      but not individual hook scripts.
 
+## Formal verification companion ecosystem
+
+Formal verification compilers, model checkers, theorem provers, pinned SMT
+solvers, and formal-language Tree-sitter grammars are split across three
+coordinated repositories under the Artagon formal policy
+(`RESTRICTED=allow`, `TLAPS=mirror`, `DAFNY=interim-pin`, `CACHE=enabled`):
+
+- **`artagon/homebrew-aitools` (this tap)**:
+  - Ships AI-agent MCP servers and skill evaluation tools: `lean-lsp-mcp`
+    (`0.33.0`), `lean-probe` (`0.4.0`), and `artagon-skills-eval` (`0.2.0`).
+  - Hosts the four formal OpenAPM plugins (`artagon-dafny`, `artagon-lean`,
+    `artagon-tlaplus`, and `artagon-code-proof`, registered across `apm.yml`
+    and all three marketplace manifests) including 21 structural `ast-grep`
+    anti-cheat rules verified via `tests/plugin-evals/run-ast-grep-tests.sh`.
+- **`artagon/homebrew-formal` (`artagon/formal`)**:
+  - Dedicated Homebrew tap shipping **15** bottled formulae across 4 capability
+    layers for `arm64_tahoe`, `arm64_linux`, and `x86_64_linux` (45 attested
+    bottles total):
+    1. Native Non-JVM TLA+: `manyan`, `tla-rs`, `tlaplus-tlx`, `tlauc`
+    2. JVM & Proof TLA+: `apalache`, `tlaplus`, `tlapm-mcp`, `tlaps`
+    3. Dafny & Pinned SMT Solvers: `dafny`, `z3@4.16`
+    4. Tree-sitter Grammars for Formal Languages: `tree-sitter-dafny`,
+       `tree-sitter-lean`, `tree-sitter-quint`, `tree-sitter-tlaplus`,
+       `tree-sitter-tlaplus-cfg`
+  - Signs bottles exclusively via
+    `artagon/homebrew-formal/.github/workflows/sign-bottles.yml@refs/heads/main`
+    and verifies all 15 formulae end-to-end across all three platforms via
+    `.github/workflows/e2e.yml` (`tests/e2e/{run-provenance.sh,run-e2e.sh}`).
+- **`artagon/formal-nix`**:
+  - Multi-system Nix flake (`aarch64-darwin`, `aarch64-linux`, `x86_64-linux`)
+    shipping **19** unrestricted packages (`packages.<system>.*`,
+    `overlays.default`), **8** non-restricted `devShells` (`default`, `formal`,
+    `dafny`, `dafny-full`, `lean`, `lean-hermetic`, `tlaplus`, `tlaplus-proof`),
+    **4** starter templates (`dafny`, `lean-lake`, `tlaplus`, `formal-all`), and
+    **10** offline `nix flake check` suites.
+  - Exposes Meta Superintelligence Labs' restricted-license tools
+    (`lhl`, `x86_64-linux`-only `proofcert`, `code-proof`, `code-proof-shell`)
+    strictly under `legacyPackages.<system>.restricted.*` (opt-in only; audited
+    by `checks/templates.nix` transitive `exportReferencesGraph` to ensure zero
+    restricted paths leak into non-restricted shells or main-only binary cache
+    pushes).
+
+### Recorded final and deferred scope
+
+- **TLAPS immutable mirror (`TLAPS=mirror`)**: `tlaps` (`1.6.0-pre.20261216`) is
+  pinned to immutable release mirror `mirror-tlapm-2026.12.16` on
+  `artagon/homebrew-formal` until upstream `tlaplus/tlapm` tags an immutable
+  `v1.6.0` release.
+- **Dafny `.NET 10` interim pin (`DAFNY=interim-pin`)**: `dafny`
+  (`4.11.1-20261216`, commit `3d72786e`) is pinned with keg-only `z3@4.16`
+  (`4.16.0`) and `livecheck skip` until upstream `dafny-lang/dafny` cuts its
+  first tagged `.NET 10` release.
+- **Upstream-owned / single-ecosystem tools (intentional non-duplication)**:
+  Lean 4's `elan` toolchain manager stays upstream (`homebrew/core` / `nixpkgs`)
+  while Lean MCP servers ship in `artagon/aitools`; `quint` (`0.33.1`, wired to
+  hardened `apalache 0.63.0`) is packaged in `artagon/formal-nix` rather than
+  duplicated as a Node formula in `artagon/homebrew-formal`.
+
 Use [the integration suite](../tests/README.md), [structural ast-grep rules](ast-grep.md),
 and [repository tool boundaries](../TOOLS.md) to validate wrapper and formula changes
 with real payloads. Verify installation, upgrade, permissions, and `test do`
