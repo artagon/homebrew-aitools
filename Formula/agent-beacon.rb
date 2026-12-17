@@ -1,8 +1,8 @@
 class AgentBeacon < Formula
   desc "Local-first cross-harness agent telemetry, memory, and MCP server"
   homepage "https://github.com/Asymptote-Labs/agent-beacon"
-  url "https://github.com/Asymptote-Labs/agent-beacon/archive/refs/tags/v1.4.1.tar.gz"
-  sha256 "dd9a265864e847bea865c7fa417a20d67a523a771c4f0326cb20b7d7ac38ac75"
+  url "https://github.com/Asymptote-Labs/agent-beacon/archive/refs/tags/v1.4.7.tar.gz"
+  sha256 "303d266d649e9e978822afd30c9ce51d8c8b1bf0118eb5a6c6350562ddc8412f"
   license "MIT"
   head "https://github.com/Asymptote-Labs/agent-beacon.git", branch: "main"
 
@@ -22,8 +22,8 @@ class AgentBeacon < Formula
   depends_on "go" => :build
 
   resource "artagon-plugins" do
-    url "https://github.com/artagon/homebrew-aitools/archive/7a04fec41a826bba862754a81cf28a21558f38e4.tar.gz"
-    sha256 "7e574c095bc34c245eaa1173ff7df479344f437f6542e878269e90794cf914cc"
+    url "https://github.com/artagon/homebrew-aitools/archive/72b2173b3024cb62d07b7dac6b07495b20f748b9.tar.gz"
+    sha256 "af0722ef0f0b6269fae48274b80db1e516bbaccfdffd05fa5b99fa92c1eaefbb"
   end
 
   resource "opentelemetry-collector-builder" do
