@@ -292,6 +292,25 @@ case_docs_only_pr() {
   assert_output_eq "$out_tap_docs_test" needs_homebrew_in_lint "true"
   assert_output_eq "$out_tap_docs_test" run_lint_job "true"
 
+  # scripts/assemble-readme.sh change triggers brew style, ast-grep, and tap docs completeness checks.
+  local out_assemble_script="$BATS_TEST_TMPDIR/out-assemble-script.txt"
+  git -C "$repo" checkout -q -b assemble-readme-pr "$base_sha"
+  mkdir -p "$repo/scripts"
+  printf '#!/usr/bin/env bash\n' >"$repo/scripts/assemble-readme.sh"
+  git -C "$repo" add scripts/assemble-readme.sh
+  git -C "$repo" commit -q -m "chore: update assemble-readme.sh"
+  head_sha="$(git -C "$repo" rev-parse HEAD)"
+
+  run_plan_in_repo "$shell_bin" "$repo" "$out_assemble_script" \
+    EVENT_NAME=pull_request BASE_SHA="$base_sha" HEAD_SHA="$head_sha"
+
+  assert_output_eq "$out_assemble_script" has_formulae "false"
+  assert_output_eq "$out_assemble_script" run_brew_style "true"
+  assert_output_eq "$out_assemble_script" run_ast_grep "true"
+  assert_output_eq "$out_assemble_script" run_tap_docs_check "true"
+  assert_output_eq "$out_assemble_script" needs_homebrew_in_lint "true"
+  assert_output_eq "$out_assemble_script" run_lint_job "true"
+
   # Non-Markdown non-code file change outside docs/ skips the entire lint job and Homebrew setup.
   local out_plain_txt="$BATS_TEST_TMPDIR/out-plain-txt.txt"
   git -C "$repo" checkout -q -b plain-txt-pr "$base_sha"

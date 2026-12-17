@@ -1,0 +1,132 @@
+{
+  "schema": "artagon-tap-taxonomy/v1",
+  "flowchart_edges": [
+    ["1", "-->", "3"],
+    ["2", "-->", "1"],
+    ["3", "-->", "4"],
+    ["5", "-->", "4"],
+    ["4", "-->", "7"],
+    ["8", "-->", "7"],
+    ["7", "-->", "6"],
+    ["9", "-.->", "7"]
+  ],
+  "domains": [
+    {
+      "layer": 1,
+      "id": "code-search-ast-editing",
+      "title": "Code Search, Structural AST & Safe Editing",
+      "anchor": "1-code-search-structural-ast--safe-editing",
+      "short_label": "1. Code Search, AST & Editing",
+      "kind": "formula",
+      "role": "Valhalla Java AST analyzers, call graphs, structural Git review, trigram/semantic code search, and hash-anchored or Tree-sitter safe editing MCP servers",
+      "about_summary": "Valhalla-aware Java AST analyzers, codebase call graphs, structural Git review, trigram/hybrid code search, and hash-anchored or staged Tree-sitter editing CLI/MCP servers",
+      "quick_start_comment": "1. Code search, Valhalla Java AST, call graphs, and safe editing:",
+      "before_table_include": "",
+      "after_table_include": "docs/catalog/partials/valhalla-ripwire-details.md"
+    },
+    {
+      "layer": 2,
+      "id": "language-servers-formal",
+      "title": "Language Servers & Formal Proof Bridges",
+      "anchor": "2-language-servers--formal-proof-bridges",
+      "short_label": "2. Language Servers & Formal",
+      "kind": "formula",
+      "role": "Local stdio LSPs for Rust, Python, Go, TypeScript, Java, and prose, plus Lean 4 theorem-proving LSP and warm-REPL MCP servers",
+      "about_summary": "stdio language servers for Rust, Python, Go, TypeScript, Java, and prose, plus local-first Lean 4 LSP and warm-REPL formal proof MCP servers",
+      "quick_start_comment": "2. Language servers (Rust, Python, Go, TypeScript, Java, prose) and Lean 4 formal proof MCPs:",
+      "before_table_include": "",
+      "after_table_include": ""
+    },
+    {
+      "layer": 3,
+      "id": "memory-documents-compression",
+      "title": "Agent Memory, Document Search & Token Compression",
+      "anchor": "3-agent-memory-document-search--token-compression",
+      "short_label": "3. Memory, Docs & Compression",
+      "kind": "formula",
+      "role": "Local knowledge graphs, cross-session agent memory, BM25/vector Markdown & document retrieval, and CLI output token compression",
+      "about_summary": "local knowledge graphs, cross-session memory, BM25 and vector retrieval for Markdown and mixed document collections, and CLI output compression",
+      "quick_start_comment": "3. Agent memory, context databases, local document search, and token compression:",
+      "before_table_include": "",
+      "after_table_include": ""
+    },
+    {
+      "layer": 4,
+      "id": "orchestration-messaging-workspaces",
+      "title": "Multi-Agent Orchestration, Messaging & Workspaces",
+      "anchor": "4-multi-agent-orchestration-messaging--workspaces",
+      "short_label": "4. Multi-Agent Runtime",
+      "kind": "formula",
+      "role": "Multi-agent control planes, agent mail, Tailscale MCP relays, NATS buses, terminal multiplexers, Git worktrees, and Beads task graphs",
+      "about_summary": "multi-agent control planes, agent mail servers, Tailscale MCP relays, pub/sub NATS buses, terminal session multiplexers, Git worktrees, and Beads task graphs",
+      "quick_start_comment": "4. Multi-agent orchestration, messaging, workspaces, and Beads task graphs:",
+      "before_table_include": "docs/catalog/partials/beads-warning.md",
+      "after_table_include": ""
+    },
+    {
+      "layer": 5,
+      "id": "skills-personas-design",
+      "title": "Agent Skills, Personas & Design Intelligence",
+      "anchor": "5-agent-skills-personas--design-intelligence",
+      "short_label": "5. Skills, Personas & Design",
+      "kind": "formula",
+      "role": "Tap skill registrar, skill managers/compilers/optimizers, OpenAPM skill packs, persona catalogs, UI/UX & diagram intelligence, and generated Go CLI catalogs",
+      "about_summary": "tap skill registrar (`aitools-skills`), skill managers/compilers/optimizers, native OpenAPM (`pkgshare/apm/<formula>/`) skill packs, multi-division persona catalogs, UI/UX & editorial diagram intelligence, and generated Go CLI catalogs",
+      "quick_start_comment": "5. Agent skills lifecycle, curated OpenAPM skill packs, personas, and design intelligence:",
+      "before_table_include": "",
+      "after_table_include": ""
+    },
+    {
+      "layer": 6,
+      "id": "evaluation-observability",
+      "title": "Evaluation Harnesses & OpenTelemetry Observability",
+      "anchor": "6-evaluation-harnesses--opentelemetry-observability",
+      "short_label": "6. Eval & OTel Observability",
+      "kind": "formula",
+      "role": "Subscription-first skill/harness eval suite, live agent eval harnesses, workflow benchmarks, versioned skill registries, local OTLP trace collectors, and cross-harness telemetry & memory",
+      "about_summary": "subscription-first multi-CLI skill/harness evaluation (`artagon-skills-eval`), live coding-agent trial runners, workflow/skill benchmarkers, versioned skill registries, and local OTLP trace collectors, cross-harness telemetry & memory, and workbenches",
+      "quick_start_comment": "6. Evaluation harnesses, workflow benchmarking, and OpenTelemetry observability:",
+      "before_table_include": "",
+      "after_table_include": "docs/catalog/partials/eval-openlit-details.md"
+    },
+    {
+      "layer": 7,
+      "id": "coding-agents-companions",
+      "title": "Coding Agents, Subscription Gateways & AI Companions",
+      "anchor": "7-coding-agents-subscription-gateways--ai-companions",
+      "short_label": "7. Coding Agents & Companions",
+      "kind": "formula",
+      "role": "Subscription-only OAuth routers, terminal coding agents without API-key spend, and agent-native learning companions",
+      "about_summary": "subscription-first OAuth routers, terminal coding agents without API-key spend, and agent-native learning companions",
+      "quick_start_comment": "7. Coding agents, subscription-only gateways, and AI learning companions:",
+      "before_table_include": "",
+      "after_table_include": "docs/catalog/partials/oauth-onboarding-details.md"
+    },
+    {
+      "layer": 8,
+      "id": "governance-hooks-build",
+      "title": "Governance, Security Hooks, Templating & Build Speed",
+      "anchor": "8-governance-security-hooks-templating--build-speed",
+      "short_label": "8. Governance, Hooks & Build",
+      "kind": "formula",
+      "role": "Prose linting, ADR governance, secret-guarding hooks, sandboxed MiniJinja CLI/Python engines, content-addressed build caching, and micro-benchmarking",
+      "about_summary": "ADR governance, Vale prose linting, credential-guarding hooks, sandboxed MiniJinja CLI and Python 3 template engines, content-addressed build caches, and statistical CLI benchmarking",
+      "quick_start_comment": "8. Governance, security hooks, templating, build caching, and micro-benchmarking:",
+      "before_table_include": "",
+      "after_table_include": ""
+    },
+    {
+      "layer": 9,
+      "id": "macos-desktop-casks",
+      "title": "macOS Native Desktop Casks",
+      "anchor": "9-macos-native-desktop-casks",
+      "short_label": "9. macOS Desktop Casks",
+      "kind": "cask",
+      "role": "Signed and notarized macOS apps for terminals, automation, Markdown, personas, learning, design, and AI usage monitoring",
+      "about_summary": "signed and notarized macOS apps for terminals, automation, Markdown, personas, learning, design, and AI usage monitoring",
+      "quick_start_comment": "9. macOS native desktop casks (override postflight defaults with HOMEBREW_* flags where supported):",
+      "before_table_include": "",
+      "after_table_include": "docs/catalog/partials/cask-env-flags-details.md"
+    }
+  ]
+}

@@ -153,7 +153,7 @@ version numbers so parallel formula pull requests do not conflict.
 ## Beads upgrades
 
 Homebrew upgrades the executable only. Before installing `bd` 1.4.0, follow
-the [backup and migration sequence](../README.md#3-multi-agent-orchestration-messaging--workspaces).
+the [backup and migration sequence](../README.md#4-multi-agent-orchestration-messaging--workspaces).
 Keep `BD_ALLOW_MIGRATE` and `BD_ALLOW_REMOTE_MIGRATE` unset. An operator must
 authorize the one-way migration. Only one clone migrates a Dolt remote.
 
@@ -351,17 +351,17 @@ expected behavior. Keep them outside the distributed plugin directories.
 - `publish.yml` runs `scripts/update-readme-bottles.sh` and `scripts/update-tap-docs.sh` after merging `bottle do`
   blocks so `README.md`'s fenced `TAP_BADGES`, `TAP_INVENTORY`, and `BOTTLE_PROVENANCE_TABLE` blocks and `ABOUT.md`'s
   fenced `ABOUT_INVENTORY` block stay synchronized with `Formula/*.rb` and `Casks/*.rb` without creating merge conflicts
-  across parallel formula PRs. Hand-maintained tap documentation (`README.md` Quick Start, Domain Taxonomy, Formula
-  Catalog by Domain, MCP Server Reference, `## Bundled Agent Skills & Plugins` `pkgshare` table, and
-  `### Repo-Hosted OpenAPM Tool Plugins` table; `ABOUT.md` capability domains and plugin catalog;
-  `docs/packages/README.md` / `docs/packages/<name>/AGENTS.md`; and `docs/agent-context.md`) must stay synchronized on
-  every formula, cask, skill, or plugin change. Because formula PRs must remain `Formula/*.rb`-only for
-  `publish.yml`'s `check_protected_paths` and atomic bottle publishing, land hand-written doc updates in a companion
-  non-formula docs PR (or in plugin PR A) right alongside the formula PR. `tests.yml` verifies
-  `./scripts/update-tap-docs.sh --check` and `bats --tap tests/tap_docs.bats` under `run_tap_docs_check` on `push` to
-  `main` and on PRs touching `README.md`, `ABOUT.md`, `AGENTS.md`, `docs/*`, `plugins/*`, `Casks/*`,
-  `tests/tap_docs.bats`, or the doc-updater scripts (and skips `Formula/*.rb`-only PRs so formula publishing never
-  deadlocks).
+  across parallel formula PRs. Per-package cards (`docs/packages/<name>/card.md` for formulae and
+  `docs/packages/<name>/cask-card.md` for casks) plus the 9-domain taxonomy (`docs/catalog/taxonomy.json`) are the
+  single source of truth for `README.md`'s Quick Start bundles, Domain Taxonomy, Formula Catalog by Domain, MCP Server
+  Reference, and bundled `pkgshare` table, `ABOUT.md`'s Capability Domains, and `docs/packages/README.md`. Run
+  `./scripts/assemble-readme.sh` to assemble those fenced blocks cleanly. Because formula PRs must remain
+  `Formula/*.rb`-only for `publish.yml`'s `check_protected_paths` and atomic bottle publishing, land new package cards,
+  optional `AGENTS.md` guides, and assembled doc updates in a companion non-formula docs PR (or in plugin PR A) right
+  alongside the formula PR. `tests.yml` verifies `./scripts/update-tap-docs.sh --check` and `bats --tap tests/tap_docs.bats`
+  (which also runs `./scripts/assemble-readme.sh --check` under both Bash 3.2 and Bash 5+) under `run_tap_docs_check` on
+  `push` to `main` and on PRs touching `README.md`, `ABOUT.md`, `AGENTS.md`, `docs/*`, `plugins/*`, `Casks/*`,
+  `tests/tap_docs.bats`, or the doc scripts (and skips `Formula/*.rb`-only PRs so formula publishing never deadlocks).
 - Multi-step CI logic lives in `scripts/ci/` (`common.sh` non-executable sourced
   `ci::*` library, `build-provenance-manifest.sh`, `stage-backfill.sh`,
   `sign-and-attest.sh`, `publish-bottles.sh`, and `verify-patch-policy.sh`) with
