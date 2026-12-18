@@ -1,10 +1,9 @@
 class Squeez < Formula
   desc "Token compressor and stdio MCP server for AI coding agents"
   homepage "https://github.com/claudioemmanuel/squeez"
-  url "https://github.com/claudioemmanuel/squeez/archive/refs/tags/v1.50.0.tar.gz"
-  sha256 "04ab618867d1cc7f8bc12dd00a1d3c2cef90b05efc3a679c72db5d0b4b1c2868"
+  url "https://github.com/claudioemmanuel/squeez/archive/refs/tags/v1.51.0.tar.gz"
+  sha256 "fe62fbadd7f90dce4b1f573983c965aac260125813751db4e5c87e3ed6c2a066"
   license "Apache-2.0"
-  revision 1
   head "https://github.com/claudioemmanuel/squeez.git", branch: "main"
 
   livecheck do
@@ -22,8 +21,8 @@ class Squeez < Formula
   depends_on "rust" => :build
 
   resource "artagon-plugins" do
-    url "https://github.com/artagon/homebrew-aitools/archive/a5991662d1904fae839527a0f184222967280c71.tar.gz"
-    sha256 "295342f5e14cdb13f3d7827f6a819d689622d902fe71213e4370d15d5609b9ca"
+    url "https://github.com/artagon/homebrew-aitools/archive/953aa557a35726c15efb6f1966d6d9c6fafa6bfc.tar.gz"
+    sha256 "9f7e91d5eb38f142317660551aa4ef5c738532f9d7eab60a33942a67de1872ed"
   end
 
   def install
