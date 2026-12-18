@@ -17,28 +17,28 @@ class Ty < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/astral-sh/ty/releases/download/1.4.0/ty-aarch64-apple-darwin.tar.gz"
-      sha256 "da95ca55f223889a881a1626369d627649fb89295bef5e9116ee866011f7e316"
+      url "https://github.com/astral-sh/ty/releases/download/1.5.0/ty-aarch64-apple-darwin.tar.gz"
+      sha256 "96d7d389ffea673a1e5e2c4123a47eb59ea5726af0ffa120f9f7e3925afc2d0b"
     end
     on_intel do
-      url "https://github.com/astral-sh/ty/releases/download/1.4.0/ty-x86_64-apple-darwin.tar.gz"
-      sha256 "39d5c84b3e09f443fa3af7b2a5440d53169c40e13252fdbfd8fe8920031aad6b"
+      url "https://github.com/astral-sh/ty/releases/download/1.5.0/ty-x86_64-apple-darwin.tar.gz"
+      sha256 "64919a4531c11e0af258d966fd0f87cb8e9db60d708885be50be695f2dce80ca"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/astral-sh/ty/releases/download/1.4.0/ty-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "b2185a4dff24defd8e21841d9767ccf6692649afcaaa5cc363c363cf7912de17"
+      url "https://github.com/astral-sh/ty/releases/download/1.5.0/ty-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "c36bc9968dcc9dd8788bd220eef0b3d988e9e160cb4326ef43fb2796466eddd2"
     end
     on_intel do
-      url "https://github.com/astral-sh/ty/releases/download/1.4.0/ty-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "73f8cb4e670ea6467568dc3d2314b8180794b32fe8cfa61e983465df8598dc15"
+      url "https://github.com/astral-sh/ty/releases/download/1.5.0/ty-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "de0fbbcdecc1de7c6afc6f27719e342786113836ee1dc493c998b5a311e95e2e"
     end
   end
 
   resource "LICENSE" do
-    url "https://raw.githubusercontent.com/astral-sh/ty/1.4.0/LICENSE"
+    url "https://raw.githubusercontent.com/astral-sh/ty/1.5.0/LICENSE"
     sha256 "860e3d7a86b84e6a7012c7a635fc64df475cebc6cce34dfeb73a5982ec58176c"
   end
 
