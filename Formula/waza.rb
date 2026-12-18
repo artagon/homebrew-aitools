@@ -1,8 +1,8 @@
 class Waza < Formula
   desc "Evaluate and benchmark AI agent workflows, custom agents, and skills"
   homepage "https://microsoft.github.io/waza/"
-  url "https://github.com/microsoft/waza/archive/refs/tags/v0.42.5.tar.gz"
-  sha256 "7e74b4fce1e1e3d70202f811923db1d59c08355cbb20217eb469456158812fc3"
+  url "https://github.com/microsoft/waza/archive/refs/tags/v0.42.7.tar.gz"
+  sha256 "6fe4418c1ba662d94d2e28f2f6a463fe5553de84532a3219792b3b5e496cc300"
   license "MIT"
   head "https://github.com/microsoft/waza.git", branch: "main"
 
