@@ -1,8 +1,8 @@
 class Ir < Formula
   desc "Local Markdown search with BM25, vector retrieval, and MCP"
   homepage "https://github.com/vlwkaos/ir"
-  url "https://github.com/vlwkaos/ir/archive/refs/tags/v0.19.3.tar.gz"
-  sha256 "3b2a445492b79e851767937c2147d0ba3d6cab1da52c29e7344485caf78a01b1"
+  url "https://github.com/vlwkaos/ir/archive/refs/tags/v0.19.4.tar.gz"
+  sha256 "af7c745eeb9386ac4d134f9beede1a484f7d44eb441f11095762542d7dca4941"
   license "MIT"
 
   livecheck do
