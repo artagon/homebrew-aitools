@@ -1,8 +1,8 @@
 class RsGopls < Formula
   desc "Rust language server for navigating and editing Go"
   homepage "https://github.com/o0olele/rs-gopls"
-  url "https://github.com/o0olele/rs-gopls/archive/refs/tags/v0.1.1.tar.gz"
-  sha256 "1abe48489e041b4401c5642c32a04bcb5e6eb6d1caa65e75da3c5c67bf47aa67"
+  url "https://github.com/o0olele/rs-gopls/archive/refs/tags/v0.1.3.tar.gz"
+  sha256 "ee5d1609ff75930ee4e5d119e18bd83de97c79d3c58821275127b76165d768e5"
   license any_of: ["MIT", "Apache-2.0"]
 
   livecheck do
