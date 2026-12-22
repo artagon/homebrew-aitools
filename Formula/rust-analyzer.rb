@@ -19,37 +19,37 @@ class RustAnalyzer < Formula
   on_macos do
     depends_on macos: :sequoia
     on_arm do
-      url "https://github.com/rust-lang/rust-analyzer/releases/download/2026-12-07/rust-analyzer-aarch64-apple-darwin.gz"
-      version "2026-12-07"
-      sha256 "47d30cff7d3437433e55f182fa60f44a5a71ae7133c177617140a59202adf2ae"
+      url "https://github.com/rust-lang/rust-analyzer/releases/download/2026-12-21/rust-analyzer-aarch64-apple-darwin.gz"
+      version "2026-12-21"
+      sha256 "eb71f5344cb3ab3c91ebd392390388d829c82fe2629a421871cc7247534aad7d"
     end
     on_intel do
-      url "https://github.com/rust-lang/rust-analyzer/releases/download/2026-12-07/rust-analyzer-x86_64-apple-darwin.gz"
-      version "2026-12-07"
-      sha256 "18a5a622ff6f14b01660d82636b5ea8fd65347099c0dddd10cf6876589c043da"
+      url "https://github.com/rust-lang/rust-analyzer/releases/download/2026-12-21/rust-analyzer-x86_64-apple-darwin.gz"
+      version "2026-12-21"
+      sha256 "fab6a5fbfcfd6acfd5367de920f25b2cc48a2be6fb20eb3e6a15afdd1db04bd1"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/rust-lang/rust-analyzer/releases/download/2026-12-07/rust-analyzer-aarch64-unknown-linux-gnu.gz"
-      version "2026-12-07"
-      sha256 "11f90183ce911c8f9485dd9edfefe56e8cba51fd5e92fef58b06f7c0ddaac174"
+      url "https://github.com/rust-lang/rust-analyzer/releases/download/2026-12-21/rust-analyzer-aarch64-unknown-linux-gnu.gz"
+      version "2026-12-21"
+      sha256 "4f541d0f7a0d2960bceb84429d4bf572ae50bc5aca9dc05034cb5529e3ab257d"
     end
     on_intel do
-      url "https://github.com/rust-lang/rust-analyzer/releases/download/2026-12-07/rust-analyzer-x86_64-unknown-linux-gnu.gz"
-      version "2026-12-07"
-      sha256 "d31e5f520870877b137d24ea24bc6764d4bc901758b95d84bbd2c5292da8bb9f"
+      url "https://github.com/rust-lang/rust-analyzer/releases/download/2026-12-21/rust-analyzer-x86_64-unknown-linux-gnu.gz"
+      version "2026-12-21"
+      sha256 "bd94a6cf8f3487179a19b5d3f398670ea21054b0e27c75ca69fae6f2dbd6c84c"
     end
   end
 
   resource "LICENSE-MIT" do
-    url "https://raw.githubusercontent.com/rust-lang/rust-analyzer/2026-12-07/LICENSE-MIT"
+    url "https://raw.githubusercontent.com/rust-lang/rust-analyzer/2026-12-21/LICENSE-MIT"
     sha256 "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
   end
 
   resource "LICENSE-APACHE" do
-    url "https://raw.githubusercontent.com/rust-lang/rust-analyzer/2026-12-07/LICENSE-APACHE"
+    url "https://raw.githubusercontent.com/rust-lang/rust-analyzer/2026-12-21/LICENSE-APACHE"
     sha256 "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
   end
 
