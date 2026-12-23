@@ -19,31 +19,31 @@ class ValeLs < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/vale-cli/vale-ls/releases/download/v0.6.0/vale-ls-aarch64-apple-darwin.zip"
-      sha256 "ff0ffde21a5f5505aa1fc5eeb31accc4b3867c4968df5ff1d8e7d86d970c754e"
+      url "https://github.com/vale-cli/vale-ls/releases/download/v0.6.2/vale-ls-aarch64-apple-darwin.zip"
+      sha256 "85eea22e035a0b2e2aa54dc72a7fa6eca4d7ffd4c57485241f95bd4ce56fd97e"
     end
 
     on_intel do
-      url "https://github.com/vale-cli/vale-ls/releases/download/v0.6.0/vale-ls-x86_64-apple-darwin.zip"
-      sha256 "af4885d9d844b327a2fdc42a1bae899a84fb51b5ac8b59081d00ad1eb418015a"
+      url "https://github.com/vale-cli/vale-ls/releases/download/v0.6.2/vale-ls-x86_64-apple-darwin.zip"
+      sha256 "2324412628482f93d8167daff0e940c546753620b08c9c4c5f8e6fefd02d217e"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/vale-cli/vale-ls/releases/download/v0.6.0/vale-ls-aarch64-unknown-linux-gnu.zip"
-      sha256 "52365d397d2935d5e2865b381689efcbf4bde00df29e787d35214868f92cca17"
+      url "https://github.com/vale-cli/vale-ls/releases/download/v0.6.2/vale-ls-aarch64-unknown-linux-gnu.zip"
+      sha256 "713608f32e9ce7857e6c580a8a1e32e78f62e23fc24367d6fde4112bb2ad99b7"
     end
 
     on_intel do
-      url "https://github.com/vale-cli/vale-ls/releases/download/v0.6.0/vale-ls-x86_64-unknown-linux-gnu.zip"
-      sha256 "1cf1c3dc56554b2fbf9df8795fa99e1cbf6abf76ab99e801346ee683ad18bc73"
+      url "https://github.com/vale-cli/vale-ls/releases/download/v0.6.2/vale-ls-x86_64-unknown-linux-gnu.zip"
+      sha256 "2ca3230dea5b113b6bb1547f4c48b6ec1387b16fb947daa46f679522fc1bc3fe"
     end
   end
 
   resource "license-source" do
-    url "https://github.com/vale-cli/vale-ls/archive/refs/tags/v0.6.0.tar.gz"
-    sha256 "0645f643ba6d1c5b5d641a100a0d7135661fada60a630f38032812959806f4e5"
+    url "https://github.com/vale-cli/vale-ls/archive/refs/tags/v0.6.2.tar.gz"
+    sha256 "6bbc5fb2628106eaad6fa4930698ac349341333559ef960317c46f2fbec70bc6"
   end
 
   deny_network_access!
