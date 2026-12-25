@@ -1,8 +1,8 @@
 class AgentTincan < Formula
   desc "Tailscale-based relay and MCP bridge for AI agent collaboration"
   homepage "https://agenttincan.com"
-  url "https://github.com/mvanhorn/agent-tincan/archive/refs/tags/v0.36.0.tar.gz"
-  sha256 "3c13c75a4739338e7d48a4150c0344d86560ade6713d5e7448b373be99f49151"
+  url "https://github.com/mvanhorn/agent-tincan/archive/refs/tags/v0.37.0.tar.gz"
+  sha256 "bb2f0b3cca19c7bf2b190a1d42bc731168a0a38827f05830bf003b987d4ee264"
   license "MIT"
   head "https://github.com/mvanhorn/agent-tincan.git", branch: "main"
 
