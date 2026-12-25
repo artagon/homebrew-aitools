@@ -1,7 +1,7 @@
 class Openviking < Formula
   desc "Agent-native context database for AI memory, RAG, and skills"
   homepage "https://github.com/volcengine/OpenViking"
-  version "0.5.8"
+  version "0.6.0"
   license "AGPL-3.0-only"
 
   livecheck do
@@ -23,12 +23,12 @@ class Openviking < Formula
   # ragfs_python, C++ vectordb SIMD engine, and prebuilt Web Studio SPA).
   on_macos do
     on_arm do
-      url "https://files.pythonhosted.org/packages/29/a7/c21b3b10e786c9e3f36aac3756451b1285ca75ce037eed4a3405cddf4923/openviking-0.5.8-cp310-abi3-macosx_14_0_arm64.whl"
-      sha256 "a048f2698bc3fb712bcc7a39bf4c37559b6306507438a3e4bf52be4a84c30ecf"
+      url "https://files.pythonhosted.org/packages/1d/b3/5c4a5f08ed85f26e7f78c6acf76f92c46f9e8be4f6fc4e4d82880bdd066d/openviking-0.6.0-cp310-abi3-macosx_14_0_arm64.whl"
+      sha256 "fffa74894f9637d0976ac4f886ebd7704c3ede94fad99d6cc67561da0ec23eae"
     end
     on_intel do
-      url "https://files.pythonhosted.org/packages/37/47/c527dfbafb4961579f2f9a5e29d09e3310c81defccb9a10b726a6fd2736a/openviking-0.5.8-cp310-abi3-macosx_15_0_x86_64.whl"
-      sha256 "db1b92cb5b3ebae6a0888d3f18f081b3c46780cbe3e687e836dba23ccd3349c4"
+      url "https://files.pythonhosted.org/packages/60/fa/7055ed6f95f007d1075fd09bdf5a76e1cc343c6b92dc77f09552cb130830/openviking-0.6.0-cp310-abi3-macosx_15_0_x86_64.whl"
+      sha256 "07f46a0c72707b8be97a34b936fe69c51985b2110d16fd854f40549340e3b014"
     end
   end
 
@@ -38,12 +38,12 @@ class Openviking < Formula
     depends_on "zlib-ng-compat"
 
     on_arm do
-      url "https://files.pythonhosted.org/packages/3a/33/79722d6fd1c33bc444a3de52ed8de4e8614d44032df8d2c460d286a11fd2/openviking-0.5.8-cp310-abi3-manylinux_2_31_aarch64.whl"
-      sha256 "575934e7feb76dfc38bfeaf89d9dc547c46ee7f0401a17b2409e8a31961b4dd3"
+      url "https://files.pythonhosted.org/packages/1d/a9/fb53332812c16c389a6600662947216a2fd706b156daa69d8a8dc0fff86e/openviking-0.6.0-cp310-abi3-manylinux_2_31_aarch64.whl"
+      sha256 "68718139da4007dd7fe1af03a9f4e16a7fef78de42beef7b3aa2e49a8401951e"
     end
     on_intel do
-      url "https://files.pythonhosted.org/packages/6b/55/7957c6f9c1e3a1f275478325f01658bdee9651dcd860c3801a8978badddd/openviking-0.5.8-cp310-abi3-manylinux_2_31_x86_64.whl"
-      sha256 "c0d1c84678416b20e8ee69555371c0bb987ff193fc74c8bf3ea9e7d454833830"
+      url "https://files.pythonhosted.org/packages/e8/47/39db613d9597da1ca6b5410f31231a78e79d809c0e51214f352f1bfe19db/openviking-0.6.0-cp310-abi3-manylinux_2_31_x86_64.whl"
+      sha256 "33463a09aaad4e4eafad552b8540504fe2d0221ebec6cd4550c3c46a2d3d1c01"
     end
   end
 
@@ -52,8 +52,8 @@ class Openviking < Formula
   preserve_rpath
 
   resource "openviking-source" do
-    url "https://github.com/volcengine/OpenViking/archive/refs/tags/v0.5.8.tar.gz"
-    sha256 "28a321994b19b987149b23585a8fa1902699e5422341ea675303984efd1eda6b"
+    url "https://github.com/volcengine/OpenViking/archive/refs/tags/v0.6.0.tar.gz"
+    sha256 "df8b3bd8cef52bf016f3bf5ca56c066b3b63c6e65dff68eede9f6934e76e1a8b"
   end
 
   resource "openviking-sdk" do
