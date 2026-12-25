@@ -1,8 +1,8 @@
 class Openlit < Formula
   desc "OpenTelemetry collector CLI for AI coding agents"
   homepage "https://github.com/openlit/openlit"
-  url "https://github.com/openlit/openlit/archive/refs/tags/openlit-2.2.0.tar.gz"
-  sha256 "0405416faa140979f65062706dedd36eae6832e4a8477ce9ab8340c3bd721620"
+  url "https://github.com/openlit/openlit/archive/refs/tags/openlit-2.3.0.tar.gz"
+  sha256 "3a4af473dfb4d251d5450d4c7a91dfd927c6d278dc7959e2e757f53d3e6377dd"
   license "Apache-2.0"
   head "https://github.com/openlit/openlit.git", branch: "main"
 
