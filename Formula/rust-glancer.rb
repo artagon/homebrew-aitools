@@ -17,23 +17,23 @@ class RustGlancer < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/rust-glancer/rust-glancer/releases/download/v0.5.3/rust-glancer-aarch64-apple-darwin.tar.gz"
-      sha256 "f78965aeed1ec2449107b8e3040546e0388edac114db1e56bafdbd9c91aeee04"
+      url "https://github.com/rust-glancer/rust-glancer/releases/download/v0.6.0/rust-glancer-aarch64-apple-darwin.tar.gz"
+      sha256 "7b1c239b0bd0e08397147308bd5857e39b38b836bcdf2ba90e2e89caffd9460d"
     end
     on_intel do
-      url "https://github.com/rust-glancer/rust-glancer/releases/download/v0.5.3/rust-glancer-x86_64-apple-darwin.tar.gz"
-      sha256 "b6db15cb29270af69243fe188349c14ed7bcba1cc5b3fa35aedf6e327f93a0d1"
+      url "https://github.com/rust-glancer/rust-glancer/releases/download/v0.6.0/rust-glancer-x86_64-apple-darwin.tar.gz"
+      sha256 "50be2be9e2853083b846692bc390b3e0a640501862142260f86931c9684006f3"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/rust-glancer/rust-glancer/releases/download/v0.5.3/rust-glancer-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "f639d14ea04f6f269c6acc72635cc71d9a57e41562e6e7fc08e527d39877e9fd"
+      url "https://github.com/rust-glancer/rust-glancer/releases/download/v0.6.0/rust-glancer-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "510a6bcae20f49d39ecf0ea57a69d28384932e6fd4106f3585fcce78cdbca19d"
     end
     on_intel do
-      url "https://github.com/rust-glancer/rust-glancer/releases/download/v0.5.3/rust-glancer-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "9b17cbfec5143d36540339d6dfcfaf935ae4b061fa4ecdcc6188f1f0db1633d9"
+      url "https://github.com/rust-glancer/rust-glancer/releases/download/v0.6.0/rust-glancer-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "5127f2471a513e75ee31fc377029537d35a85d86e6c954e94395618caaa57c44"
     end
   end
 
