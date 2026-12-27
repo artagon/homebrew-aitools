@@ -1,8 +1,8 @@
 class Vale < Formula
   desc "Syntax-aware prose linter with official coding-agent plugins"
   homepage "https://vale.sh/"
-  url "https://github.com/vale-cli/vale/archive/refs/tags/v3.31.0.tar.gz"
-  sha256 "9c304571bedd8a244e4b2cc95b8ce591a40a0aa831add6bd3dc4a0dc4493892a"
+  url "https://github.com/vale-cli/vale/archive/refs/tags/v3.33.2.tar.gz"
+  sha256 "09d4ae08f1fe15278ed3a643d835f7d7d180e8c9ad208e4c72a1f96915827695"
   license "MIT"
 
   livecheck do
