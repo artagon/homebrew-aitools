@@ -17,23 +17,23 @@ class Projections < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/githubnext/projections/releases/download/v0.5.0/projections-cli-aarch64-apple-darwin.tar.xz"
-      sha256 "a5260d0236523d22c0746bb6154cf8affcab4d2d3eb322b31da37cf7cb173592"
+      url "https://github.com/githubnext/projections/releases/download/v0.13.0/projections-cli-aarch64-apple-darwin.tar.xz"
+      sha256 "fa3f1212b243a0dfbcb88345f9b2be25267140a98c1afce322647ac255adecf5"
     end
     on_intel do
-      url "https://github.com/githubnext/projections/releases/download/v0.5.0/projections-cli-x86_64-apple-darwin.tar.xz"
-      sha256 "45bb5f9a2d017a3e814dfbfd4e3e1d2c9f6d0e4dd5b5430d775dff20dc09e4ab"
+      url "https://github.com/githubnext/projections/releases/download/v0.13.0/projections-cli-x86_64-apple-darwin.tar.xz"
+      sha256 "ac940d5408c2bd8adf0a3a10757644e7b44a349e126e2b47773f86b73ecd8f9f"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/githubnext/projections/releases/download/v0.5.0/projections-cli-aarch64-unknown-linux-musl.tar.xz"
-      sha256 "68ab1577d21d66de3b8595a3c05ff04344908966e93004615bf16a9f2d777a2a"
+      url "https://github.com/githubnext/projections/releases/download/v0.13.0/projections-cli-aarch64-unknown-linux-musl.tar.xz"
+      sha256 "e2e2045eaf4d032dd65bd354886186a1c0ba5afc8182d66f2a09bfe3f8b38672"
     end
     on_intel do
-      url "https://github.com/githubnext/projections/releases/download/v0.5.0/projections-cli-x86_64-unknown-linux-musl.tar.xz"
-      sha256 "8956174cbc748556e7567ace484b48b1d524e62e7f826e7e5cd5090e27f20856"
+      url "https://github.com/githubnext/projections/releases/download/v0.13.0/projections-cli-x86_64-unknown-linux-musl.tar.xz"
+      sha256 "116cc60db0ba78955a2d063527b7f87d08c27c86c72edcd0c90ba262f3601c76"
     end
   end
 
