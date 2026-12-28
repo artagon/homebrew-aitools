@@ -1,8 +1,8 @@
 class Kache < Formula
   desc "Zero-copy, content-addressed build cache for Rust, C/C++, and CUDA"
   homepage "https://github.com/kunobi-ninja/kache"
-  url "https://github.com/kunobi-ninja/kache/archive/refs/tags/v2.5.1.tar.gz"
-  sha256 "fa718ce9d7cdd2cb4f4f56d1a90ebea8345edfd02ff7f276ab0a3242310d2c32"
+  url "https://github.com/kunobi-ninja/kache/archive/refs/tags/v2.6.1.tar.gz"
+  sha256 "3db44a173ee916d6e69283cfc311ec9c696cfc607170b776746a71d96e62f8d2"
   license "Apache-2.0"
   head "https://github.com/kunobi-ninja/kache.git", branch: "main"
 
