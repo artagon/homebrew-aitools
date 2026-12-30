@@ -1,8 +1,8 @@
 class InspectAi < Formula
   desc "Agentic LLM evaluation harness bundling Inspect SWE and MLflow hooks"
   homepage "https://inspect.aisi.org.uk/"
-  url "https://github.com/UKGovernmentBEIS/inspect_ai/archive/refs/tags/0.3.297.tar.gz"
-  sha256 "1b7f64598fc31ad637ac4fc93f0e7d95e8d57bc15a240f02696d32cb793cf6c3"
+  url "https://github.com/UKGovernmentBEIS/inspect_ai/archive/refs/tags/0.3.299.tar.gz"
+  sha256 "82c057b11f72cf862e956bad5156686c021f445f5c78df5047555d49396f295a"
   license "MIT"
   head "https://github.com/UKGovernmentBEIS/inspect_ai.git", branch: "main"
 
