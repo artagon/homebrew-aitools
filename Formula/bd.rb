@@ -18,23 +18,23 @@ class Bd < Formula
   # Upstream release binaries embed the Dolt engine and link only system libraries.
   on_macos do
     on_arm do
-      url "https://github.com/gastownhall/beads/releases/download/v1.4.0/beads_1.4.0_darwin_arm64.tar.gz"
-      sha256 "2bb68c65ba44767c92c8958ad75faab36b0586da00825430c7fb0af252720039"
+      url "https://github.com/gastownhall/beads/releases/download/v1.5.0/beads_1.5.0_darwin_arm64.tar.gz"
+      sha256 "f6465569d18794221161a564e2062994a9e349a195a505f511351912375cd85e"
     end
     on_intel do
-      url "https://github.com/gastownhall/beads/releases/download/v1.4.0/beads_1.4.0_darwin_amd64.tar.gz"
-      sha256 "bbf73cc13c9c40ab5a298c47ad61166e36855b331689021ff25a10d4b22944d5"
+      url "https://github.com/gastownhall/beads/releases/download/v1.5.0/beads_1.5.0_darwin_amd64.tar.gz"
+      sha256 "6d2e13c6ad2d81a2c56995063a6507a6be3e27d673551a98667f2d2bfa0b7982"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/gastownhall/beads/releases/download/v1.4.0/beads_1.4.0_linux_arm64.tar.gz"
-      sha256 "aeeb3adf3bec5d6d85a682d6e45db42f674d0f874e4dd17b8cc75047dd233ad0"
+      url "https://github.com/gastownhall/beads/releases/download/v1.5.0/beads_1.5.0_linux_arm64.tar.gz"
+      sha256 "15f8bfdda6ecccc54ad9b7eb56752e9d4b476c625a60d2b4317a5b24c2ca63f0"
     end
     on_intel do
-      url "https://github.com/gastownhall/beads/releases/download/v1.4.0/beads_1.4.0_linux_amd64.tar.gz"
-      sha256 "aa15ed0645ad56ccccfb152d636c88877a3b8715c5c0c4a517da72dab0b81c5d"
+      url "https://github.com/gastownhall/beads/releases/download/v1.5.0/beads_1.5.0_linux_amd64.tar.gz"
+      sha256 "a228b6b53687bc4cf20b4af9b6519d8dec2e0032ca22715f6f9a1a0bdcccaffb"
     end
   end
 
