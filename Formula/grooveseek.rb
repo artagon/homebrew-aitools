@@ -1,8 +1,8 @@
 class Grooveseek < Formula
   desc "Local hybrid search and MCP for mixed document collections"
   homepage "https://github.com/alphabet-h/grooveseek"
-  url "https://github.com/alphabet-h/grooveseek/releases/download/v1.24.3/grooveseek-aarch64-apple-darwin.tar.xz"
-  sha256 "b83ce8921f670c07c5fce4223544e5966519261b4ccf5cda3217ba28a0699577"
+  url "https://github.com/alphabet-h/grooveseek/releases/download/v1.25.0/grooveseek-aarch64-apple-darwin.tar.xz"
+  sha256 "64e39a82e7e128420f608fdd51219992df737d27f3d6ac698f5cb2ab40fa08a0"
   license any_of: ["MIT", "Apache-2.0"]
 
   livecheck do
@@ -25,12 +25,12 @@ class Grooveseek < Formula
     depends_on "patchelf" => :build
     depends_on "openssl@3"
     on_arm do
-      url "https://github.com/alphabet-h/grooveseek/releases/download/v1.24.3/grooveseek-aarch64-unknown-linux-gnu.tar.xz"
-      sha256 "b97a33c9c91c10e2693a824e4573cca4024f24a5f6752095db23ba3bf46faa1f"
+      url "https://github.com/alphabet-h/grooveseek/releases/download/v1.25.0/grooveseek-aarch64-unknown-linux-gnu.tar.xz"
+      sha256 "93c2b602cba59ea68129865d1356056eb2a4435b5ad53f820fbea4449b48e4d5"
     end
     on_intel do
-      url "https://github.com/alphabet-h/grooveseek/releases/download/v1.24.3/grooveseek-x86_64-unknown-linux-gnu.tar.xz"
-      sha256 "f03e9494a0f62c2926c3b905ed415497827cd5e1cce0508dff75e2eb6b73b8fa"
+      url "https://github.com/alphabet-h/grooveseek/releases/download/v1.25.0/grooveseek-x86_64-unknown-linux-gnu.tar.xz"
+      sha256 "acb370e954768a170b05546478967921a211b76910aebfbd0f797a4579878fff"
     end
   end
 
