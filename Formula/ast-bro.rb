@@ -1,8 +1,8 @@
 class AstBro < Formula
   desc "Code navigation, structural rewrites, and hybrid search CLI and MCP server"
   homepage "https://github.com/aeroxy/ast-bro"
-  url "https://github.com/aeroxy/ast-bro/archive/refs/tags/4.10.0.tar.gz"
-  sha256 "0010aad2ce6dd0e40df7dc4f227d6257e1d6c0606e5b76b501ecdf4a20475b65"
+  url "https://github.com/aeroxy/ast-bro/archive/refs/tags/4.14.3.tar.gz"
+  sha256 "2dda84bab86480eaf98bc8843de368b53dedbd205df61b16eb29c48d9b2e47aa"
   license "MIT"
 
   livecheck do
