@@ -1,8 +1,8 @@
 class Autoswarm < Formula
   desc "Coordinate installed coding agents from one conversation"
   homepage "https://github.com/HKUDS/AutoSwarm"
-  url "https://github.com/HKUDS/AutoSwarm/archive/refs/tags/desk-v0.1.2.tar.gz"
-  sha256 "a5b19394f47cd5f60ae56fa575fcd2479b5a985747eb4c6c5ea9479db5cc6a01"
+  url "https://github.com/HKUDS/AutoSwarm/archive/refs/tags/desk-v0.1.4.tar.gz"
+  sha256 "d2558437c7ac4d8e38d44a00fe5fe87720a9ff42a799573e874a5b18af780e4e"
   license "MIT"
   head "https://github.com/HKUDS/AutoSwarm.git", branch: "main"
 
